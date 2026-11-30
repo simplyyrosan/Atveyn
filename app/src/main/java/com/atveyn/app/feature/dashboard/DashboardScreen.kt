@@ -112,29 +112,12 @@ fun DashboardScreen(
                                 .padding(end = 10.dp)
                         )
                         Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "Atveyn",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 22.sp,
-                                    color = MaterialTheme.colorScheme.onBackground
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(BrandVioletSubtle)
-                                        .border(1.dp, BrandViolet.copy(alpha = 0.3f), RoundedCornerShape(6.dp))
-                                        .padding(horizontal = 6.dp, vertical = 1.dp)
-                                ) {
-                                    Text(
-                                        text = "PRO",
-                                        color = BrandVioletLight,
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
+                            Text(
+                                text = "Atveyn",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 22.sp,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
                             Text(
                                 text = DateTimeUtils.formatDisplayDate(DateTimeUtils.todayDate()),
                                 style = MaterialTheme.typography.labelSmall,
