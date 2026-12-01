@@ -541,9 +541,17 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.6",
+        version = "1.61",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Header Cleanup: Removed the PRO badge from the top Atveyn title bar for a cleaner, minimal dashboard header."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.6",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Fluent Dark Mode Redesign: Rebuilt dark mode with obsidian black (#08090D), elevated charcoal card surfaces (#10121A, #151722), and electric violet gradients (#7059FE -> #8B5CF6).",
             "Luminous Status Indicators: Glowing indicator dots and translucent pills with hairline colored borders for live status, attendance health, and upcoming classes.",
