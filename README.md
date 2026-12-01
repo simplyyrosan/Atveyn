@@ -2,20 +2,30 @@
   <img src="app/src/main/res/drawable/ic_atveyn_logo.png" width="110" height="110" alt="Atveyn Logo" />
 </p>
 
-<h1 align="center">Atveyn</h1>
+<h1 align="center">Atveyn — Offline Android Attendance Tracker & Timetable OCR Scanner</h1>
 
 <p align="center">
-  <strong>Smart, Offline-First Attendance Tracking & Timetable Management for Students</strong>
+  <strong>Free, Open-Source Attendance Manager, Timetable Scanner & Bunk Calculator for College Students</strong>
 </p>
 
 <p align="center">
   <a href="https://github.com/simplyyrosan/Atveyn/releases/latest">
-    <img src="https://img.shields.io/github/v/release/simplyyrosan/Atveyn?style=for-the-badge&color=8C52FF&logo=android&logoColor=white&label=Download%20APK" alt="Download APK" />
+    <img src="https://img.shields.io/github/v/release/simplyyrosan/Atveyn?style=for-the-badge&color=8C52FF&logo=android&logoColor=white&label=Download%20APK" alt="Download Atveyn APK" />
   </a>
-  <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
+  <a href="https://simplyyrosan.github.io/Atveyn/">
+    <img src="https://img.shields.io/badge/Website-Atveyn%20Landing%20Page-7059FE?style=for-the-badge&logo=githubpages&logoColor=white" alt="Atveyn Website" />
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Kotlin-1.9+-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Compose Material 3" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Offline-10B981?style=for-the-badge&logo=shield&logoColor=white" alt="100% Offline" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk"><strong>Direct APK Download</strong></a> &bull;
+  <a href="https://github.com/simplyyrosan/Atveyn/releases/latest"><strong>GitHub Releases</strong></a> &bull;
+  <a href="https://simplyyrosan.github.io/Atveyn/"><strong>Project Page</strong></a> &bull;
+  <a href="https://github.com/simplyyrosan/Atveyn/issues"><strong>Report a Bug</strong></a>
 </p>
 
 ---
@@ -80,11 +90,13 @@
 
 ---
 
-## 📥 Installation
+## 📥 Download & Installation
 
-Download the latest installable Android package directly from GitHub Releases:
+Download the latest signed Android APK directly from GitHub Releases:
 
-👉 **[Download Atveyn APK (Latest Release)](https://github.com/simplyyrosan/Atveyn/releases/latest)**
+- 🚀 **[Direct APK Download (`Atveyn.apk`)](https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk)**
+- 📦 **[All Releases & Changelogs on GitHub](https://github.com/simplyyrosan/Atveyn/releases/latest)**
+- 🌐 **[Official Atveyn Download Page](https://simplyyrosan.github.io/Atveyn/)**
 
 ### System Requirements
 - **OS**: Android 8.0 (API Level 26) or newer
@@ -124,6 +136,17 @@ cd Atveyn
 ```
 The output APK will be generated at:
 `app/build/outputs/apk/debug/app-debug.apk`
+
+---
+
+## ❓ Frequently Asked Questions
+
+- **How do I download Atveyn?**  
+  Click the **[Direct APK Download](https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk)** link or visit **[GitHub Releases](https://github.com/simplyyrosan/Atveyn/releases/latest)** to install the latest signed Android package.
+- **Does Atveyn work offline without login?**  
+  Yes. Atveyn is 100% offline-first, requires no account, and has zero ads or tracking.
+- **How does Atveyn update itself?**  
+  Go to **Settings → App Updates** inside the app to check GitHub Releases, read changelogs, and install updates directly.
 
 ---
 

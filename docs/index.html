@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atveyn — Free Offline Android Attendance Tracker &amp; Timetable OCR Scanner APK</title>
+  <meta name="description" content="Download Atveyn APK from GitHub — a free, 100% offline-first Android attendance tracker and timetable OCR scanner for college students with bunk calculator, what-if simulator, and class-end reminders." />
+  <meta name="keywords" content="Atveyn, Atveyn app, Atveyn APK, Atveyn GitHub, Android attendance tracker, college attendance app, timetable OCR scanner, bunk calculator Android, 75 percent attendance tracker, offline student attendance app" />
+  <meta name="author" content="simplyyrosan" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://simplyyrosan.github.io/Atveyn/" />
+
+  <!-- Open Graph / Social Previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://simplyyrosan.github.io/Atveyn/" />
+  <meta property="og:title" content="Atveyn — Offline Android Attendance Tracker &amp; Timetable Scanner" />
+  <meta property="og:description" content="Track college attendance, scan timetables with on-device ML Kit OCR, calculate safe bunks, and simulate future classes — 100% offline, ad-free, and open source on GitHub." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/01_home_dashboard.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Atveyn — Offline Android Attendance Tracker &amp; Timetable Scanner" />
+  <meta name="twitter:description" content="Free, open-source Android attendance manager with ML Kit timetable OCR, bunk calculator, and what-if simulator. Download APK on GitHub." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/01_home_dashboard.png" />
+
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/app/src/main/res/drawable/ic_atveyn_logo.png" />
+
+  <!-- Structured Data (JSON-LD) for Google Rich Results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Atveyn",
+    "operatingSystem": "Android 8.0+",
+    "applicationCategory": "EducationApplication",
+    "softwareVersion": "1.61",
+    "url": "https://simplyyrosan.github.io/Atveyn/",
+    "downloadUrl": "https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk",
+    "installUrl": "https://github.com/simplyyrosan/Atveyn/releases/latest",
+    "description": "Smart, 100% offline-first Android attendance tracker and timetable management app for college and university students, featuring on-device ML Kit OCR timetable scanning, safe bunk margin calculator, what-if simulator, and class-end reminders.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "simplyyrosan",
+      "url": "https://github.com/simplyyrosan"
+    },
+    "codeRepository": "https://github.com/simplyyrosan/Atveyn"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Where can I download the Atveyn Android APK?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can download the latest signed Atveyn APK directly from the official GitHub Releases page at https://github.com/simplyyrosan/Atveyn/releases/latest."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is Atveyn free and offline?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Atveyn is completely free, open source, ad-free, and 100% offline-first. All attendance records and timetables are stored locally on your device."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How does Atveyn scan college timetables?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Atveyn uses on-device Google ML Kit Text Recognition to extract subjects, weekdays, merged lab periods, and noon time slots (11:00 AM - 12:00 NOON vs 12:00 NOON - 1:00 PM) from images, camera photos, or PDFs."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #08090D;
+      --surface: #10121A;
+      --surface-elevated: #151722;
+      --surface-highlight: #1C1E2B;
+      --border: #262838;
+      --violet: #7059FE;
+      --violet-light: #8B5CF6;
+      --green: #10B981;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--violet-light); text-decoration: none; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+    header {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      background: rgba(16, 18, 26, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.25rem; color: var(--text); }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 0.95rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 14px; font-weight: 600; font-size: 0.98rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--violet), var(--violet-light));
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(112, 89, 254, 0.35);
+    }
+    .btn-secondary {
+      background: var(--surface-highlight);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .hero { text-align: center; padding: 72px 0 48px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--green); font-size: 0.85rem; font-weight: 600; margin-bottom: 20px;
+    }
+    .hero h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.15; margin-bottom: 18px; letter-spacing: -0.02em; }
+    .hero p { max-width: 680px; margin: 0 auto 30px; color: var(--text-muted); font-size: 1.1rem; }
+    .cta-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 18px; }
+    .sub-meta { color: var(--text-muted); font-size: 0.88rem; }
+    .section { padding: 48px 0; }
+    .section-title { font-size: 1.75rem; margin-bottom: 24px; text-align: center; }
+    .screenshots {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 16px; margin-top: 12px;
+    }
+    .screenshots img {
+      width: 100%; border-radius: 20px; border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+    .card h3 { font-size: 1.12rem; margin-bottom: 10px; color: #fff; }
+    .card p { color: var(--text-muted); font-size: 0.95rem; }
+    .faq-item { margin-bottom: 16px; }
+    .faq-item h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="https://github.com/simplyyrosan/Atveyn" class="brand">
+        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/app/src/main/res/drawable/ic_atveyn_logo.png" alt="Atveyn Android App Logo" />
+        <span>Atveyn</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/simplyyrosan/Atveyn" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.88rem;">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill">&#9679; v1.61 Latest Release &bull; 100% Offline &amp; Free</div>
+      <h1>Smart Offline Attendance Tracker &amp; Timetable OCR Scanner for Android</h1>
+      <p>
+        Atveyn helps college and university students track class attendance, scan timetable images with on-device ML Kit OCR,
+        calculate safe bunks, and simulate future attendance &mdash; with zero ads, zero accounts, and full privacy.
+      </p>
+      <div class="cta-group">
+        <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk" class="btn btn-primary">
+          Download Atveyn APK (v1.61)
+        </a>
+        <a href="https://github.com/simplyyrosan/Atveyn/releases/latest" class="btn btn-secondary">
+          View GitHub Releases
+        </a>
+        <a href="https://github.com/simplyyrosan/Atveyn" class="btn btn-secondary">
+          Source Code on GitHub
+        </a>
+      </div>
+      <div class="sub-meta">Android 8.0+ (API 26+) &bull; Signed Release APK &bull; Built with Kotlin &amp; Jetpack Compose</div>
+    </section>
+
+    <section id="screenshots" class="section">
+      <h2 class="section-title">App Screenshots</h2>
+      <div class="screenshots">
+        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/01_home_dashboard.png" alt="Atveyn Home Dashboard Dark Mode" loading="lazy" />
+        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/02_subject_calendar.png" alt="Atveyn Subject Attendance Calendar" loading="lazy" />
+        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/03_mark_attendance_dialog.png" alt="Atveyn Add Class Slot Dialog" loading="lazy" />
+        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/04_analytics_simulator.png" alt="Atveyn Attendance What-If Simulator" loading="lazy" />
+        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/05_in_app_updates.png" alt="Atveyn In-App GitHub Updater" loading="lazy" />
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <h2 class="section-title">Why Students Choose Atveyn</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>On-Device Timetable OCR Scanner</h3>
+          <p>Import your weekly schedule from a photo, gallery image, or PDF using Google ML Kit. Accurately detects merged lab periods and distinguishes 11:00 AM&ndash;12:00 NOON from 12:00 NOON&ndash;1:00 PM.</p>
+        </article>
+        <article class="card">
+          <h3>Safe Bunk &amp; Recovery Calculator</h3>
+          <p>Know instantly how many classes you can safely skip while staying above your 75% (or custom) target, or how many consecutive classes you need to recover.</p>
+        </article>
+        <article class="card">
+          <h3>What-If Attendance Simulator</h3>
+          <p>Test future scenarios before missing a lecture: preview your exact attendance percentage if you attend or miss your upcoming classes.</p>
+        </article>
+        <article class="card">
+          <h3>Class-End Alarms &amp; One-Tap Marking</h3>
+          <p>Exact Android AlarmManager reminders notify you right when a lecture finishes so you can mark Present or Absent straight from the notification.</p>
+        </article>
+        <article class="card">
+          <h3>Timetable-Aware Calendar &amp; Holidays</h3>
+          <p>Track monthly progress with timetable weekday dimming, custom holiday/vacation cancellations, and JSON backup &amp; restore.</p>
+        </article>
+        <article class="card">
+          <h3>In-App GitHub Auto-Updater</h3>
+          <p>Check for new releases directly inside Settings, view changelogs, and install signed updates straight from GitHub Releases.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      <div class="card faq-item">
+        <h3>Where can I download the official Atveyn APK?</h3>
+        <p>Download the latest signed APK directly from the <a href="https://github.com/simplyyrosan/Atveyn/releases/latest">GitHub Releases page</a> or click <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk">Direct APK Download</a>.</p>
+      </div>
+      <div class="card faq-item">
+        <h3>Does Atveyn require an internet connection or account?</h3>
+        <p>No. Atveyn is 100% offline-first and stores everything locally in an encrypted-ready Room SQLite database. Internet is only used when you manually check for updates on GitHub.</p>
+      </div>
+      <div class="card faq-item">
+        <h3>Is Atveyn open source?</h3>
+        <p>Yes! The full Kotlin &amp; Jetpack Compose source code is available on <a href="https://github.com/simplyyrosan/Atveyn">github.com/simplyyrosan/Atveyn</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Atveyn &bull; Open-Source Android Attendance Manager &bull; <a href="https://github.com/simplyyrosan/Atveyn">GitHub Repository</a> &bull; <a href="https://github.com/simplyyrosan/Atveyn/releases/latest">Download APK</a></p>
+    </div>
+  </footer>
+</body>
+</html>
