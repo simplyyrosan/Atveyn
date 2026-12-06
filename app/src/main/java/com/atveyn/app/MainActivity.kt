@@ -1,7 +1,9 @@
 package com.atveyn.app
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,8 +12,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
@@ -45,9 +49,17 @@ class MainActivity : ComponentActivity() {
         // Permission result handled
     }
 
+    private val pendingPresetDeepLink = mutableStateOf<PresetDeepLink?>(null)
+
+    private sealed interface PresetDeepLink {
+        data class RemotePreset(val presetId: String) : PresetDeepLink
+        data class LocalJsonUri(val uri: Uri) : PresetDeepLink
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        handleIncomingIntent(intent)
 
         // Check and request notification permission on Android 13+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -79,6 +91,23 @@ class MainActivity : ComponentActivity() {
             AtveynTheme(themeMode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
+                    val deepLink by pendingPresetDeepLink
+
+                    LaunchedEffect(deepLink, settings) {
+                        val target = deepLink
+                        if (target != null && settings != null) {
+                            when (target) {
+                                is PresetDeepLink.RemotePreset -> {
+                                    navController.navigate(NavRoutes.presetConfirmRemote(target.presetId))
+                                }
+                                is PresetDeepLink.LocalJsonUri -> {
+                                    navController.navigate(NavRoutes.presetConfirmFile(target.uri))
+                                }
+                            }
+                            pendingPresetDeepLink.value = null
+                        }
+                    }
+
                     AtveynNavHost(
                         navController = navController,
                         startDestination = startDestination,
@@ -91,6 +120,39 @@ class MainActivity : ComponentActivity() {
                         attendanceRepository = attendanceRepository
                     )
                 }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent == null || intent.action != Intent.ACTION_VIEW) return
+        val data = intent.data ?: return
+
+        val scheme = data.scheme?.lowercase()
+        val host = data.host?.lowercase()
+        val path = data.path.orEmpty()
+
+        when {
+            scheme == "https" && path.startsWith("/preset/") -> {
+                val id = path.removePrefix("/preset/").trim('/').substringBefore('/')
+                if (id.isNotBlank()) {
+                    pendingPresetDeepLink.value = PresetDeepLink.RemotePreset(id)
+                }
+            }
+            (scheme == "atveyn" || scheme == "attendly") && host == "preset" -> {
+                val id = path.trim('/').substringBefore('/').ifBlank { data.getQueryParameter("id").orEmpty() }
+                if (id.isNotBlank()) {
+                    pendingPresetDeepLink.value = PresetDeepLink.RemotePreset(id)
+                }
+            }
+            scheme == "content" || scheme == "file" -> {
+                pendingPresetDeepLink.value = PresetDeepLink.LocalJsonUri(data)
             }
         }
     }

@@ -22,8 +22,26 @@ object FileBackupHelper {
     suspend fun exportToJson(context: Context, database: AtveynDatabase, outputUri: Uri): Boolean = withContext(Dispatchers.IO) {
         try {
             val root = JSONObject()
-            root.put("version", 1)
+            root.put("version", 2)
+            root.put("type", "atveyn_full_backup")
             root.put("exportedAt", System.currentTimeMillis())
+
+            // Settings (personal preferences)
+            val appSettings = database.appSettingsDao().getSettings()
+            if (appSettings != null) {
+                val settingsObj = JSONObject()
+                settingsObj.put("defaultThreshold", appSettings.defaultThreshold)
+                settingsObj.put("notificationsEnabled", appSettings.notificationsEnabled)
+                settingsObj.put("reminderDelayMinutes", appSettings.reminderDelayMinutes)
+                settingsObj.put("themeMode", appSettings.themeMode)
+                if (!appSettings.semesterStartDate.isNullOrBlank()) {
+                    settingsObj.put("semesterStartDate", appSettings.semesterStartDate)
+                }
+                if (!appSettings.semesterEndDate.isNullOrBlank()) {
+                    settingsObj.put("semesterEndDate", appSettings.semesterEndDate)
+                }
+                root.put("appSettings", settingsObj)
+            }
 
             // Subjects
             val subjects = database.subjectDao().getAllSubjects()
@@ -52,6 +70,8 @@ object FileBackupHelper {
                 obj.put("startTime", e.startTime)
                 obj.put("endTime", e.endTime)
                 obj.put("room", e.room)
+                obj.put("faculty", e.faculty)
+                obj.put("classType", e.classType)
                 obj.put("isActive", e.isActive)
                 entriesArr.put(obj)
             }
@@ -147,6 +167,8 @@ object FileBackupHelper {
                         startTime = obj.getString("startTime"),
                         endTime = obj.getString("endTime"),
                         room = obj.optString("room", ""),
+                        faculty = obj.optString("faculty", ""),
+                        classType = obj.optString("classType", "LECTURE"),
                         isActive = obj.optBoolean("isActive", true)
                     )
                 )
@@ -195,6 +217,22 @@ object FileBackupHelper {
                 )
             }
             database.holidayDao().insertAll(holidays)
+
+            // Restore Settings if present
+            val settingsObj = root.optJSONObject("appSettings")
+            if (settingsObj != null) {
+                val existingSettings = database.appSettingsDao().getSettings() ?: AppSettingsEntity()
+                database.appSettingsDao().insertOrUpdate(
+                    existingSettings.copy(
+                        defaultThreshold = settingsObj.optDouble("defaultThreshold", existingSettings.defaultThreshold),
+                        notificationsEnabled = settingsObj.optBoolean("notificationsEnabled", existingSettings.notificationsEnabled),
+                        reminderDelayMinutes = settingsObj.optInt("reminderDelayMinutes", existingSettings.reminderDelayMinutes),
+                        themeMode = settingsObj.optString("themeMode", existingSettings.themeMode),
+                        semesterStartDate = settingsObj.optString("semesterStartDate", "").ifBlank { null },
+                        semesterEndDate = settingsObj.optString("semesterEndDate", "").ifBlank { null }
+                    )
+                )
+            }
 
             true
         } catch (e: Exception) {

@@ -18,8 +18,17 @@ object NavRoutes {
     const val SCANNER = "scanner"
     const val HOLIDAYS = "holidays"
     const val SETTINGS = "settings"
+    const val PRESETS = "presets"
+    const val EXPORT_PRESET = "export_preset"
+    const val PRESET_CONFIRM = "preset_confirm?presetId={presetId}&fileUri={fileUri}"
 
     fun subjectDetail(subjectId: Long) = "subject_detail/$subjectId"
+
+    fun presetConfirmRemote(presetId: String) =
+        "preset_confirm?presetId=${android.net.Uri.encode(presetId)}&fileUri="
+
+    fun presetConfirmFile(uri: android.net.Uri) =
+        "preset_confirm?presetId=&fileUri=${android.net.Uri.encode(uri.toString())}"
 }
 
 enum class BottomNavItem(

@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.atveyn.app.core.database.dao.AppSettingsDao
 import com.atveyn.app.core.database.dao.ClassSessionDao
@@ -28,7 +29,7 @@ import kotlinx.coroutines.launch
         HolidayEntity::class,
         AppSettingsEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -42,12 +43,19 @@ abstract class AtveynDatabase : RoomDatabase() {
     companion object {
         const val DATABASE_NAME = "atveyn_database"
 
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE timetable_entries ADD COLUMN faculty TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE timetable_entries ADD COLUMN classType TEXT NOT NULL DEFAULT 'LECTURE'")
+            }
+        }
+
         fun buildDatabase(context: Context): AtveynDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
                 AtveynDatabase::class.java,
                 DATABASE_NAME
-            ).fallbackToDestructiveMigration().addCallback(object : Callback() {
+            ).addMigrations(MIGRATION_1_2).addCallback(object : Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     // Insert initial default settings
