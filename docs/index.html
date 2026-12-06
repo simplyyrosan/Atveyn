@@ -29,8 +29,9 @@
   <meta name="twitter:image" content="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/banner.jpg" />
 
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/app/src/main/res/drawable/ic_atveyn_logo.png" />
+  <link rel="stylesheet" href="styles.css" />
 
-  <!-- Structured Data (JSON-LD) for Google Rich Results -->
+  <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -57,246 +58,515 @@
     "codeRepository": "https://github.com/simplyyrosan/Atveyn"
   }
   </script>
-
-  <style>
-    :root {
-      --bg: #08090D;
-      --surface: #10121A;
-      --surface-elevated: #151722;
-      --surface-highlight: #1C1E2B;
-      --border: #262838;
-      --violet: #7059FE;
-      --violet-light: #8B5CF6;
-      --green: #10B981;
-      --text: #F8FAFC;
-      --text-muted: #94A3B8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at 50% 0%, rgba(112, 89, 254, 0.14), transparent 45%), var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    a { color: var(--violet-light); text-decoration: none; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-    header {
-      padding: 16px 0;
-      border-bottom: 1px solid var(--border);
-      background: rgba(8, 9, 13, 0.8);
-      backdrop-filter: blur(14px);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; color: var(--text); }
-    .brand img { width: 32px; height: 32px; border-radius: 8px; }
-    .nav-links { display: flex; gap: 20px; align-items: center; font-size: 0.94rem; }
-    .nav-links a { color: var(--text-muted); transition: color 0.15s; }
-    .nav-links a:hover { color: var(--text); }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: 0.96rem;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--violet), var(--violet-light));
-      color: #fff;
-      box-shadow: 0 8px 28px rgba(112, 89, 254, 0.38);
-    }
-    .btn-secondary {
-      background: var(--surface-highlight);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .hero { text-align: center; padding: 64px 0 36px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: var(--green); font-size: 0.84rem; font-weight: 600; margin-bottom: 20px;
-    }
-    .hero h1 { font-size: clamp(2.1rem, 4.8vw, 3.4rem); line-height: 1.12; margin-bottom: 16px; letter-spacing: -0.025em; }
-    .hero p { max-width: 680px; margin: 0 auto 28px; color: var(--text-muted); font-size: 1.08rem; }
-    .cta-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 18px; }
-    .sub-meta { color: var(--text-muted); font-size: 0.86rem; }
-    .hero-banner {
-      margin-top: 40px;
-      border-radius: 24px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-    .hero-banner img { width: 100%; display: block; }
-    .section { padding: 56px 0; }
-    .section-title { font-size: 1.85rem; margin-bottom: 10px; text-align: center; }
-    .section-sub { color: var(--text-muted); text-align: center; margin-bottom: 32px; font-size: 1rem; }
-    .showcase-stack { display: flex; flex-direction: column; gap: 22px; }
-    .showcase-stack img {
-      width: 100%;
-      border-radius: 22px;
-      border: 1px solid var(--border);
-      display: block;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
-    }
-    .card h3 { font-size: 1.1rem; margin-bottom: 8px; color: #fff; }
-    .card p { color: var(--text-muted); font-size: 0.94rem; }
-    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-    .step-num {
-      display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center;
-      border-radius: 999px; background: rgba(112, 89, 254, 0.2); color: var(--violet-light);
-      font-weight: 700; font-size: 0.85rem; margin-bottom: 10px;
-    }
-    .faq-item { margin-bottom: 14px; }
-    .faq-item h3 { font-size: 1.04rem; margin-bottom: 6px; }
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 32px 0;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-  </style>
 </head>
 <body>
+  <div class="bg-ambient"></div>
+
   <header>
     <div class="container nav">
-      <a href="https://github.com/simplyyrosan/Atveyn" class="brand">
+      <a href="#top" class="brand">
         <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/app/src/main/res/drawable/ic_atveyn_logo.png" alt="Atveyn Logo" />
         <span>Atveyn</span>
       </a>
       <nav class="nav-links">
-        <a href="#preview">Preview</a>
+        <a href="#preview">Quick Look</a>
         <a href="#features">Features</a>
         <a href="#install">Install</a>
         <a href="#faq">FAQ</a>
-        <a href="https://github.com/simplyyrosan/Atveyn" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.86rem;">GitHub</a>
+        <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.86rem;">Download APK</a>
       </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main id="top" class="container">
+    <!-- Hero Section with Interactive 3D GFX Dual-Phone Stage -->
     <section class="hero">
-      <div class="pill">&#9679; v1.61 Latest Release &bull; 100% Offline &amp; Free</div>
-      <h1>Own Your Attendance.<br/>Zero Ads. Zero Login.</h1>
-      <p>
-        Atveyn is a sleek, open-source Android attendance tracker &amp; timetable OCR scanner for students.
-        Scan schedules from photos or PDFs, calculate safe bunks, and simulate your semester offline.
-      </p>
-      <div class="cta-group">
-        <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk" class="btn btn-primary">
-          Download APK (v1.61)
-        </a>
-        <a href="https://github.com/simplyyrosan/Atveyn/releases/latest" class="btn btn-secondary">
-          GitHub Releases
-        </a>
-        <a href="https://github.com/simplyyrosan/Atveyn" class="btn btn-secondary">
-          Source Code
-        </a>
-      </div>
-      <div class="sub-meta">Android 8.0+ (API 26+) &bull; Signed Release APK &bull; Kotlin &amp; Jetpack Compose</div>
+      <div class="hero-grid">
+        <div>
+          <div class="status-pill">
+            <span class="pulse-dot"></span>
+            v1.61 Latest Release &bull; 100% Offline &amp; Free
+          </div>
+          <div class="kicker">NEVER DROP BELOW 75% AGAIN</div>
+          <h1>OWN YOUR<br/><span class="gradient-text">ATTENDANCE.</span></h1>
+          <p class="hero-sub">
+            Scan college timetables with on-device ML Kit OCR, know your safe bunks instantly, and simulate future classes &mdash; zero ads, zero login.
+          </p>
+          <div class="hero-ctas">
+            <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk" class="btn btn-primary">
+              Download APK (v1.61)
+            </a>
+            <a href="https://github.com/simplyyrosan/Atveyn" class="btn btn-glass">
+              GitHub Repository
+            </a>
+          </div>
+          <div class="trust-row">
+            <div class="trust-item"><span>&#10003;</span> Android 8.0+</div>
+            <div class="trust-item"><span>&#10003;</span> Signed Release APK</div>
+            <div class="trust-item"><span>&#10003;</span> Open Source (Kotlin)</div>
+          </div>
+        </div>
 
-      <div class="hero-banner">
-        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/banner.jpg" alt="Atveyn Launch Banner" />
+        <!-- 3D Mouse-Interactive Stage -->
+        <div class="stage-3d" id="heroStage">
+          <div class="stage-glow"></div>
+          <div class="stage-inner" id="heroStageInner">
+            <!-- Floating Glass Callout 1 -->
+            <div class="float-glass float-1">
+              <span class="pulse-dot"></span>
+              <span>Safe to Bunk: 4 Classes</span>
+            </div>
+
+            <!-- Floating Glass Callout 2 -->
+            <div class="float-glass float-2">
+              <span style="color: var(--violet-light);">&#9635;</span>
+              <span>ML Kit OCR</span>
+            </div>
+
+            <!-- Floating Glass Callout 3 -->
+            <div class="float-glass float-3">
+              <span>11:00 AM &ndash; 12:00 NOON</span>
+              <span style="color: var(--emerald);">&#10003;</span>
+            </div>
+
+            <!-- Background 3D Phone: Analytics -->
+            <div class="phone-3d phone-bg">
+              <div class="phone-screen">
+                <div class="phone-notch"></div>
+                <div style="font-size: 0.78rem; font-weight: 700; margin-bottom: 8px;">Analytics &amp; Simulator</div>
+                <div class="mini-card">
+                  <div class="mini-card-head">
+                    <span class="mini-label">Weekly Activity</span>
+                    <span class="mini-badge">100%</span>
+                  </div>
+                  <div style="display: flex; align-items: flex-end; justify-content: space-between; height: 56px; padding: 4px 6px; gap: 10px;">
+                    <div style="flex:1; height: 100%; background: var(--surface-highlight); border-radius: 6px; display:flex; align-items:flex-end;">
+                      <div style="width:100%; height: 48%; background: linear-gradient(180deg, #00E676, #10B981); border-radius: 6px;"></div>
+                    </div>
+                    <div style="flex:1; height: 100%; background: var(--surface-highlight); border-radius: 6px; display:flex; align-items:flex-end;">
+                      <div style="width:100%; height: 74%; background: linear-gradient(180deg, #00E676, #10B981); border-radius: 6px;"></div>
+                    </div>
+                    <div style="flex:1; height: 100%; background: var(--surface-highlight); border-radius: 6px; display:flex; align-items:flex-end;">
+                      <div style="width:100%; height: 62%; background: linear-gradient(180deg, #00E676, #10B981); border-radius: 6px;"></div>
+                    </div>
+                    <div style="flex:1; height: 100%; background: var(--surface-highlight); border-radius: 6px; display:flex; align-items:flex-end;">
+                      <div style="width:100%; height: 88%; background: linear-gradient(180deg, #00E676, #10B981); border-radius: 6px;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mini-card">
+                  <div class="mini-label" style="margin-bottom: 6px;">What-If Engine</div>
+                  <div style="font-size: 0.6rem; color: var(--text-muted); margin-bottom: 6px;">Attend next 3 classes</div>
+                  <div style="display:flex; justify-content:space-between; background: var(--emerald-subtle); border: 1px solid rgba(16,185,129,0.35); border-radius: 8px; padding: 6px 8px; font-size: 0.68rem; font-weight: 700; color: var(--emerald);">
+                    <span>Projected</span>
+                    <span>94.8%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Foreground 3D Phone: Interactive Home Dashboard -->
+            <div class="phone-3d phone-fg">
+              <div class="phone-screen">
+                <div class="phone-notch"></div>
+                <div class="app-topbar">
+                  <div class="app-title">
+                    <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/app/src/main/res/drawable/ic_atveyn_logo.png" alt="Atveyn" />
+                    <span>Atveyn</span>
+                  </div>
+                  <span style="font-size: 0.56rem; color: var(--text-muted);">Interactive</span>
+                </div>
+
+                <div class="mini-card">
+                  <div class="mini-card-head">
+                    <span class="mini-label">Overall Attendance</span>
+                    <span class="mini-badge" id="demoStatusBadge">&#8226; ON TRACK</span>
+                  </div>
+                  <div class="ring-wrap">
+                    <svg width="84" height="84" viewBox="0 0 84 84">
+                      <circle cx="42" cy="42" r="34" fill="none" stroke="#1E202E" stroke-width="8" />
+                      <circle id="demoRing" cx="42" cy="42" r="34" fill="none" stroke="#10B981" stroke-width="8" stroke-linecap="round" style="transition: stroke-dashoffset 0.35s ease, stroke 0.35s ease;" />
+                    </svg>
+                    <div class="ring-center">
+                      <span class="ring-pct" id="demoPct">92.3%</span>
+                      <span class="ring-target">Target 75%</span>
+                    </div>
+                  </div>
+                  <div class="stat-4">
+                    <div class="stat-chip"><b id="demoTotal">13</b><span>Total</span></div>
+                    <div class="stat-chip"><b id="demoPresent" style="color: var(--emerald);">12</b><span>Present</span></div>
+                    <div class="stat-chip"><b id="demoAbsent" style="color: var(--red);">1</b><span>Absent</span></div>
+                    <div class="stat-chip"><b id="demoPending" style="color: var(--violet-light);">0</b><span>Pending</span></div>
+                  </div>
+                </div>
+
+                <div class="action-3">
+                  <div class="action-pill">Scan OCR</div>
+                  <div class="action-pill">Timetable</div>
+                  <div class="action-pill">Holidays</div>
+                </div>
+
+                <div class="mini-card" style="margin-bottom: 0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                      <div style="font-size: 0.68rem; font-weight: 700;">Microeconomics</div>
+                      <div style="font-size: 0.54rem; color: var(--text-muted);">11:00 AM &ndash; 12:00 NOON</div>
+                    </div>
+                    <span style="font-size: 0.5rem; color: var(--violet-light); background: var(--violet-subtle); padding: 2px 6px; border-radius: 5px; font-weight: 700;">TAP DEMO</span>
+                  </div>
+                  <div class="btn-row">
+                    <button class="ui-btn active-green" data-demo-status="present">&#10003; Present</button>
+                    <button class="ui-btn" data-demo-status="absent">&#10005; Absent</button>
+                    <button class="ui-btn" data-demo-status="cancel">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
+    <!-- Coded 16:9 "Quick Look" Showcase Cards -->
     <section id="preview" class="section">
-      <h2 class="section-title">Quick Look</h2>
-      <p class="section-sub">Crafted with a fluent obsidian &amp; electric-violet Glass UI.</p>
-      <div class="showcase-stack">
-        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/preview_dashboard.jpg" alt="Atveyn Dashboard Preview" loading="lazy" />
-        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/preview_scanner.jpg" alt="Atveyn OCR Scanner Preview" loading="lazy" />
-        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/preview_analytics.jpg" alt="Atveyn Analytics and Simulator Preview" loading="lazy" />
-        <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/preview_settings.jpg" alt="Atveyn Settings and Updater Preview" loading="lazy" />
+      <div class="section-header reveal">
+        <h2>Quick Look</h2>
+        <p>Built from the ground up with obsidian surfaces, hairline glass borders, and 3D depth.</p>
+      </div>
+
+      <div class="quicklook-stack">
+        <!-- Card 1: Dashboard -->
+        <article class="ql-card reveal">
+          <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
+            <path d="M0 120 Q 150 20, 300 110 T 600 90" stroke="url(#grad1)" stroke-width="3" fill="none" />
+            <defs>
+              <linearGradient id="grad1" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#7059FE" stop-opacity="0" />
+                <stop offset="50%" stop-color="#8B5CF6" />
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0.2" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ql-copy">
+            <div>
+              <div class="ql-kicker">Quick look</div>
+              <h3 class="ql-title">Dashboard</h3>
+              <p class="ql-desc">Track overall attendance, today&rsquo;s live classes, and safe bunk margins at a single glance.</p>
+            </div>
+            <div class="ql-brand">
+              <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/app/src/main/res/drawable/ic_atveyn_logo.png" alt="Atveyn" />
+              <span>Atveyn</span>
+            </div>
+          </div>
+          <div class="ql-screens">
+            <div class="ui-frame left">
+              <div class="frame-caption">Home</div>
+              <div class="mini-card">
+                <div class="mini-card-head">
+                  <span class="mini-label">Overall</span>
+                  <span class="mini-badge">ON TRACK</span>
+                </div>
+                <div style="text-align:center; padding: 10px 0;">
+                  <span style="font-size: 1.5rem; font-weight: 800; color: var(--emerald);">88.4%</span>
+                  <div style="font-size: 0.62rem; color: var(--text-muted);">Safe to skip 3 classes</div>
+                </div>
+                <div style="height: 6px; border-radius: 999px; background: var(--surface-highlight); overflow: hidden;">
+                  <div style="width: 88%; height: 100%; background: linear-gradient(90deg, #00E676, #10B981); border-radius: 999px;"></div>
+                </div>
+              </div>
+              <div class="mini-card" style="margin-bottom:0;">
+                <div style="font-size: 0.68rem; font-weight: 700;">Circuit Theory Lab</div>
+                <div style="font-size: 0.58rem; color: var(--text-muted); margin-bottom: 6px;">1:50 PM &ndash; 3:50 PM &bull; E-009</div>
+                <div class="btn-row">
+                  <div class="ui-btn active-green">Present</div>
+                  <div class="ui-btn">Absent</div>
+                  <div class="ui-btn">Cancel</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ui-frame right">
+              <div class="frame-caption">Quick Add</div>
+              <div style="font-size: 0.78rem; font-weight: 700; margin-bottom: 8px;">Add Class Slot</div>
+              <div class="sim-row"><span>Subject</span><strong style="color: var(--emerald);">SCWP 1</strong></div>
+              <div class="sim-row"><span>Day</span><strong>Thursday</strong></div>
+              <div class="sim-row"><span>Start</span><strong>8:00 AM</strong></div>
+              <div class="sim-row"><span>End</span><strong>10:00 AM</strong></div>
+              <div style="margin-top: 8px; text-align:center; padding: 7px; border-radius: 10px; background: linear-gradient(135deg, var(--violet), var(--violet-light)); font-size: 0.72rem; font-weight: 700;">Save Slot</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: OCR Scanner -->
+        <article class="ql-card cyan-glow reveal">
+          <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
+            <path d="M0 90 Q 180 180, 340 70 T 600 110" stroke="url(#grad2)" stroke-width="3" fill="none" />
+            <defs>
+              <linearGradient id="grad2" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#06B6D4" stop-opacity="0" />
+                <stop offset="50%" stop-color="#22D3EE" />
+                <stop offset="100%" stop-color="#7059FE" stop-opacity="0.2" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ql-copy">
+            <div>
+              <div class="ql-kicker">Quick look</div>
+              <h3 class="ql-title">OCR Scanner</h3>
+              <p class="ql-desc">Scan college timetables from photo or PDF with accurate 12:00 NOON and merged lab block detection.</p>
+            </div>
+            <div class="ql-brand">
+              <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/app/src/main/res/drawable/ic_atveyn_logo.png" alt="Atveyn" />
+              <span>Atveyn</span>
+            </div>
+          </div>
+          <div class="ql-screens">
+            <div class="ui-frame left">
+              <div class="frame-caption">Import</div>
+              <div style="font-size: 0.78rem; font-weight: 700; margin-bottom: 8px;">Import Timetable</div>
+              <div class="sim-row"><span style="color: var(--violet-light);">&#9635; Upload Image</span><span>JPG / PNG</span></div>
+              <div class="sim-row"><span style="color: var(--cyan);">&#9636; Upload PDF</span><span>Portal PDF</span></div>
+              <div class="sim-row"><span style="color: var(--emerald);">&#9673; Take Photo</span><span>Camera</span></div>
+              <div class="sim-row" style="margin-bottom:0;"><span style="color: var(--amber);">&#9998; Manual</span><span>Slot by slot</span></div>
+            </div>
+
+            <div class="ui-frame right">
+              <div class="frame-caption">Timetable</div>
+              <div class="day-pills">
+                <div class="day-pill">Mon</div>
+                <div class="day-pill">Tue</div>
+                <div class="day-pill active">Thu</div>
+                <div class="day-pill">Fri</div>
+              </div>
+              <div class="mini-card">
+                <div style="font-size: 0.68rem; font-weight: 700;">PSD LAB (E-301)</div>
+                <div style="font-size: 0.56rem; color: var(--cyan);">10:00 AM &ndash; 12:00 PM &bull; Merged</div>
+              </div>
+              <div class="mini-card" style="margin-bottom:0;">
+                <div style="font-size: 0.68rem; font-weight: 700;">ECAP (E-301)</div>
+                <div style="font-size: 0.56rem; color: var(--emerald);">12:00 PM &ndash; 1:00 PM &bull; Noon</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Analytics & Interactive Simulator -->
+        <article class="ql-card emerald-glow reveal">
+          <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
+            <path d="M0 110 Q 140 30, 310 130 T 600 80" stroke="url(#grad3)" stroke-width="3" fill="none" />
+            <defs>
+              <linearGradient id="grad3" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0" />
+                <stop offset="50%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.2" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ql-copy">
+            <div>
+              <div class="ql-kicker">Quick look</div>
+              <h3 class="ql-title">Analytics</h3>
+              <p class="ql-desc">Test hypothetical bunks in the interactive What-If simulator and inspect timetable-dimmed calendars.</p>
+            </div>
+            <div class="ql-brand">
+              <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/app/src/main/res/drawable/ic_atveyn_logo.png" alt="Atveyn" />
+              <span>Atveyn</span>
+            </div>
+          </div>
+          <div class="ql-screens">
+            <div class="ui-frame left">
+              <div class="frame-caption">Interactive Simulator</div>
+              <div style="font-size: 0.72rem; font-weight: 700; margin-bottom: 6px;">Current: 18 / 24 (75.0%)</div>
+              <div class="sim-row">
+                <span>Attend Next</span>
+                <div class="stepper">
+                  <button class="step-btn" data-sim="attend-dec">&minus;</button>
+                  <strong id="simAttendCount">3</strong>
+                  <button class="step-btn" data-sim="attend-inc">+</button>
+                </div>
+              </div>
+              <div class="sim-row">
+                <span>Miss Next</span>
+                <div class="stepper">
+                  <button class="step-btn" data-sim="miss-dec">&minus;</button>
+                  <strong id="simMissCount">0</strong>
+                  <button class="step-btn" data-sim="miss-inc">+</button>
+                </div>
+              </div>
+              <div class="sim-result" id="simResultBox">
+                <span>Simulated %</span>
+                <span id="simResultPct" style="color: var(--emerald);">77.8%</span>
+              </div>
+            </div>
+
+            <div class="ui-frame right">
+              <div class="frame-caption">Calendar</div>
+              <div style="display:flex; justify-content:space-between; font-size: 0.68rem; font-weight: 700; margin-bottom: 4px;">
+                <span style="color: var(--violet-light);">&lsaquo; PREV</span>
+                <span>DEC 2026</span>
+                <span style="color: var(--violet-light);">NEXT &rsaquo;</span>
+              </div>
+              <div class="cal-grid">
+                <div class="cal-day dim">1</div><div class="cal-day present">2</div><div class="cal-day dim">3</div><div class="cal-day present">4</div><div class="cal-day dim">5</div><div class="cal-day present">6</div><div class="cal-day dim">7</div>
+                <div class="cal-day dim">8</div><div class="cal-day absent">9</div><div class="cal-day dim">10</div><div class="cal-day present">11</div><div class="cal-day dim">12</div><div class="cal-day present">13</div><div class="cal-day dim">14</div>
+                <div class="cal-day dim">15</div><div class="cal-day present">16</div><div class="cal-day dim">17</div><div class="cal-day today">18</div><div class="cal-day dim">19</div><div class="cal-day">20</div><div class="cal-day dim">21</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Settings & Auto-Updater -->
+        <article class="ql-card reveal">
+          <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
+            <path d="M0 100 Q 160 170, 320 60 T 600 120" stroke="url(#grad4)" stroke-width="3" fill="none" />
+            <defs>
+              <linearGradient id="grad4" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0" />
+                <stop offset="50%" stop-color="#7059FE" />
+                <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.2" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ql-copy">
+            <div>
+              <div class="ql-kicker">Quick look</div>
+              <h3 class="ql-title">Settings</h3>
+              <p class="ql-desc">Class-end alarms, JSON backup &amp; restore, and built-in GitHub Releases auto-updater.</p>
+            </div>
+            <div class="ql-brand">
+              <img src="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/app/src/main/res/drawable/ic_atveyn_logo.png" alt="Atveyn" />
+              <span>Atveyn</span>
+            </div>
+          </div>
+          <div class="ql-screens">
+            <div class="ui-frame left">
+              <div class="frame-caption">Preferences</div>
+              <div class="sim-row"><span>Theme Mode</span><strong style="color: var(--violet-light);">Dark</strong></div>
+              <div class="sim-row"><span>Target Policy</span><strong>75%</strong></div>
+              <div class="sim-row" style="margin-bottom:0;">
+                <span>Class-End Alarms</span>
+                <span class="mini-badge">ACTIVE</span>
+              </div>
+            </div>
+
+            <div class="ui-frame right">
+              <div class="frame-caption">Updates &amp; Backup</div>
+              <div class="mini-card">
+                <div class="mini-card-head" style="margin-bottom:4px;">
+                  <span class="mini-label">App Updates</span>
+                  <span class="mini-badge" style="background: var(--violet-subtle); border-color: rgba(112,89,254,0.4); color: var(--violet-light);">v1.61</span>
+                </div>
+                <div style="font-size: 0.58rem; color: var(--text-muted);">GitHub: simplyyrosan/Atveyn</div>
+              </div>
+              <div class="btn-row" style="grid-template-columns: 1fr 1fr;">
+                <div class="ui-btn" style="color: var(--violet-light);">Export JSON</div>
+                <div class="ui-btn" style="color: var(--cyan);">Restore JSON</div>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
+    <!-- Bento Features -->
     <section id="features" class="section">
-      <h2 class="section-title">Built for Students</h2>
-      <p class="section-sub">Everything you need to stay above 75% without spreadsheets.</p>
-      <div class="grid">
-        <article class="card">
+      <div class="section-header reveal">
+        <h2>Engineered for Speed &amp; Privacy</h2>
+        <p>Built with Kotlin, Jetpack Compose, Room SQLite, and on-device Google ML Kit.</p>
+      </div>
+      <div class="bento-grid">
+        <article class="glass-card reveal">
+          <div class="icon-box">&#128247;</div>
           <h3>On-Device Timetable OCR</h3>
-          <p>Import your weekly schedule from a photo or PDF using Google ML Kit. Accurately detects merged lab blocks and 12:00 NOON vs 12:00 PM slots.</p>
+          <p>Scan timetables straight from images or PDFs. Accurately maps merged lab slots and distinguishes 11:00 AM&ndash;12:00 NOON from 12:00 NOON&ndash;1:00 PM.</p>
         </article>
-        <article class="card">
-          <h3>Safe Bunk &amp; Recovery</h3>
-          <p>Know instantly how many classes you can safely skip while staying above your target, or how many consecutive classes you need to recover.</p>
+        <article class="glass-card reveal">
+          <div class="icon-box" style="background: var(--emerald-subtle); border-color: rgba(16,185,129,0.3);">&#129518;</div>
+          <h3>Safe Bunk Margin</h3>
+          <p>Know immediately how many upcoming lectures you can skip while staying safe, or how many consecutive classes you need to recover.</p>
         </article>
-        <article class="card">
-          <h3>What-If Simulator</h3>
-          <p>Test future scenarios before skipping a lecture — preview your exact percentage if you attend or miss upcoming classes.</p>
+        <article class="glass-card reveal">
+          <div class="icon-box">&#9200;</div>
+          <h3>Exact Class-End Alarms</h3>
+          <p>Precision AlarmManager notifications fire when each class concludes so you can mark Present or Absent in one tap.</p>
         </article>
-        <article class="card">
-          <h3>Class-End Reminders</h3>
-          <p>Exact AlarmManager notifications trigger right when a class finishes so you can mark Present or Absent in one tap.</p>
+        <article class="glass-card reveal">
+          <div class="icon-box" style="background: rgba(6,182,212,0.15); border-color: rgba(6,182,212,0.3);">&#128197;</div>
+          <h3>Timetable Day Dimming</h3>
+          <p>The subject calendar dims non-scheduled weekdays automatically and excludes holidays so cancelled classes never hurt your score.</p>
         </article>
-        <article class="card">
-          <h3>Timetable-Aware Calendar</h3>
-          <p>Visual month calendar with weekday dimming, custom holiday exclusions, and JSON backup &amp; restore.</p>
-        </article>
-        <article class="card">
+        <article class="glass-card reveal">
+          <div class="icon-box">&#128260;</div>
           <h3>In-App GitHub Updater</h3>
-          <p>Check for new releases directly inside Settings, read changelogs, and install signed updates from GitHub.</p>
+          <p>Check for new releases, view full changelogs, download signed APKs, and install updates directly inside Settings.</p>
+        </article>
+        <article class="glass-card reveal">
+          <div class="icon-box" style="background: var(--emerald-subtle); border-color: rgba(16,185,129,0.3);">&#128274;</div>
+          <h3>100% Offline &amp; Open Source</h3>
+          <p>Zero accounts, zero telemetry, zero ads. Export and restore your entire schedule anytime via local JSON backups.</p>
         </article>
       </div>
     </section>
 
+    <!-- How to Install -->
     <section id="install" class="section">
-      <h2 class="section-title">How to Install</h2>
-      <p class="section-sub">Up and running in under a minute.</p>
-      <div class="steps">
-        <div class="card">
-          <div class="step-num">1</div>
+      <div class="section-header reveal">
+        <h2>Install in 30 Seconds</h2>
+        <p>Direct signed APK download from GitHub Releases.</p>
+      </div>
+      <div class="bento-grid">
+        <div class="glass-card reveal">
+          <div class="icon-box">1</div>
           <h3>Download APK</h3>
-          <p>Tap <strong>Download APK (v1.61)</strong> above to get the latest signed package from GitHub Releases.</p>
+          <p>Tap <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk"><strong>Atveyn.apk (v1.61)</strong></a> to download the latest signed release package.</p>
         </div>
-        <div class="card">
-          <div class="step-num">2</div>
-          <h3>Install on Android</h3>
-          <p>Open the downloaded <code>Atveyn.apk</code> and allow installs from your browser or file manager.</p>
+        <div class="glass-card reveal">
+          <div class="icon-box">2</div>
+          <h3>Allow &amp; Install</h3>
+          <p>Open the downloaded APK on Android 8.0+ and allow installation from your browser or file manager.</p>
         </div>
-        <div class="card">
-          <div class="step-num">3</div>
-          <h3>Scan Timetable</h3>
-          <p>Upload your timetable image or PDF, review detected classes, and start tracking offline.</p>
+        <div class="glass-card reveal">
+          <div class="icon-box">3</div>
+          <h3>Scan &amp; Track</h3>
+          <p>Import your college timetable image or PDF, verify your slots, and start tracking offline.</p>
         </div>
       </div>
     </section>
 
+    <!-- FAQ -->
     <section id="faq" class="section">
-      <h2 class="section-title">Frequently Asked Questions</h2>
-      <div class="card faq-item">
-        <h3>Where can I download the official Atveyn APK?</h3>
-        <p>Download the latest signed APK from <a href="https://github.com/simplyyrosan/Atveyn/releases/latest">GitHub Releases</a> or use the <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk">Direct APK Download</a>.</p>
+      <div class="section-header reveal">
+        <h2>Frequently Asked Questions</h2>
       </div>
-      <div class="card faq-item">
-        <h3>Does Atveyn require an internet connection or login?</h3>
-        <p>No. Atveyn is 100% offline-first and stores all data locally on your device. Internet is only used when you manually check for updates on GitHub.</p>
-      </div>
-      <div class="card faq-item">
-        <h3>Is Atveyn open source?</h3>
-        <p>Yes! View the full Kotlin &amp; Jetpack Compose source code on <a href="https://github.com/simplyyrosan/Atveyn">github.com/simplyyrosan/Atveyn</a>.</p>
+      <div class="faq-list">
+        <div class="faq-item open reveal">
+          <button class="faq-q">Where can I download the official Atveyn APK? <span class="faq-icon">+</span></button>
+          <div class="faq-a">
+            Download the latest signed APK directly from <a href="https://github.com/simplyyrosan/Atveyn/releases/latest">GitHub Releases</a> or use the <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk">Direct APK Download</a> link.
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-q">Does Atveyn require an account or internet connection? <span class="faq-icon">+</span></button>
+          <div class="faq-a">
+            No. Atveyn is 100% offline-first and stores everything locally in a Room SQLite database. Internet is only used if you manually check for updates on GitHub.
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-q">How accurate is the Timetable OCR Scanner? <span class="faq-icon">+</span></button>
+          <div class="faq-a">
+            Atveyn combines Google ML Kit bounding-box coordinates with deterministic grid parsing to detect merged laboratory periods and distinguish <code>11:00 AM &ndash; 12:00 NOON</code> from <code>12:00 NOON &ndash; 1:00 PM</code>, followed by an editable preview before saving.
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      <p>Atveyn &bull; Open-Source Android Attendance Manager &bull; <a href="https://github.com/simplyyrosan/Atveyn">GitHub</a> &bull; <a href="https://github.com/simplyyrosan/Atveyn/releases/latest">Download APK</a></p>
+      <p>Atveyn &bull; Open-Source Android Attendance Manager &bull; <a href="https://github.com/simplyyrosan/Atveyn">GitHub Repository</a> &bull; <a href="https://github.com/simplyyrosan/Atveyn/releases/latest">Download APK</a></p>
     </div>
   </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>
