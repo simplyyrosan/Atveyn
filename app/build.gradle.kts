@@ -20,6 +20,20 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        val supabaseUrl = (project.findProperty("SUPABASE_URL") as? String)
+            ?: System.getenv("SUPABASE_URL") ?: ""
+        val supabaseAnonKey = (project.findProperty("SUPABASE_ANON_KEY") as? String)
+            ?: System.getenv("SUPABASE_ANON_KEY") ?: ""
+        val presetsWebBaseUrl = (project.findProperty("PRESETS_WEB_BASE_URL") as? String)
+            ?: System.getenv("PRESETS_WEB_BASE_URL") ?: "https://attendly.app"
+        val appLinksHost = (project.findProperty("APP_LINKS_HOST") as? String)
+            ?: System.getenv("APP_LINKS_HOST") ?: "attendly.app"
+
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
+        buildConfigField("String", "PRESETS_WEB_BASE_URL", "\"$presetsWebBaseUrl\"")
+        manifestPlaceholders["appLinksHost"] = appLinksHost
     }
 
     testOptions {
