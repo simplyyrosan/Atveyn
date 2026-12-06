@@ -541,9 +541,18 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.61",
+        version = "1.62",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Adaptive Launcher Icon Fix: Centered and padded the app icon across all launcher shapes (circle, squircle, rounded square) with Material You monochrome support.",
+            "Developer & Support Section: Added creator profile card in Settings with quick GitHub Star Repo link."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.61",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Header Cleanup: Removed the PRO badge from the top Atveyn title bar for a cleaner, minimal dashboard header."
         )
