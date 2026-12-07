@@ -49,8 +49,6 @@ data class TimetableEntryEntity(
     val startTime: String, // "HH:mm"
     val endTime: String,   // "HH:mm"
     val room: String = "",
-    val faculty: String = "",
-    val classType: String = "LECTURE", // LECTURE, PRACTICAL, TUTORIAL, LAB
     val isActive: Boolean = true
 )
 

@@ -80,8 +80,6 @@ class TimetableViewModel @Inject constructor(
                 startTime = entry.startTime,
                 endTime = entry.endTime,
                 room = entry.room,
-                faculty = entry.faculty,
-                classType = entry.classType,
                 isActive = entry.isActive
             )
         }
@@ -108,9 +106,7 @@ class TimetableViewModel @Inject constructor(
         dayOfWeek: Int,
         startTime: String,
         endTime: String,
-        room: String,
-        faculty: String = "",
-        classType: String = "LECTURE"
+        room: String
     ) {
         viewModelScope.launch {
             val entry = TimetableEntryEntity(
@@ -120,8 +116,6 @@ class TimetableViewModel @Inject constructor(
                 startTime = startTime,
                 endTime = endTime,
                 room = room,
-                faculty = faculty,
-                classType = classType.ifBlank { "LECTURE" },
                 isActive = true
             )
             if (id == 0L) {

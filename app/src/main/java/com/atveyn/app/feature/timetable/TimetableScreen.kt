@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -74,8 +73,7 @@ import com.atveyn.app.core.util.DateTimeUtils
 @Composable
 fun TimetableScreen(
     viewModel: TimetableViewModel,
-    onNavigateToScanner: () -> Unit,
-    onNavigateToPresets: () -> Unit = {}
+    onNavigateToScanner: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -102,25 +100,6 @@ fun TimetableScreen(
                     }
                 },
                 actions = {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(BrandVioletSubtle)
-                            .border(1.dp, BrandViolet.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
-                    ) {
-                        IconButton(
-                            onClick = onNavigateToPresets,
-                            modifier = Modifier.size(38.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Public,
-                                contentDescription = "Community Presets",
-                                tint = BrandVioletLight,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
@@ -340,8 +319,8 @@ fun TimetableScreen(
                 showAddDialog = false
                 editingItem = null
             },
-            onConfirm = { entryId, subjectId, day, start, end, room, faculty, classType ->
-                viewModel.addOrUpdateEntry(entryId, subjectId, day, start, end, room, faculty, classType)
+            onConfirm = { entryId, subjectId, day, start, end, room ->
+                viewModel.addOrUpdateEntry(entryId, subjectId, day, start, end, room)
                 showAddDialog = false
                 editingItem = null
             }

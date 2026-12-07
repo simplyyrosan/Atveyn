@@ -1,11 +1,12 @@
 package com.atveyn.app.feature.navigation
 
-import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -21,10 +22,6 @@ import com.atveyn.app.feature.dashboard.DashboardViewModel
 import com.atveyn.app.feature.holidays.HolidayScreen
 import com.atveyn.app.feature.holidays.HolidayViewModel
 import com.atveyn.app.feature.onboarding.OnboardingScreen
-import com.atveyn.app.feature.presets.ExportPresetScreen
-import com.atveyn.app.feature.presets.PresetConfirmScreen
-import com.atveyn.app.feature.presets.PresetsScreen
-import com.atveyn.app.feature.presets.PresetsViewModel
 import com.atveyn.app.feature.scanner.ScannerScreen
 import com.atveyn.app.feature.scanner.ScannerViewModel
 import com.atveyn.app.feature.settings.SettingsScreen
@@ -115,8 +112,7 @@ fun AtveynNavHost(
                 val viewModel: TimetableViewModel = hiltViewModel()
                 TimetableScreen(
                     viewModel = viewModel,
-                    onNavigateToScanner = { navController.navigate(NavRoutes.SCANNER) },
-                    onNavigateToPresets = { navController.navigate(NavRoutes.PRESETS) }
+                    onNavigateToScanner = { navController.navigate(NavRoutes.SCANNER) }
                 )
             }
 
@@ -179,65 +175,7 @@ fun AtveynNavHost(
                 val viewModel: SettingsViewModel = hiltViewModel()
                 SettingsScreen(
                     viewModel = viewModel,
-                    onNavigateToHolidays = { navController.navigate(NavRoutes.HOLIDAYS) },
-                    onNavigateToPresets = { navController.navigate(NavRoutes.PRESETS) },
-                    onNavigateToExportPreset = { navController.navigate(NavRoutes.EXPORT_PRESET) }
-                )
-            }
-
-            composable(NavRoutes.PRESETS) {
-                val viewModel: PresetsViewModel = hiltViewModel()
-                PresetsScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = { navController.popBackStack() },
-                    onNavigateToExport = { navController.navigate(NavRoutes.EXPORT_PRESET) },
-                    onSelectRemotePreset = { presetId ->
-                        navController.navigate(NavRoutes.presetConfirmRemote(presetId))
-                    },
-                    onImportLocalUri = { uri ->
-                        navController.navigate(NavRoutes.presetConfirmFile(uri))
-                    }
-                )
-            }
-
-            composable(NavRoutes.EXPORT_PRESET) {
-                val viewModel: PresetsViewModel = hiltViewModel()
-                ExportPresetScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = { navController.popBackStack() }
-                )
-            }
-
-            composable(
-                route = NavRoutes.PRESET_CONFIRM,
-                arguments = listOf(
-                    navArgument("presetId") { type = NavType.StringType; defaultValue = "" },
-                    navArgument("fileUri") { type = NavType.StringType; defaultValue = "" }
-                )
-            ) { backStackEntry ->
-                val presetId = backStackEntry.arguments?.getString("presetId").orEmpty()
-                val fileUriStr = backStackEntry.arguments?.getString("fileUri").orEmpty()
-                val viewModel: PresetsViewModel = hiltViewModel()
-
-                LaunchedEffect(presetId, fileUriStr) {
-                    if (presetId.isNotBlank()) {
-                        viewModel.loadPresetFromRemoteId(presetId)
-                    } else if (fileUriStr.isNotBlank()) {
-                        viewModel.loadPresetFromUri(Uri.parse(fileUriStr))
-                    }
-                }
-
-                PresetConfirmScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = { navController.popBackStack() },
-                    onAppliedNavigateTimetable = {
-                        navController.navigate(NavRoutes.TIMETABLE) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                inclusive = false
-                            }
-                            launchSingleTop = true
-                        }
-                    }
+                    onNavigateToHolidays = { navController.navigate(NavRoutes.HOLIDAYS) }
                 )
             }
         }

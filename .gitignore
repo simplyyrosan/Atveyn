@@ -64,10 +64,3 @@ google-services.json
 # OS specific
 .DS_Store
 Thumbs.db
-
-# Companion Website (Next.js)
-web/node_modules/
-web/.next/
-web/out/
-web/.env*.local
-web/next-env.d.ts

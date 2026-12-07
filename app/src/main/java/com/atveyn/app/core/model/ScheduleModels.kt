@@ -26,7 +26,5 @@ data class DayTimetableItem(
     val startTime: String,
     val endTime: String,
     val room: String,
-    val faculty: String = "",
-    val classType: String = "LECTURE",
     val isActive: Boolean = true
 )

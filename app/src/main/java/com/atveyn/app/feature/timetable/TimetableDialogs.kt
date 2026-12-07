@@ -53,7 +53,7 @@ fun AddEditTimetableDialog(
     subjects: List<SubjectEntity>,
     editingItem: DayTimetableItem? = null,
     onDismiss: () -> Unit,
-    onConfirm: (Long, Long, Int, String, String, String, String, String) -> Unit
+    onConfirm: (Long, Long, Int, String, String, String) -> Unit
 ) {
     var selectedSubjectId by remember {
         mutableLongStateOf(editingItem?.subjectId ?: (subjects.firstOrNull()?.id ?: -1L))
@@ -70,13 +70,6 @@ fun AddEditTimetableDialog(
     var room by remember {
         mutableStateOf(editingItem?.room ?: "")
     }
-    var faculty by remember {
-        mutableStateOf(editingItem?.faculty ?: "")
-    }
-    var classType by remember {
-        mutableStateOf(editingItem?.classType ?: "LECTURE")
-    }
-    var typeDropdownExpanded by remember { mutableStateOf(false) }
 
     var showStartTimePicker by remember { mutableStateOf(false) }
     var showEndTimePicker by remember { mutableStateOf(false) }
@@ -264,54 +257,6 @@ fun AddEditTimetableDialog(
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp)
                 )
-
-                // Faculty & Class Type
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedTextField(
-                        value = faculty,
-                        onValueChange = { faculty = it },
-                        label = { Text("Faculty (Optional)") },
-                        placeholder = { Text("Prof. Rao") },
-                        modifier = Modifier.weight(1.2f),
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-
-                    Box(modifier = Modifier.weight(1f)) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 6.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .clickable { typeDropdownExpanded = true }
-                                .padding(horizontal = 12.dp, vertical = 16.dp)
-                        ) {
-                            Text(
-                                text = classType.lowercase().replaceFirstChar { it.uppercase() },
-                                fontWeight = FontWeight.Medium,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = typeDropdownExpanded,
-                            onDismissRequest = { typeDropdownExpanded = false }
-                        ) {
-                            for (type in listOf("LECTURE", "PRACTICAL", "TUTORIAL", "LAB")) {
-                                DropdownMenuItem(
-                                    text = { Text(type.lowercase().replaceFirstChar { it.uppercase() }) },
-                                    onClick = {
-                                        classType = type
-                                        typeDropdownExpanded = false
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
             }
         },
         confirmButton = {
@@ -324,9 +269,7 @@ fun AddEditTimetableDialog(
                             dayOfWeek,
                             startTime.trim(),
                             endTime.trim(),
-                            room.trim(),
-                            faculty.trim(),
-                            classType
+                            room.trim()
                         )
                     }
                 },
