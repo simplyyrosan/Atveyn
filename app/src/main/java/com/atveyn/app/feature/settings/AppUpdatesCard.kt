@@ -541,9 +541,17 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.62",
+        version = "1.63",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Circular Progress Ring Polish: Removed button-like pill styling around Target % text so it displays cleanly inside both Dashboard and Subject Detail rings."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.62",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Adaptive Launcher Icon Fix: Centered and padded the app icon across all launcher shapes (circle, squircle, rounded square) with Material You monochrome support.",
             "Developer & Support Section: Added creator profile card in Settings with quick GitHub Star Repo link."

@@ -25,7 +25,7 @@ data class UpdateInfo(
     val downloadUrl: String?,
     val htmlUrl: String,
     val publishedAt: String,
-    val currentVersion: String = "1.62"
+    val currentVersion: String = "1.63"
 )
 
 sealed interface UpdateState {
@@ -254,9 +254,9 @@ class AppUpdateManager @Inject constructor(
                     @Suppress("DEPRECATION")
                     context.packageManager.getPackageInfo(context.packageName, 0)
                 }
-                pInfo.versionName ?: "1.62"
+                pInfo.versionName ?: "1.63"
             } catch (e: Exception) {
-                "1.62"
+                "1.63"
             }
         }
     }
