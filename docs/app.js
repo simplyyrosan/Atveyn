@@ -466,7 +466,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (upSubmitBtn) {
-    upSubmitBtn.addEventListener("click", () => {
+    upSubmitBtn.addEventListener("click", async () => {
       const clean = validateUploadInput();
       if (!clean) {
         upMsg.style.color = "var(--red)";
@@ -482,11 +482,27 @@ document.addEventListener("DOMContentLoaded", () => {
         `- **Author:** ${clean.author}`,
         ``,
         "```json",
-        JSON.stringify(clean, null, 2),
+        JSON.stringify(clean),
         "```"
       ].join("\n");
-      const issueUrl = `https://github.com/${PRESET_REPO}/issues/new?labels=preset-submission&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-      window.open(issueUrl, "_blank", "noopener,noreferrer");
+
+      const fullIssueUrl = `https://github.com/${PRESET_REPO}/issues/new?labels=preset-submission&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+
+      if (fullIssueUrl.length <= 6500) {
+        window.open(fullIssueUrl, "_blank", "noopener,noreferrer");
+      } else {
+        try {
+          await navigator.clipboard.writeText(body);
+          upMsg.style.color = "var(--emerald)";
+          upMsg.textContent = "✓ Preset JSON copied to clipboard! Paste (Ctrl+V) into the GitHub Issue body and click Create.";
+        } catch (_) {
+          upMsg.style.color = "var(--amber)";
+          upMsg.textContent = "Preset is large — copy your JSON and paste it inside a ```json block in the GitHub Issue.";
+        }
+        const shortBody = "<!-- Paste your copied preset submission here (Ctrl+V / Cmd+V) -->\n";
+        const shortIssueUrl = `https://github.com/${PRESET_REPO}/issues/new?labels=preset-submission&title=${encodeURIComponent(title)}&body=${encodeURIComponent(shortBody)}`;
+        window.open(shortIssueUrl, "_blank", "noopener,noreferrer");
+      }
     });
   }
 
