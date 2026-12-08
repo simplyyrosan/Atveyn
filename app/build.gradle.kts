@@ -13,8 +13,8 @@ android {
         applicationId = "com.atveyn.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.63"
+        versionCode = 14
+        versionName = "1.64"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

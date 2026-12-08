@@ -541,9 +541,18 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.63",
+        version = "1.64",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Timetable Presets & Deep Linking: Export subjects & class timings only (no attendance data) as a preset, explore/preview presets on the website, and tap Apply Preset to open Atveyn with a confirmation popup.",
+            "Settings Preset Actions: Added Export Preset and Explore Presets buttons under Backup & Data."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.63",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Circular Progress Ring Polish: Removed button-like pill styling around Target % text so it displays cleanly inside both Dashboard and Subject Detail rings."
         )
