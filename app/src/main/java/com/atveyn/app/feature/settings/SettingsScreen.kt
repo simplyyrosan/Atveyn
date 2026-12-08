@@ -123,6 +123,12 @@ fun SettingsScreen(
         uri?.let { viewModel.importBackup(it) }
     }
 
+    val exportPresetLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        uri?.let { viewModel.exportTimetablePreset(it) }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -446,6 +452,36 @@ fun SettingsScreen(
                                 Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text("Restore JSON")
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = { exportPresetLauncher.launch("atveyn_preset_${System.currentTimeMillis()}.json") },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Export Preset", fontSize = 12.5.sp)
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    context.startActivity(
+                                        Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse("https://simplyyrosan.github.io/Atveyn/#presets")
+                                        )
+                                    )
+                                },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Explore Presets", fontSize = 12.5.sp)
                             }
                         }
                     }

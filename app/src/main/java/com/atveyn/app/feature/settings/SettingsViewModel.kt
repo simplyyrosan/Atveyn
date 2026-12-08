@@ -8,6 +8,7 @@ import com.atveyn.app.core.database.AtveynDatabase
 import com.atveyn.app.core.database.entity.AppSettingsEntity
 import com.atveyn.app.core.scheduler.AlarmScheduler
 import com.atveyn.app.core.util.FileBackupHelper
+import com.atveyn.app.core.util.TimetablePresetHelper
 import com.atveyn.app.domain.repository.SettingsRepository
 import com.atveyn.app.domain.usecase.ReconcileScheduleUseCase
 import com.atveyn.app.core.update.AppUpdateManager
@@ -90,6 +91,16 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val success = FileBackupHelper.exportToJson(context, database, uri)
             _message.emit(if (success) "Backup exported successfully!" else "Failed to export backup.")
+        }
+    }
+
+    fun exportTimetablePreset(uri: Uri) {
+        viewModelScope.launch {
+            val success = TimetablePresetHelper.exportPresetToJson(context, database, uri)
+            _message.emit(
+                if (success) "Timetable preset exported (subjects & timings only)!"
+                else "Failed to export timetable preset."
+            )
         }
     }
 
