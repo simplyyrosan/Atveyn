@@ -1,22 +1,122 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. 3D Mouse Parallax on Hero Stage
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+
+  if (isFinePointer && !prefersReducedMotion) {
+    document.body.classList.add("has-pointer");
+  }
+
+  // --------------------------------------------------------------------------
+  // 1. Fluid Cursor Spotlight + Card Lighting / 3D Tilt + Magnetic Buttons
+  // --------------------------------------------------------------------------
   const stage = document.getElementById("heroStage");
   const stageInner = document.getElementById("heroStageInner");
 
-  if (stage && stageInner && window.matchMedia("(pointer: fine)").matches) {
-    stage.addEventListener("mousemove", (e) => {
-      const rect = stage.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      stageInner.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 14}deg)`;
-    });
+  if (isFinePointer && !prefersReducedMotion) {
+    let targetX = window.innerWidth * 0.5;
+    let targetY = window.innerHeight * 0.35;
+    let currentX = targetX;
+    let currentY = targetY;
+    let rafActive = false;
 
-    stage.addEventListener("mouseleave", () => {
-      stageInner.style.transform = "rotateY(0deg) rotateX(0deg)";
+    const tickSpotlight = () => {
+      currentX += (targetX - currentX) * 0.1;
+      currentY += (targetY - currentY) * 0.1;
+      document.documentElement.style.setProperty("--spot-x", `${currentX.toFixed(1)}px`);
+      document.documentElement.style.setProperty("--spot-y", `${currentY.toFixed(1)}px`);
+
+      if (Math.abs(targetX - currentX) > 0.3 || Math.abs(targetY - currentY) > 0.3) {
+        requestAnimationFrame(tickSpotlight);
+      } else {
+        rafActive = false;
+      }
+    };
+
+    window.addEventListener("mousemove", (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      if (!rafActive) {
+        rafActive = true;
+        requestAnimationFrame(tickSpotlight);
+      }
+    }, { passive: true });
+
+    // Hero 3D Stage Tilt
+    if (stage && stageInner) {
+      stage.addEventListener("mousemove", (e) => {
+        const rect = stage.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        stageInner.style.transform = `rotateY(${(x * 14).toFixed(2)}deg) rotateX(${(-y * 12).toFixed(2)}deg)`;
+      });
+      stage.addEventListener("mouseleave", () => {
+        stageInner.style.transform = "rotateY(0deg) rotateX(0deg)";
+      });
+    }
+
+    // Interactive Card Lighting & Restrained 3D Tilt
+    function attachCardInteractions(cards) {
+      cards.forEach((card) => {
+        if (card.dataset.cardBound) return;
+        card.dataset.cardBound = "1";
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          card.style.setProperty("--mx", `${px.toFixed(1)}px`);
+          card.style.setProperty("--my", `${py.toFixed(1)}px`);
+
+          const rx = ((py / rect.height) - 0.5) * -5;
+          const ry = ((px / rect.width) - 0.5) * 5;
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+      });
+    }
+
+    attachCardInteractions(document.querySelectorAll(".interactive-card"));
+    window.__attachAtveynCardInteractions = attachCardInteractions;
+
+    // Magnetic Primary Buttons
+    document.querySelectorAll(".btn-magnetic").forEach((btn) => {
+      btn.addEventListener("mousemove", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const dx = (e.clientX - rect.left - rect.width / 2) * 0.22;
+        const dy = (e.clientY - rect.top - rect.height / 2) * 0.22;
+        btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      btn.addEventListener("mouseleave", () => {
+        btn.style.transform = "";
+      });
     });
   }
 
+  // Animated Number Counter Helper
+  function animateValue(el, toVal, suffix = "%", decimals = 1, duration = 340) {
+    if (!el) return;
+    if (prefersReducedMotion) {
+      el.textContent = `${toVal.toFixed(decimals)}${suffix}`;
+      return;
+    }
+    const fromVal = parseFloat(el.dataset.numVal ?? toVal);
+    el.dataset.numVal = toVal;
+    const start = performance.now();
+
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = fromVal + (toVal - fromVal) * eased;
+      el.textContent = `${val.toFixed(decimals)}${suffix}`;
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  // --------------------------------------------------------------------------
   // 2. Interactive Home Phone Demo (Present / Absent / Cancel)
+  // --------------------------------------------------------------------------
   const pctEl = document.getElementById("demoPct");
   const ringEl = document.getElementById("demoRing");
   const badgeEl = document.getElementById("demoStatusBadge");
@@ -26,27 +126,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const pendingEl = document.getElementById("demoPending");
   const demoBtns = document.querySelectorAll("[data-demo-status]");
 
-  const circumference = 2 * Math.PI * 34; // r = 34
+  const circumference = 2 * Math.PI * 34;
   if (ringEl) {
     ringEl.style.strokeDasharray = `${circumference}`;
   }
 
   function updateHeroDemo(status) {
-    // Base: 11 present out of 12 conducted, 1 pending
     let present = 11;
     let absent = 1;
     let pending = 0;
 
-    if (status === "present") {
-      present += 1;
-    } else if (status === "absent") {
-      absent += 1;
-    }
+    if (status === "present") present += 1;
+    else if (status === "absent") absent += 1;
 
     const total = present + absent;
     const pct = total > 0 ? (present / total) * 100 : 100;
 
-    if (pctEl) pctEl.textContent = `${pct.toFixed(1)}%`;
+    animateValue(pctEl, pct, "%", 1);
     if (totalEl) totalEl.textContent = total;
     if (presentEl) presentEl.textContent = present;
     if (absentEl) absentEl.textContent = absent;
@@ -55,7 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ringEl) {
       const offset = circumference - (pct / 100) * circumference;
       ringEl.style.strokeDashoffset = `${offset}`;
-      ringEl.style.stroke = pct >= 75 ? "#10B981" : "#EF4444";
+      ringEl.style.stroke = pct >= 75 ? "#B5F36D" : "#EF4444";
     }
 
     if (badgeEl) {
@@ -89,11 +185,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   updateHeroDemo("present");
 
+  // --------------------------------------------------------------------------
   // 3. Interactive What-If Simulator inside Quick Look Analytics Card
+  // --------------------------------------------------------------------------
   let attendNext = 3;
   let missNext = 0;
   const basePresent = 18;
-  const baseTotal = 24; // 75.0%
+  const baseTotal = 24;
 
   const attendCountEl = document.getElementById("simAttendCount");
   const missCountEl = document.getElementById("simMissCount");
@@ -107,12 +205,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const newPct = newTotal > 0 ? ((basePresent + attendNext) / newTotal) * 100 : 0;
 
     if (simPctEl) {
-      simPctEl.textContent = `${newPct.toFixed(1)}%`;
-      simPctEl.style.color = newPct >= 75 ? "#10B981" : "#EF4444";
+      animateValue(simPctEl, newPct, "%", 1, 260);
+      simPctEl.style.color = newPct >= 75 ? "#B5F36D" : "#EF4444";
     }
     if (simBoxEl) {
-      simBoxEl.style.borderColor = newPct >= 75 ? "rgba(16, 185, 129, 0.4)" : "rgba(239, 68, 68, 0.4)";
-      simBoxEl.style.background = newPct >= 75 ? "rgba(16, 185, 129, 0.14)" : "rgba(239, 68, 68, 0.14)";
+      simBoxEl.style.borderColor = newPct >= 75 ? "rgba(181, 243, 109, 0.36)" : "rgba(239, 68, 68, 0.4)";
+      simBoxEl.style.background = newPct >= 75 ? "rgba(181, 243, 109, 0.12)" : "rgba(239, 68, 68, 0.14)";
     }
   }
 
@@ -129,28 +227,59 @@ document.addEventListener("DOMContentLoaded", () => {
 
   updateSimulator();
 
-  // 4. FAQ Accordion
+  // --------------------------------------------------------------------------
+  // 4. FAQ Accordion (Accessible)
+  // --------------------------------------------------------------------------
   document.querySelectorAll(".faq-q").forEach((btn) => {
     btn.addEventListener("click", () => {
       const item = btn.parentElement;
-      item.classList.toggle("open");
+      const isOpen = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
     });
   });
 
-  // 5. Scroll Reveal
-  const observer = new IntersectionObserver(
+  // --------------------------------------------------------------------------
+  // 5. Scroll Reveal & Nav Scrollspy
+  // --------------------------------------------------------------------------
+  const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
+          revealObserver.unobserve(entry.target);
         }
       });
     },
-    { threshold: 0.12 }
+    { threshold: 0.1 }
   );
 
-  document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  document.querySelectorAll(".reveal").forEach((el, idx) => {
+    if (!el.style.getPropertyValue("--stagger")) {
+      el.style.setProperty("--stagger", idx % 3);
+    }
+    revealObserver.observe(el);
+  });
+
+  const navLinks = Array.from(document.querySelectorAll(".nav-links a[href^='#']"));
+  const sectionMap = navLinks
+    .map((a) => ({ link: a, section: document.querySelector(a.getAttribute("href")) }))
+    .filter((x) => x.section);
+
+  if (sectionMap.length > 0) {
+    const spyObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            navLinks.forEach((l) => l.classList.remove("active"));
+            const active = sectionMap.find((x) => x.section === entry.target);
+            if (active) active.link.classList.add("active");
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px" }
+    );
+    sectionMap.forEach((x) => spyObserver.observe(x.section));
+  }
 });
 
 // ============================================================================
@@ -238,11 +367,11 @@ document.addEventListener("DOMContentLoaded", () => {
           .slice()
           .sort((a, b) => a.startTime.localeCompare(b.startTime))
           .map((slot) => {
-            const sub = subMap.get(slot.subjectId) || { name: "Subject", code: "", colorHex: "#7059FE" };
+            const sub = subMap.get(slot.subjectId) || { name: "Subject", code: "", colorHex: "#B5F36D" };
             const label = sub.code ? `${sub.name} (${sub.code})` : sub.name;
             const room = slot.room ? ` &bull; ${escapeHtml(slot.room)}` : "";
             return `
-              <div class="slot-chip" style="border-left-color:${escapeHtml(sub.colorHex || "#7059FE")}">
+              <div class="slot-chip" style="border-left-color:${escapeHtml(sub.colorHex || "#B5F36D")}">
                 <div class="slot-sub">${escapeHtml(label)}</div>
                 <div class="slot-time">${format12h(slot.startTime)} &ndash; ${format12h(slot.endTime)}${room}</div>
               </div>
@@ -264,7 +393,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function fetchGitHubJson(relPath) {
-    // Use GitHub Contents API (raw accept) first to bypass raw.githubusercontent.com's 5-min CDN cache
     const apiUrl = `https://api.github.com/repos/${PRESET_REPO}/contents/${relPath}?ref=main&t=${Date.now()}`;
     try {
       const apiRes = await fetch(apiUrl, {
@@ -321,7 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const rawUrl = `${RAW_BASE}/${p.file}`;
         const applyHref = deepLinkFor(rawUrl, p.name);
         return `
-          <article class="preset-card">
+          <article class="preset-card interactive-card">
             <div>
               <h3 style="font-size:1.12rem; font-weight:700; margin-bottom:4px;">${escapeHtml(p.name)}</h3>
               <div style="color:var(--text-muted); font-size:0.88rem;">${escapeHtml(p.institution)} &bull; ${escapeHtml(p.semester)}</div>
@@ -340,6 +468,10 @@ document.addEventListener("DOMContentLoaded", () => {
       })
       .join("");
 
+    if (window.__attachAtveynCardInteractions) {
+      window.__attachAtveynCardInteractions(gridEl.querySelectorAll(".interactive-card"));
+    }
+
     gridEl.querySelectorAll("[data-preview-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const item = allPresets.find((x) => x.id === btn.getAttribute("data-preview-id"));
@@ -356,7 +488,6 @@ document.addEventListener("DOMContentLoaded", () => {
       statusEl.textContent = `${allPresets.length} verified timetable preset(s) available`;
       renderPresets(searchEl ? searchEl.value : "");
 
-      // Support direct #preset=<id> hash links
       if (window.location.hash.startsWith("#preset=")) {
         const targetId = decodeURIComponent(window.location.hash.replace("#preset=", ""));
         const match = allPresets.find((p) => p.id === targetId);
@@ -376,7 +507,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Upload Preset Modal Logic
   function sanitizePresetObject(raw) {
     if (!raw || !Array.isArray(raw.subjects) || !Array.isArray(raw.timetableEntries)) {
       throw new Error("JSON must contain 'subjects' and 'timetableEntries' arrays.");
@@ -388,7 +518,7 @@ document.addEventListener("DOMContentLoaded", () => {
         id: Number.isInteger(s.id) ? s.id : idx + 1,
         name: String(s.name).trim(),
         code: String(s.code || "").trim(),
-        colorHex: /^#[0-9A-Fa-f]{6}$/.test(String(s.colorHex || "")) ? s.colorHex : "#7059FE",
+        colorHex: /^#[0-9A-Fa-f]{6}$/.test(String(s.colorHex || "")) ? s.colorHex : "#B5F36D",
         targetThreshold: Number(s.targetThreshold) >= 1 && Number(s.targetThreshold) <= 100 ? Number(s.targetThreshold) : 75.0
       }));
     const validIds = new Set(subjects.map((s) => s.id));
@@ -428,7 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const parsed = JSON.parse(txt);
       const clean = sanitizePresetObject(parsed);
-      upMsg.style.color = "var(--emerald)";
+      upMsg.style.color = "var(--accent)";
       upMsg.textContent = `✓ Valid preset: ${clean.subjects.length} subjects, ${clean.timetableEntries.length} weekly classes (attendance logs excluded).`;
       upLivePreview.innerHTML = buildWeeklyGridHtml(clean);
       return clean;
@@ -487,6 +617,7 @@ document.addEventListener("DOMContentLoaded", () => {
         upMsg.textContent = "Please paste or upload a valid Atveyn preset JSON first.";
         return;
       }
+
       if (PRESET_UPLOAD_ENDPOINT) {
         upSubmitBtn.disabled = true;
         upSubmitBtn.textContent = "Uploading...";
@@ -499,7 +630,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const resData = await resp.json().catch(() => ({}));
           if (!resp.ok) throw new Error(resData.error || `Upload failed (HTTP ${resp.status})`);
           const prevCount = allPresets.length;
-          upMsg.style.color = "var(--emerald)";
+          upMsg.style.color = "var(--accent)";
           upMsg.textContent = "✓ Uploaded! Publishing preset (~15s)...";
           setTimeout(() => {
             uploadModal.classList.remove("open");
@@ -537,13 +668,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const fullIssueUrl = `https://github.com/${PRESET_REPO}/issues/new?labels=preset-submission&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 
-      // Keep under ~1800 chars so mobile browsers & GitHub login?return_to= redirects never hit 414 URL Too Long
       if (fullIssueUrl.length <= 1800) {
         window.open(fullIssueUrl, "_blank", "noopener,noreferrer");
       } else {
         try {
           await navigator.clipboard.writeText(body);
-          upMsg.style.color = "var(--emerald)";
+          upMsg.style.color = "var(--accent)";
           upMsg.textContent = "✓ Preset JSON copied to clipboard! Paste it into the GitHub Issue box that opened and tap Submit.";
         } catch (_) {
           upMsg.style.color = "var(--amber)";
