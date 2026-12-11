@@ -241,7 +241,7 @@ fun StatsScreen(
 
                             SimulatorStepperRow(
                                 label = "Attend Next Classes",
-                                dotColor = StatusGreen,
+                                dotColor = palette.statusPresent,
                                 count = futureAttendCount,
                                 onDecrement = { if (futureAttendCount > 0) futureAttendCount-- },
                                 onIncrement = { futureAttendCount++ }
@@ -251,7 +251,7 @@ fun StatsScreen(
 
                             SimulatorStepperRow(
                                 label = "Miss Next Classes",
-                                dotColor = StatusRed,
+                                dotColor = palette.statusAbsent,
                                 count = futureMissCount,
                                 onDecrement = { if (futureMissCount > 0) futureMissCount-- },
                                 onIncrement = { futureMissCount++ }
@@ -264,9 +264,9 @@ fun StatsScreen(
                             val simPct = if (simConducted == 0) null else (simPresent.toDouble() / simConducted) * 100.0
                             val simColor = when {
                                 simPct == null -> palette.textSecondary
-                                simPct >= selectedSub.targetThreshold -> StatusGreen
-                                simPct >= selectedSub.targetThreshold - 5.0 -> StatusAmber
-                                else -> StatusRed
+                                simPct >= selectedSub.targetThreshold -> palette.statusPresent
+                                simPct >= selectedSub.targetThreshold - 5.0 -> palette.statusWarning
+                                else -> palette.statusAbsent
                             }
 
                             Box(
@@ -505,9 +505,9 @@ fun SubjectStatTableCard(
 
             summaries.forEachIndexed { index, summary ->
                 val statusColor = when (summary.statusType) {
-                    AttendanceStatusType.ON_TRACK -> StatusGreen
-                    AttendanceStatusType.WARNING -> StatusAmber
-                    AttendanceStatusType.SHORTAGE -> StatusRed
+                    AttendanceStatusType.ON_TRACK -> palette.statusPresent
+                    AttendanceStatusType.WARNING -> palette.statusWarning
+                    AttendanceStatusType.SHORTAGE -> palette.statusAbsent
                     AttendanceStatusType.NO_DATA -> palette.textSecondary
                 }
                 val subjectColor = try {

@@ -914,9 +914,9 @@ fun CalendarDayCell(
 ) {
     val palette = com.atveyn.app.core.designsystem.theme.AtveynTheme.palette
     val backgroundColor = when (status) {
-        SessionStatus.PRESENT -> StatusGreen
-        SessionStatus.ABSENT -> StatusRed
-        SessionStatus.CANCELLED -> StatusCancelled
+        SessionStatus.PRESENT -> palette.statusPresent
+        SessionStatus.ABSENT -> palette.statusAbsent
+        SessionStatus.CANCELLED -> palette.statusCancelled
         SessionStatus.PENDING -> palette.accentSoft
         null -> if (isScheduledDay) {
             palette.surfaceHighlight
@@ -926,7 +926,9 @@ fun CalendarDayCell(
     }
 
     val textColor = when (status) {
-        SessionStatus.PRESENT, SessionStatus.ABSENT, SessionStatus.CANCELLED -> Color.White
+        SessionStatus.PRESENT -> com.atveyn.app.core.designsystem.theme.contrastTextOn(palette.statusPresent)
+        SessionStatus.ABSENT -> com.atveyn.app.core.designsystem.theme.contrastTextOn(palette.statusAbsent)
+        SessionStatus.CANCELLED -> Color.White
         SessionStatus.PENDING -> palette.accent
         null -> if (isScheduledDay) palette.textPrimary else palette.textSecondary.copy(alpha = 0.7f)
     }

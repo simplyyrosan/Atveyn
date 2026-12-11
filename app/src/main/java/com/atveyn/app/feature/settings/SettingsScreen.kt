@@ -149,11 +149,20 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings & Preferences", fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        "Settings & Preferences",
+                        fontFamily = SpaceGroteskFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = palette.bg
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -341,14 +350,15 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Percent, contentDescription = null, tint = Cyan500)
+                                Icon(Icons.Default.Percent, contentDescription = null, tint = palette.accent)
                                 Spacer(modifier = Modifier.width(10.dp))
-                                Text("Default Target Threshold", fontWeight = FontWeight.SemiBold)
+                                Text("Default Target Threshold", fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
                             }
                             Text(
                                 text = String.format(Locale.US, "%.0f%%", settings.defaultThreshold),
+                                fontFamily = JetBrainsMonoFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = Indigo500
+                                color = palette.accent
                             )
                         }
 
@@ -357,7 +367,11 @@ fun SettingsScreen(
                             onValueChange = { viewModel.setDefaultThreshold(it.toDouble()) },
                             valueRange = 50f..100f,
                             steps = 9,
-                            colors = SliderDefaults.colors(thumbColor = Indigo500, activeTrackColor = Indigo500)
+                            colors = SliderDefaults.colors(
+                                thumbColor = palette.accentFill,
+                                activeTrackColor = palette.accentFill,
+                                inactiveTrackColor = palette.surfaceHighlight
+                            )
                         )
                         Text(
                             text = "New subjects default to this threshold. You can also customize individual thresholds per subject.",
@@ -389,33 +403,34 @@ fun SettingsScreen(
                                         .size(42.dp)
                                         .clip(RoundedCornerShape(12.dp))
                                         .background(
-                                            if (settings.notificationsEnabled) Indigo500.copy(alpha = 0.16f)
-                                            else MaterialTheme.colorScheme.surfaceVariant
+                                            if (settings.notificationsEnabled) palette.accentSoft
+                                            else palette.surfaceHighlight
                                         ),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = if (settings.notificationsEnabled) Icons.Filled.NotificationsActive else Icons.Filled.Notifications,
                                         contentDescription = null,
-                                        tint = if (settings.notificationsEnabled) Indigo500 else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        tint = if (settings.notificationsEnabled) palette.accent else palette.textSecondary,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("Class-End Reminders", fontWeight = FontWeight.SemiBold)
+                                        Text("Class-End Reminders", fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
                                         if (settings.notificationsEnabled) {
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Box(
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(4.dp))
-                                                    .background(Indigo500.copy(alpha = 0.15f))
+                                                    .background(palette.accentSoft)
                                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                                             ) {
                                                 Text(
                                                     text = "Active",
-                                                    color = Indigo500,
+                                                    fontFamily = JetBrainsMonoFamily,
+                                                    color = palette.accent,
                                                     fontWeight = FontWeight.Bold,
                                                     fontSize = 10.sp
                                                 )
@@ -425,7 +440,7 @@ fun SettingsScreen(
                                     Text(
                                         text = if (settings.notificationsEnabled) "Auto-prompt after every class" else "Prompt to mark Present / Absent",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (settings.notificationsEnabled) Indigo500.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = if (settings.notificationsEnabled) palette.accent else palette.textSecondary
                                     )
                                 }
                             }
@@ -439,26 +454,26 @@ fun SettingsScreen(
                                             imageVector = Icons.Filled.Check,
                                             contentDescription = null,
                                             modifier = Modifier.size(SwitchDefaults.IconSize),
-                                            tint = Indigo500
+                                            tint = palette.accent
                                         )
                                     } else {
                                         Icon(
                                             imageVector = Icons.Filled.Close,
                                             contentDescription = null,
                                             modifier = Modifier.size(SwitchDefaults.IconSize),
-                                            tint = MaterialTheme.colorScheme.outline
+                                            tint = palette.textSecondary
                                         )
                                     }
                                 },
                                 colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.White,
-                                    checkedTrackColor = Indigo500,
-                                    checkedBorderColor = Indigo500,
-                                    checkedIconColor = Indigo500,
-                                    uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-                                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    uncheckedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                    uncheckedIconColor = MaterialTheme.colorScheme.outline
+                                    checkedThumbColor = palette.onAccentFill,
+                                    checkedTrackColor = palette.accentFill,
+                                    checkedBorderColor = palette.accentFill,
+                                    checkedIconColor = palette.accentFill,
+                                    uncheckedThumbColor = palette.textSecondary,
+                                    uncheckedTrackColor = palette.surfaceHighlight,
+                                    uncheckedBorderColor = palette.border,
+                                    uncheckedIconColor = palette.textSecondary
                                 )
                             )
                         }
@@ -494,14 +509,14 @@ fun SettingsScreen(
                                     Icon(
                                         Icons.Default.Alarm,
                                         contentDescription = null,
-                                        tint = if (canExactAlarms) StatusGreen else StatusAmber,
+                                        tint = if (canExactAlarms) palette.statusPresent else palette.statusWarning,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = if (canExactAlarms) "Exact Alarms Permitted" else "Exact Alarms Restricted",
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (canExactAlarms) StatusGreen else StatusAmber,
+                                        color = if (canExactAlarms) palette.statusPresent else palette.statusWarning,
                                         fontSize = 13.sp
                                     )
                                 }
@@ -551,7 +566,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = Cyan500)
+                            Icon(Icons.Default.CalendarMonth, contentDescription = null, tint = palette.accent)
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text("Manage Holidays & Vacations", fontWeight = FontWeight.SemiBold)
@@ -654,7 +669,7 @@ fun SettingsScreen(
             item {
                 GlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    backgroundColor = StatusRed.copy(alpha = 0.08f)
+                    backgroundColor = palette.statusAbsent.copy(alpha = 0.08f)
                 ) {
                     Row(
                         modifier = Modifier
@@ -663,10 +678,10 @@ fun SettingsScreen(
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.DeleteForever, contentDescription = null, tint = StatusRed)
+                        Icon(Icons.Default.DeleteForever, contentDescription = null, tint = palette.statusAbsent)
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("Reset All Data", fontWeight = FontWeight.Bold, color = StatusRed)
+                            Text("Reset All Data", fontWeight = FontWeight.Bold, color = palette.statusAbsent)
                             Text(
                                 text = "Delete all subjects, timetable slots, sessions and holidays.",
                                 style = MaterialTheme.typography.bodySmall,

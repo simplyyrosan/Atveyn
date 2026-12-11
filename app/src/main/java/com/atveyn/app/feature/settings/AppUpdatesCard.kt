@@ -56,9 +56,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atveyn.app.core.designsystem.components.GlassCard
-import com.atveyn.app.core.designsystem.theme.Indigo500
-import com.atveyn.app.core.designsystem.theme.StatusGreen
-import com.atveyn.app.core.designsystem.theme.StatusRed
+import com.atveyn.app.core.designsystem.theme.AtveynTheme
+import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
+import com.atveyn.app.core.designsystem.theme.contrastTextOn
 import com.atveyn.app.core.update.AppUpdateManager
 import com.atveyn.app.core.update.UpdateInfo
 import com.atveyn.app.core.update.UpdateState
@@ -77,6 +77,7 @@ fun AppUpdatesCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val palette = AtveynTheme.palette
     var showRepoDialog by remember { mutableStateOf(false) }
     var repoInput by remember(githubRepo) { mutableStateOf(githubRepo) }
     var showAllChangelogs by remember { mutableStateOf(false) }
@@ -97,7 +98,7 @@ fun AppUpdatesCard(
                     Icon(
                         imageVector = Icons.Default.SystemUpdate,
                         contentDescription = "Updates",
-                        tint = Indigo500,
+                        tint = palette.accent,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
@@ -132,12 +133,13 @@ fun AppUpdatesCard(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Indigo500.copy(alpha = 0.12f))
+                        .background(palette.accentSoft)
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
                         text = "v${AppUpdateManager.getAppVersionName(context)}",
-                        color = Indigo500,
+                        fontFamily = JetBrainsMonoFamily,
+                        color = palette.accent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp
                     )
@@ -161,7 +163,10 @@ fun AppUpdatesCard(
                         onClick = onCheckForUpdates,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo500)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = palette.accentFill,
+                            contentColor = palette.onAccentFill
+                        )
                     ) {
                         Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -179,7 +184,7 @@ fun AppUpdatesCard(
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = Indigo500,
+                            color = palette.accent,
                             strokeWidth = 2.5.dp
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -196,21 +201,21 @@ fun AppUpdatesCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(StatusGreen.copy(alpha = 0.08f))
+                            .background(palette.statusPresent.copy(alpha = 0.10f))
                             .padding(12.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
-                                tint = StatusGreen,
+                                tint = palette.statusPresent,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "You're on the latest version (v${updateState.currentVersion})",
                                 fontWeight = FontWeight.Bold,
-                                color = StatusGreen,
+                                color = palette.statusPresent,
                                 fontSize = 13.sp
                             )
                         }
@@ -234,8 +239,8 @@ fun AppUpdatesCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(Indigo500.copy(alpha = 0.08f))
-                            .border(1.dp, Indigo500.copy(alpha = 0.25f), RoundedCornerShape(10.dp))
+                            .background(palette.accentSoft)
+                            .border(1.dp, palette.accentBorder, RoundedCornerShape(10.dp))
                             .padding(14.dp)
                     ) {
                         Row(
@@ -244,9 +249,9 @@ fun AppUpdatesCard(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "🎉 Update Available: v${info.latestVersion}",
+                                text = "Update Available: v${info.latestVersion}",
                                 fontWeight = FontWeight.Bold,
-                                color = Indigo500,
+                                color = palette.accent,
                                 fontSize = 14.sp
                             )
                         }
@@ -271,7 +276,10 @@ fun AppUpdatesCard(
                                 onClick = { onDownloadUpdate(info) },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Indigo500)
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = palette.accentFill,
+                                    contentColor = palette.onAccentFill
+                                )
                             ) {
                                 Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -314,7 +322,7 @@ fun AppUpdatesCard(
                                 Text(
                                     text = String.format(Locale.US, "%.0f%%", updateState.progress * 100f),
                                     fontWeight = FontWeight.Bold,
-                                    color = Indigo500,
+                                    color = palette.accent,
                                     fontSize = 13.sp
                                 )
                             }
@@ -329,7 +337,7 @@ fun AppUpdatesCard(
                                     .fillMaxWidth()
                                     .height(6.dp)
                                     .clip(RoundedCornerShape(3.dp)),
-                                color = Indigo500
+                                color = palette.accentFill
                             )
                         } else {
                             LinearProgressIndicator(
@@ -337,7 +345,7 @@ fun AppUpdatesCard(
                                     .fillMaxWidth()
                                     .height(6.dp)
                                     .clip(RoundedCornerShape(3.dp)),
-                                color = Indigo500
+                                color = palette.accentFill
                             )
                         }
 
@@ -360,16 +368,16 @@ fun AppUpdatesCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(StatusGreen.copy(alpha = 0.08f))
+                            .background(palette.statusPresent.copy(alpha = 0.10f))
                             .padding(14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = StatusGreen)
+                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = palette.statusPresent)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "Update Ready to Install (v${updateState.info.latestVersion})",
                                 fontWeight = FontWeight.Bold,
-                                color = StatusGreen
+                                color = palette.statusPresent
                             )
                         }
 
@@ -379,7 +387,10 @@ fun AppUpdatesCard(
                             onClick = { onInstallUpdate(updateState.file) },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = StatusGreen)
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = palette.statusPresent,
+                                contentColor = contrastTextOn(palette.statusPresent)
+                            )
                         ) {
                             Icon(Icons.Default.SystemUpdate, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -393,15 +404,15 @@ fun AppUpdatesCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(StatusRed.copy(alpha = 0.08f))
+                            .background(palette.statusAbsent.copy(alpha = 0.10f))
                             .padding(12.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Error, contentDescription = null, tint = StatusRed, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Error, contentDescription = null, tint = palette.statusAbsent, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = updateState.message,
-                                color = StatusRed,
+                                color = palette.statusAbsent,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontSize = 12.sp
                             )
@@ -439,7 +450,7 @@ fun AppUpdatesCard(
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = null,
-                        tint = Indigo500,
+                        tint = palette.accent,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -457,12 +468,12 @@ fun AppUpdatesCard(
                     Text(
                         text = if (showAllChangelogs) "Show Less" else "All Versions",
                         fontSize = 11.sp,
-                        color = Indigo500
+                        color = palette.accent
                     )
                     Icon(
                         imageVector = if (showAllChangelogs) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                         contentDescription = null,
-                        tint = Indigo500,
+                        tint = palette.accent,
                         modifier = Modifier.size(14.dp)
                     )
                 }
@@ -634,17 +645,18 @@ val defaultChangelogList = listOf(
 
 @Composable
 private fun ChangelogItemCard(entry: ChangelogEntry) {
+    val palette = AtveynTheme.palette
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(
-                if (entry.isLatest) Indigo500.copy(alpha = 0.08f)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                if (entry.isLatest) palette.accentSoft
+                else palette.surfaceHighlight
             )
             .border(
                 width = 1.dp,
-                color = if (entry.isLatest) Indigo500.copy(alpha = 0.3f) else Color.Transparent,
+                color = if (entry.isLatest) palette.accentBorder else Color.Transparent,
                 shape = RoundedCornerShape(8.dp)
             )
             .padding(10.dp)
@@ -657,21 +669,23 @@ private fun ChangelogItemCard(entry: ChangelogEntry) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "v${entry.version}",
+                    fontFamily = JetBrainsMonoFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
-                    color = if (entry.isLatest) Indigo500 else MaterialTheme.colorScheme.onSurface
+                    color = if (entry.isLatest) palette.accent else palette.textPrimary
                 )
                 if (entry.isLatest) {
                     Spacer(modifier = Modifier.width(6.dp))
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(4.dp))
-                            .background(Indigo500)
+                            .background(palette.accentFill)
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
                             text = "LATEST",
-                            color = Color.White,
+                            fontFamily = JetBrainsMonoFamily,
+                            color = palette.onAccentFill,
                             fontWeight = FontWeight.Bold,
                             fontSize = 9.sp
                         )
@@ -681,7 +695,7 @@ private fun ChangelogItemCard(entry: ChangelogEntry) {
             Text(
                 text = entry.releaseDate,
                 fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = palette.textSecondary
             )
         }
 
@@ -698,7 +712,7 @@ private fun ChangelogItemCard(entry: ChangelogEntry) {
                     text = "•",
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    color = if (entry.isLatest) Indigo500 else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (entry.isLatest) palette.accent else palette.textSecondary,
                     modifier = Modifier.padding(end = 6.dp)
                 )
                 Text(

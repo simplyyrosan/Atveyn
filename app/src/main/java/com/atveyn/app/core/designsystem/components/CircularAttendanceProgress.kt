@@ -60,9 +60,9 @@ fun CircularAttendanceProgress(
 
     val gradient = when {
         percentage == null -> Brush.sweepGradient(listOf(palette.textSecondary, palette.border))
-        percentage >= targetThreshold -> Brush.sweepGradient(listOf(palette.accentFill, palette.accentLight, palette.accentFill))
-        percentage >= targetThreshold - 5.0 -> AmberGradient
-        else -> RedGradient
+        percentage >= targetThreshold -> Brush.sweepGradient(listOf(palette.statusPresent, palette.accentLight, palette.statusPresent))
+        percentage >= targetThreshold - 5.0 -> Brush.sweepGradient(listOf(palette.statusWarning, palette.statusWarning.copy(alpha = 0.7f)))
+        else -> Brush.sweepGradient(listOf(palette.statusAbsent, palette.statusAbsent.copy(alpha = 0.75f)))
     }
 
     val trackColor = if (palette.isDark) Color(0xFF1D202C) else Color(0xFFE6EAF0)
@@ -150,9 +150,9 @@ fun SegmentedTargetBar(
     val filledCount = ((pct / 100.0) * segments).roundToInt().coerceIn(0, segments)
     val activeColor = when {
         percentage == null -> palette.textSecondary
-        percentage >= targetThreshold -> palette.accentFill
-        percentage >= targetThreshold - 5.0 -> Color(0xFFF59E0B)
-        else -> Color(0xFFEF4444)
+        percentage >= targetThreshold -> palette.statusPresent
+        percentage >= targetThreshold - 5.0 -> palette.statusWarning
+        else -> palette.statusAbsent
     }
     val emptyColor = if (palette.isDark) Color(0xFF1E222E) else Color(0xFFE5E9F0)
 

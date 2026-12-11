@@ -77,8 +77,8 @@ fun TrendChart(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FluentLegendItem("Present", palette.accent)
-                FluentLegendItem("Absent", StatusRed)
+                FluentLegendItem("Present", palette.statusPresent)
+                FluentLegendItem("Absent", palette.statusAbsent)
             }
         }
 
@@ -98,7 +98,8 @@ fun TrendChart(
                 )
             }
         } else {
-            val presentBrush = Brush.verticalGradient(listOf(palette.accentFill, palette.accentLight))
+            val presentBrush = Brush.verticalGradient(listOf(palette.statusPresent, palette.statusPresent.copy(alpha = 0.72f)))
+            val absentBrush = Brush.verticalGradient(listOf(palette.statusAbsent, palette.statusAbsent.copy(alpha = 0.72f)))
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -161,7 +162,7 @@ fun TrendChart(
                     val aTop = canvasHeight - absentHeight
                     if (absentHeight > 0) {
                         drawRoundRect(
-                            brush = RedGradient,
+                            brush = absentBrush,
                             topLeft = Offset(aLeft, aTop),
                             size = Size(barWidth, absentHeight),
                             cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx())
@@ -183,7 +184,7 @@ fun TrendChart(
                             fontFamily = JetBrainsMonoFamily,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = item.percentage?.let { if (it >= 75.0) palette.accent else StatusRed }
+                            color = item.percentage?.let { if (it >= 75.0) palette.statusPresent else palette.statusAbsent }
                                 ?: palette.textSecondary,
                             maxLines = 1,
                             softWrap = false

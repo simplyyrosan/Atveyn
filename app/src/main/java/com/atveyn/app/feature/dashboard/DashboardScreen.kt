@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -65,11 +66,7 @@ import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.Cyan500
 import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
 import com.atveyn.app.core.designsystem.theme.SpaceGroteskFamily
-import com.atveyn.app.core.designsystem.theme.StatusAmber
-import com.atveyn.app.core.designsystem.theme.StatusCancelled
-import com.atveyn.app.core.designsystem.theme.StatusGreen
-import com.atveyn.app.core.designsystem.theme.StatusPending
-import com.atveyn.app.core.designsystem.theme.StatusRed
+import com.atveyn.app.core.designsystem.theme.contrastTextOn
 import com.atveyn.app.core.model.AttendanceStatusType
 import com.atveyn.app.core.model.ClassScheduleItem
 import com.atveyn.app.core.model.SessionStatus
@@ -101,6 +98,7 @@ fun DashboardScreen(
                         Image(
                             painter = painterResource(id = R.drawable.ic_atveyn_logo),
                             contentDescription = "Atveyn Logo",
+                            colorFilter = ColorFilter.tint(palette.accent),
                             modifier = Modifier
                                 .size(34.dp)
                                 .padding(end = 10.dp)
@@ -232,13 +230,13 @@ fun DashboardScreen(
                             FluentStatChip(
                                 label = "Absent",
                                 count = overall?.totalAbsent ?: 0,
-                                accentColor = StatusRed,
+                                accentColor = palette.statusAbsent,
                                 modifier = Modifier.weight(1f)
                             )
                             FluentStatChip(
                                 label = "Pending",
                                 count = overall?.totalPending ?: 0,
-                                accentColor = palette.accent,
+                                accentColor = palette.statusPending,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -253,8 +251,8 @@ fun DashboardScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(20.dp))
-                            .background(StatusRed.copy(alpha = if (palette.isDark) 0.12f else 0.08f))
-                            .border(BorderStroke(1.dp, StatusRed.copy(alpha = 0.35f)), RoundedCornerShape(20.dp))
+                            .background(palette.statusAbsent.copy(alpha = if (palette.isDark) 0.12f else 0.08f))
+                            .border(BorderStroke(1.dp, palette.statusAbsent.copy(alpha = 0.35f)), RoundedCornerShape(20.dp))
                             .padding(16.dp)
                     ) {
                         Column {
@@ -263,13 +261,13 @@ fun DashboardScreen(
                                     modifier = Modifier
                                         .size(30.dp)
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(StatusRed.copy(alpha = 0.2f)),
+                                        .background(palette.statusAbsent.copy(alpha = 0.2f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Warning,
                                         contentDescription = null,
-                                        tint = StatusRed,
+                                        tint = palette.statusAbsent,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -278,7 +276,7 @@ fun DashboardScreen(
                                     Text(
                                         text = "Attendance Shortage Alert",
                                         fontFamily = SpaceGroteskFamily,
-                                        color = StatusRed,
+                                        color = palette.statusAbsent,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 14.sp,
                                         maxLines = 1,
@@ -286,7 +284,7 @@ fun DashboardScreen(
                                     )
                                     Text(
                                         text = "${shortageSubjects.size} subject(s) below target threshold",
-                                        color = StatusRed.copy(alpha = 0.85f),
+                                        color = palette.statusAbsent.copy(alpha = 0.85f),
                                         fontSize = 11.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -305,7 +303,7 @@ fun DashboardScreen(
                                         modifier = Modifier
                                             .size(5.dp)
                                             .clip(CircleShape)
-                                            .background(StatusRed)
+                                            .background(palette.statusAbsent)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
@@ -347,7 +345,7 @@ fun DashboardScreen(
                     QuickActionPill(
                         label = "Holidays",
                         icon = Icons.Default.DateRange,
-                        tint = StatusAmber,
+                        tint = palette.statusWarning,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToHolidays
                     )
@@ -589,16 +587,16 @@ fun TodayClassCard(
     }
 
     val (badgeText, badgeColor, badgeBg) = when (item.status) {
-        SessionStatus.PRESENT -> Triple("Present", StatusGreen, StatusGreen.copy(alpha = 0.15f))
-        SessionStatus.ABSENT -> Triple("Absent", StatusRed, StatusRed.copy(alpha = 0.15f))
-        SessionStatus.CANCELLED -> Triple("Cancelled", StatusCancelled, StatusCancelled.copy(alpha = 0.15f))
+        SessionStatus.PRESENT -> Triple("Present", palette.statusPresent, palette.statusPresent.copy(alpha = 0.15f))
+        SessionStatus.ABSENT -> Triple("Absent", palette.statusAbsent, palette.statusAbsent.copy(alpha = 0.15f))
+        SessionStatus.CANCELLED -> Triple("Cancelled", palette.statusCancelled, palette.statusCancelled.copy(alpha = 0.15f))
         SessionStatus.PENDING -> {
             if (item.isCurrent) {
                 Triple("In Progress", palette.accent, palette.accentSoft)
             } else if (item.isPast) {
-                Triple("Pending", StatusPending, StatusPending.copy(alpha = 0.15f))
+                Triple("Pending", palette.statusPending, palette.statusPending.copy(alpha = 0.15f))
             } else {
-                Triple("Upcoming", StatusCancelled, StatusCancelled.copy(alpha = 0.15f))
+                Triple("Upcoming", palette.statusCancelled, palette.statusCancelled.copy(alpha = 0.15f))
             }
         }
     }
@@ -704,7 +702,7 @@ fun TodayClassCard(
                     label = "Present",
                     icon = Icons.Default.Check,
                     isSelected = item.status == SessionStatus.PRESENT,
-                    accentColor = StatusGreen,
+                    accentColor = palette.statusPresent,
                     modifier = Modifier.weight(1.1f),
                     onClick = { onMarkStatus(SessionStatus.PRESENT) }
                 )
@@ -712,7 +710,7 @@ fun TodayClassCard(
                     label = "Absent",
                     icon = Icons.Default.Close,
                     isSelected = item.status == SessionStatus.ABSENT,
-                    accentColor = StatusRed,
+                    accentColor = palette.statusAbsent,
                     modifier = Modifier.weight(1.1f),
                     onClick = { onMarkStatus(SessionStatus.ABSENT) }
                 )
@@ -720,7 +718,7 @@ fun TodayClassCard(
                     label = "Cancel",
                     icon = null,
                     isSelected = item.status == SessionStatus.CANCELLED,
-                    accentColor = StatusCancelled,
+                    accentColor = palette.statusCancelled,
                     modifier = Modifier.weight(0.9f),
                     onClick = { onMarkStatus(SessionStatus.CANCELLED) }
                 )
@@ -741,7 +739,7 @@ fun FluentActionButton(
     val palette = AtveynTheme.palette
     val bg = if (isSelected) accentColor else palette.surfaceHighlight
     val border = if (isSelected) accentColor else palette.border
-    val textColor = if (isSelected) Color.White else palette.textSecondary
+    val textColor = if (isSelected) contrastTextOn(accentColor) else palette.textSecondary
 
     Box(
         modifier = modifier
@@ -757,7 +755,7 @@ fun FluentActionButton(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (isSelected) Color.White else accentColor,
+                    tint = if (isSelected) contrastTextOn(accentColor) else accentColor,
                     modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -783,9 +781,9 @@ fun MiniSubjectProgressCard(
     val palette = AtveynTheme.palette
     val progress = summary.attendancePercentage?.let { (it / 100.0).toFloat().coerceIn(0f, 1f) } ?: 0f
     val color = when (summary.statusType) {
-        AttendanceStatusType.ON_TRACK -> StatusGreen
-        AttendanceStatusType.WARNING -> StatusAmber
-        AttendanceStatusType.SHORTAGE -> StatusRed
+        AttendanceStatusType.ON_TRACK -> palette.statusPresent
+        AttendanceStatusType.WARNING -> palette.statusWarning
+        AttendanceStatusType.SHORTAGE -> palette.statusAbsent
         AttendanceStatusType.NO_DATA -> palette.textSecondary
     }
     val trackColor = if (palette.isDark) Color(0xFF1E222E) else Color(0xFFE5E9F0)

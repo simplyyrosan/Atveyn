@@ -22,16 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
-import com.atveyn.app.core.designsystem.theme.StatusAmber
-import com.atveyn.app.core.designsystem.theme.StatusAmberBg
-import com.atveyn.app.core.designsystem.theme.StatusAmberBorder
-import com.atveyn.app.core.designsystem.theme.StatusGreen
-import com.atveyn.app.core.designsystem.theme.StatusGreenBg
-import com.atveyn.app.core.designsystem.theme.StatusGreenBorder
-import com.atveyn.app.core.designsystem.theme.StatusRed
-import com.atveyn.app.core.designsystem.theme.StatusRedBg
-import com.atveyn.app.core.designsystem.theme.StatusRedBorder
 import com.atveyn.app.core.model.AttendanceStatusType
 
 @Composable
@@ -39,12 +31,15 @@ fun StatusBadge(
     status: AttendanceStatusType,
     modifier: Modifier = Modifier
 ) {
-    val (text, textColor, bgColor, borderColor) = when (status) {
-        AttendanceStatusType.ON_TRACK -> Quad("ON TRACK", StatusGreen, StatusGreenBg, StatusGreenBorder)
-        AttendanceStatusType.WARNING -> Quad("WARNING", StatusAmber, StatusAmberBg, StatusAmberBorder)
-        AttendanceStatusType.SHORTAGE -> Quad("SHORTAGE", StatusRed, StatusRedBg, StatusRedBorder)
-        AttendanceStatusType.NO_DATA -> Quad("NO DATA", Color(0xFF94A3B8), Color(0x1F94A3B8), Color(0x3894A3B8))
+    val palette = AtveynTheme.palette
+    val (text, textColor) = when (status) {
+        AttendanceStatusType.ON_TRACK -> "ON TRACK" to palette.statusPresent
+        AttendanceStatusType.WARNING -> "WARNING" to palette.statusWarning
+        AttendanceStatusType.SHORTAGE -> "SHORTAGE" to palette.statusAbsent
+        AttendanceStatusType.NO_DATA -> "NO DATA" to palette.textSecondary
     }
+    val bgColor = textColor.copy(alpha = if (palette.isDark) 0.16f else 0.12f)
+    val borderColor = textColor.copy(alpha = 0.36f)
 
     Row(
         modifier = modifier
