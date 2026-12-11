@@ -159,8 +159,8 @@ document.addEventListener("DOMContentLoaded", () => {
 (() => {
   const PRESET_REPO = "simplyyrosan/atveyn-preset";
   const RAW_BASE = `https://raw.githubusercontent.com/${PRESET_REPO}/main`;
-  // Set this to your deployed Cloudflare Worker / Vercel relay URL for 1-click anonymous uploads (no GitHub account needed)
-  const PRESET_UPLOAD_ENDPOINT = "";
+  // Cloudflare Worker relay for 1-click anonymous preset uploads (no GitHub account needed)
+  const PRESET_UPLOAD_ENDPOINT = "https://atveyn-preset-relay.atveyn-presets.workers.dev";
   const DAY_NAMES = {
     1: "Monday",
     2: "Tuesday",
@@ -497,7 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
           upMsg.textContent = `✕ ${err.message}`;
         } finally {
           upSubmitBtn.disabled = false;
-          upSubmitBtn.textContent = "Submit to atveyn-preset (GitHub)";
+          upSubmitBtn.textContent = "Upload Preset";
         }
         return;
       }
