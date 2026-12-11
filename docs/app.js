@@ -263,12 +263,26 @@ document.addEventListener("DOMContentLoaded", () => {
     return `atveyn://preset?url=${encodeURIComponent(rawUrl)}&name=${encodeURIComponent(name || "Preset")}`;
   }
 
+  async function fetchGitHubJson(relPath) {
+    // Use GitHub Contents API (raw accept) first to bypass raw.githubusercontent.com's 5-min CDN cache
+    const apiUrl = `https://api.github.com/repos/${PRESET_REPO}/contents/${relPath}?ref=main&t=${Date.now()}`;
+    try {
+      const apiRes = await fetch(apiUrl, {
+        headers: { "Accept": "application/vnd.github.raw+json" },
+        cache: "no-store"
+      });
+      if (apiRes.ok) return await apiRes.json();
+    } catch (_) {
+      // Fallback to raw CDN below
+    }
+    const rawRes = await fetch(`${RAW_BASE}/${relPath}?t=${Date.now()}`, { cache: "no-store" });
+    if (!rawRes.ok) throw new Error(`HTTP ${rawRes.status}`);
+    return await rawRes.json();
+  }
+
   async function fetchFullPreset(item) {
     if (presetCache.has(item.id)) return presetCache.get(item.id);
-    const rawUrl = `${RAW_BASE}/${item.file}`;
-    const res = await fetch(`${rawUrl}?t=${Date.now()}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await fetchGitHubJson(item.file);
     presetCache.set(item.id, data);
     return data;
   }
@@ -337,9 +351,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadPresets() {
     statusEl.textContent = `Loading presets from ${PRESET_REPO}...`;
     try {
-      const res = await fetch(`${RAW_BASE}/index.json?t=${Date.now()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await fetchGitHubJson("index.json");
       allPresets = Array.isArray(data.presets) ? data.presets : [];
       statusEl.textContent = `${allPresets.length} verified timetable preset(s) available`;
       renderPresets(searchEl ? searchEl.value : "");
@@ -486,12 +498,20 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           const resData = await resp.json().catch(() => ({}));
           if (!resp.ok) throw new Error(resData.error || `Upload failed (HTTP ${resp.status})`);
+          const prevCount = allPresets.length;
           upMsg.style.color = "var(--emerald)";
-          upMsg.textContent = "✓ Preset uploaded! It will appear in the list within ~15 seconds.";
+          upMsg.textContent = "✓ Uploaded! Publishing preset (~15s)...";
           setTimeout(() => {
             uploadModal.classList.remove("open");
-            loadPresets();
-          }, 2000);
+            let attempts = 0;
+            const poll = setInterval(async () => {
+              attempts++;
+              await loadPresets();
+              if (allPresets.length > prevCount || attempts >= 6) {
+                clearInterval(poll);
+              }
+            }, 4000);
+          }, 1500);
         } catch (err) {
           upMsg.style.color = "var(--red)";
           upMsg.textContent = `✕ ${err.message}`;
