@@ -262,65 +262,72 @@ fun SubjectDetailScreen(
                             .fillMaxWidth()
                             .padding(12.dp)
                     ) {
-                        // Month Selector Header: < PREV    NOV 2026    NEXT >
+                        // Month Selector Header: <   NOV 2026   >
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            val calPalette = com.atveyn.app.core.designsystem.theme.AtveynTheme.palette
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(com.atveyn.app.core.designsystem.theme.BrandVioletSubtle)
-                                    .border(1.dp, com.atveyn.app.core.designsystem.theme.BrandViolet.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                                    .background(calPalette.accentSoft)
+                                    .border(1.dp, calPalette.accentBorder, RoundedCornerShape(10.dp))
                                     .clickable { currentYearMonth = currentYearMonth.minusMonths(1) }
-                                    .padding(horizontal = 14.dp, vertical = 7.dp)
+                                    .padding(horizontal = 12.dp, vertical = 7.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         Icons.Default.ChevronLeft,
                                         contentDescription = "Previous Month",
-                                        tint = com.atveyn.app.core.designsystem.theme.BrandVioletLight,
+                                        tint = calPalette.accent,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(2.dp))
                                     Text(
                                         text = "PREV",
-                                        color = com.atveyn.app.core.designsystem.theme.BrandVioletLight,
+                                        fontFamily = com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily,
+                                        color = calPalette.accent,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 11.5.sp
+                                        fontSize = 11.sp,
+                                        maxLines = 1
                                     )
                                 }
                             }
 
                             Text(
                                 text = currentYearMonth.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.US)).uppercase(),
-                                style = MaterialTheme.typography.titleLarge,
+                                fontFamily = com.atveyn.app.core.designsystem.theme.SpaceGroteskFamily,
+                                fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp,
-                                color = MaterialTheme.colorScheme.onBackground
+                                letterSpacing = 0.8.sp,
+                                color = calPalette.textPrimary,
+                                maxLines = 1
                             )
 
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(com.atveyn.app.core.designsystem.theme.BrandVioletSubtle)
-                                    .border(1.dp, com.atveyn.app.core.designsystem.theme.BrandViolet.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                                    .background(calPalette.accentSoft)
+                                    .border(1.dp, calPalette.accentBorder, RoundedCornerShape(10.dp))
                                     .clickable { currentYearMonth = currentYearMonth.plusMonths(1) }
-                                    .padding(horizontal = 14.dp, vertical = 7.dp)
+                                    .padding(horizontal = 12.dp, vertical = 7.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = "NEXT",
-                                        color = com.atveyn.app.core.designsystem.theme.BrandVioletLight,
+                                        fontFamily = com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily,
+                                        color = calPalette.accent,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 11.5.sp
+                                        fontSize = 11.sp,
+                                        maxLines = 1
                                     )
                                     Spacer(modifier = Modifier.width(2.dp))
                                     Icon(
                                         Icons.Default.ChevronRight,
                                         contentDescription = "Next Month",
-                                        tint = com.atveyn.app.core.designsystem.theme.BrandVioletLight,
+                                        tint = calPalette.accent,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -332,8 +339,9 @@ fun SubjectDetailScreen(
                         // Days of Week Row: SUN MON TUE WED THU FRI SAT
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
+                            val calPalette = com.atveyn.app.core.designsystem.theme.AtveynTheme.palette
                             val daysOfWeekInfo = listOf(
                                 "SUN" to 7,
                                 "MON" to 1,
@@ -348,20 +356,25 @@ fun SubjectDetailScreen(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(4.dp))
+                                        .clip(RoundedCornerShape(8.dp))
                                         .then(
-                                            if (isScheduled) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                                            if (isScheduled) Modifier
+                                                .background(calPalette.accentSoft)
+                                                .border(0.8.dp, calPalette.accentBorder, RoundedCornerShape(8.dp))
                                             else Modifier
                                         )
-                                        .padding(vertical = 3.dp),
+                                        .padding(vertical = 4.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = dayName,
+                                        fontFamily = com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily,
                                         textAlign = TextAlign.Center,
-                                        fontWeight = if (isScheduled) FontWeight.ExtraBold else FontWeight.Bold,
-                                        fontSize = 12.sp,
-                                        color = if (isScheduled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                        fontWeight = if (isScheduled) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 10.5.sp,
+                                        color = if (isScheduled) calPalette.accent else calPalette.textSecondary,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
                                 }
                             }
@@ -899,38 +912,40 @@ fun CalendarDayCell(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val palette = com.atveyn.app.core.designsystem.theme.AtveynTheme.palette
     val backgroundColor = when (status) {
         SessionStatus.PRESENT -> StatusGreen
         SessionStatus.ABSENT -> StatusRed
         SessionStatus.CANCELLED -> StatusCancelled
-        SessionStatus.PENDING -> StatusPending.copy(alpha = 0.5f)
+        SessionStatus.PENDING -> palette.accentSoft
         null -> if (isScheduledDay) {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+            palette.surfaceHighlight
         } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+            Color.Transparent
         }
     }
 
     val textColor = when (status) {
         SessionStatus.PRESENT, SessionStatus.ABSENT, SessionStatus.CANCELLED -> Color.White
-        else -> if (isScheduledDay) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+        SessionStatus.PENDING -> palette.accent
+        null -> if (isScheduledDay) palette.textPrimary else palette.textSecondary.copy(alpha = 0.7f)
     }
 
     val borderColor = when {
-        isToday -> com.atveyn.app.core.designsystem.theme.BrandVioletLight
-        status == null && isScheduledDay -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
-        status == null -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+        isToday -> palette.accent
+        status == null && isScheduledDay -> palette.border
+        status == null -> palette.border.copy(alpha = 0.45f)
         else -> Color.Transparent
     }
 
-    val borderWidth = if (isToday) 2.dp else if (status == null && isScheduledDay) 1.dp else 0.5.dp
+    val borderWidth = if (isToday) 2.dp else if (status == null && isScheduledDay) 1.dp else 0.6.dp
 
     Box(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(11.dp))
             .background(backgroundColor)
-            .border(width = borderWidth, color = borderColor, shape = RoundedCornerShape(8.dp))
+            .border(width = borderWidth, color = borderColor, shape = RoundedCornerShape(11.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -940,17 +955,19 @@ fun CalendarDayCell(
         ) {
             Text(
                 text = "$dayNumber",
+                fontFamily = com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily,
                 color = textColor,
                 fontWeight = if (status != null || isToday || isScheduledDay) FontWeight.Bold else FontWeight.Medium,
-                fontSize = 14.sp
+                fontSize = 13.sp,
+                maxLines = 1
             )
             if (isScheduledDay && status == null) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Box(
                     modifier = Modifier
-                        .size(3.5.dp)
+                        .size(4.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.75f))
+                        .background(palette.accent)
                 )
             }
         }

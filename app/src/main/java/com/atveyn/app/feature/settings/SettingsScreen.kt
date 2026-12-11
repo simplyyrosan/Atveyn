@@ -79,19 +79,33 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.text.style.TextOverflow
 import com.atveyn.app.core.designsystem.components.GlassCard
+import com.atveyn.app.core.designsystem.theme.AtveynTheme
+import com.atveyn.app.core.designsystem.theme.AtveynThemePreset
 import com.atveyn.app.core.designsystem.theme.BrandViolet
 import com.atveyn.app.core.designsystem.theme.BrandVioletLight
 import com.atveyn.app.core.designsystem.theme.BrandVioletSubtle
 import com.atveyn.app.core.designsystem.theme.Cyan500
 import com.atveyn.app.core.designsystem.theme.Indigo500
+import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
+import com.atveyn.app.core.designsystem.theme.SpaceGroteskFamily
 import com.atveyn.app.core.designsystem.theme.StatusAmber
 import com.atveyn.app.core.designsystem.theme.StatusGreen
 import com.atveyn.app.core.designsystem.theme.StatusRed
+import com.atveyn.app.core.designsystem.theme.ThemePreferences
+import com.atveyn.app.core.designsystem.theme.contrastTextOn
+import com.atveyn.app.core.designsystem.theme.parseHexColor
+import com.atveyn.app.core.designsystem.theme.toHexString
 import com.atveyn.app.core.update.AppUpdateManager
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
@@ -102,8 +116,11 @@ fun SettingsScreen(
     val canExactAlarms = viewModel.canScheduleExactAlarms()
     val updateState by viewModel.updateState.collectAsState()
     val githubRepo by viewModel.githubRepo.collectAsState()
+    val themeCustomization by ThemePreferences.state.collectAsState()
+    val palette = AtveynTheme.palette
 
     var showClearDataConfirm by remember { mutableStateOf(false) }
+    var showCustomColorDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.message.collect { msg ->
@@ -145,17 +162,35 @@ fun SettingsScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 90.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Appearance (Theme Mode)
+            // Appearance (Theme Studio)
             item {
-                SettingsSectionHeader("Appearance")
+                SettingsSectionHeader("Appearance & Theme Studio")
             }
             item {
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Brightness4, contentDescription = null, tint = Indigo500)
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text("Theme Mode", fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Brightness4, contentDescription = null, tint = palette.accent)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    "Theme Mode",
+                                    fontFamily = SpaceGroteskFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.textPrimary
+                                )
+                            }
+                            Text(
+                                text = if (palette.isDark) "DARK" else "LIGHT",
+                                fontFamily = JetBrainsMonoFamily,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = palette.accent
+                            )
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Row(
@@ -180,6 +215,114 @@ fun SettingsScreen(
                                 modifier = Modifier.weight(1f),
                                 onClick = { viewModel.setThemeMode("DARK") }
                             )
+                        }
+
+                        Spacer(modifier = Modifier.height(18.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Palette, contentDescription = null, tint = palette.accent)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    "Accent & Theme",
+                                    fontFamily = SpaceGroteskFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.textPrimary
+                                )
+                            }
+                            Text(
+                                text = themeCustomization.accentHex,
+                                fontFamily = JetBrainsMonoFamily,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = palette.accent
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            for (preset in AtveynThemePreset.curated) {
+                                val isSelected = themeCustomization.presetId == preset.id
+                                val swatchColor = parseHexColor(preset.accentHex)
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (isSelected) palette.accentSoft else palette.surfaceHighlight)
+                                        .border(
+                                            BorderStroke(1.dp, if (isSelected) palette.accent else palette.border),
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                        .clickable { ThemePreferences.selectPreset(context, preset) }
+                                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(14.dp)
+                                            .clip(CircleShape)
+                                            .background(swatchColor)
+                                            .border(1.dp, Color.Black.copy(alpha = 0.2f), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (isSelected) {
+                                            Icon(
+                                                Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint = contrastTextOn(swatchColor),
+                                                modifier = Modifier.size(10.dp)
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = preset.label,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (isSelected) palette.accent else palette.textPrimary,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
+                            }
+
+                            val isCustom = themeCustomization.presetId == AtveynThemePreset.CUSTOM.id
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (isCustom) palette.accentFill else palette.surfaceHighlight)
+                                    .border(
+                                        BorderStroke(1.dp, if (isCustom) palette.accentFill else palette.border),
+                                        RoundedCornerShape(12.dp)
+                                    )
+                                    .clickable { showCustomColorDialog = true }
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    Icons.Default.Palette,
+                                    contentDescription = null,
+                                    tint = if (isCustom) palette.onAccentFill else palette.accent,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Custom Color",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isCustom) palette.onAccentFill else palette.textPrimary,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
                 }
@@ -568,7 +711,7 @@ fun SettingsScreen(
                                     modifier = Modifier
                                         .size(46.dp)
                                         .clip(CircleShape)
-                                        .border(1.5.dp, BrandVioletLight.copy(alpha = 0.6f), CircleShape)
+                                        .border(1.5.dp, palette.accent.copy(alpha = 0.6f), CircleShape)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column {
@@ -576,15 +719,19 @@ fun SettingsScreen(
                                         Text(
                                             text = "Omm Prakash Rout",
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 14.5.sp
+                                            fontSize = 14.5.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = "@simplyyrosan • GitHub",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = BrandVioletLight,
-                                        fontWeight = FontWeight.Medium
+                                        color = palette.accent,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -592,9 +739,9 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(BrandVioletSubtle)
+                                    .background(palette.accentSoft)
                                     .border(
-                                        BorderStroke(1.dp, BrandViolet.copy(alpha = 0.45f)),
+                                        BorderStroke(1.dp, palette.accentBorder),
                                         RoundedCornerShape(12.dp)
                                     )
                                     .clickable {
@@ -687,6 +834,17 @@ fun SettingsScreen(
             }
         )
     }
+
+    if (showCustomColorDialog) {
+        CustomColorPickerDialog(
+            initialHex = themeCustomization.accentHex,
+            onDismiss = { showCustomColorDialog = false },
+            onConfirm = { pickedHex ->
+                ThemePreferences.setCustomColor(context, pickedHex)
+                showCustomColorDialog = false
+            }
+        )
+    }
 }
 
 @Composable
@@ -708,19 +866,162 @@ fun ThemeChoiceChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val palette = AtveynTheme.palette
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(if (isSelected) Indigo500 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .background(if (isSelected) palette.accentFill else palette.surfaceHighlight)
+            .border(
+                BorderStroke(1.dp, if (isSelected) palette.accentFill else palette.border),
+                RoundedCornerShape(10.dp)
+            )
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 10.dp, horizontal = 6.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
-            fontSize = 13.sp,
+            fontSize = 12.5.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
+            color = if (isSelected) palette.onAccentFill else palette.textPrimary,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+@Composable
+fun CustomColorPickerDialog(
+    initialHex: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit
+) {
+    val initialColor = parseHexColor(initialHex)
+    val initialHsv = remember(initialHex) {
+        FloatArray(3).also { android.graphics.Color.colorToHSV(android.graphics.Color.rgb(
+            (initialColor.red * 255).toInt(),
+            (initialColor.green * 255).toInt(),
+            (initialColor.blue * 255).toInt()
+        ), it) }
+    }
+    var hue by remember { mutableFloatStateOf(initialHsv[0]) }
+    var sat by remember { mutableFloatStateOf(initialHsv[1].coerceAtLeast(0.2f)) }
+    var value by remember { mutableFloatStateOf(initialHsv[2].coerceAtLeast(0.4f)) }
+    var hexInput by remember { mutableStateOf(initialColor.toHexString()) }
+
+    val previewColor = remember(hue, sat, value) {
+        Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value)))
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                "Choose Preferred Color",
+                fontFamily = SpaceGroteskFamily,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(previewColor),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = previewColor.toHexString(),
+                        fontFamily = JetBrainsMonoFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = contrastTextOn(previewColor)
+                    )
+                }
+
+                Column {
+                    Text("Hue (${hue.toInt()}°)", style = MaterialTheme.typography.labelSmall)
+                    Slider(
+                        value = hue,
+                        onValueChange = {
+                            hue = it
+                            hexInput = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value))).toHexString()
+                        },
+                        valueRange = 0f..360f,
+                        colors = SliderDefaults.colors(thumbColor = previewColor, activeTrackColor = previewColor)
+                    )
+                }
+
+                Column {
+                    Text("Saturation (${(sat * 100).toInt()}%)", style = MaterialTheme.typography.labelSmall)
+                    Slider(
+                        value = sat,
+                        onValueChange = {
+                            sat = it
+                            hexInput = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value))).toHexString()
+                        },
+                        valueRange = 0.1f..1f,
+                        colors = SliderDefaults.colors(thumbColor = previewColor, activeTrackColor = previewColor)
+                    )
+                }
+
+                Column {
+                    Text("Brightness (${(value * 100).toInt()}%)", style = MaterialTheme.typography.labelSmall)
+                    Slider(
+                        value = value,
+                        onValueChange = {
+                            value = it
+                            hexInput = Color(android.graphics.Color.HSVToColor(floatArrayOf(hue, sat, value))).toHexString()
+                        },
+                        valueRange = 0.3f..1f,
+                        colors = SliderDefaults.colors(thumbColor = previewColor, activeTrackColor = previewColor)
+                    )
+                }
+
+                OutlinedTextField(
+                    value = hexInput,
+                    onValueChange = { text ->
+                        hexInput = text.uppercase().take(7)
+                        val clean = text.trim().removePrefix("#")
+                        if (clean.length == 6 && clean.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }) {
+                            val parsed = parseHexColor(text)
+                            val hsv = FloatArray(3)
+                            android.graphics.Color.colorToHSV(
+                                android.graphics.Color.rgb(
+                                    (parsed.red * 255).toInt(),
+                                    (parsed.green * 255).toInt(),
+                                    (parsed.blue * 255).toInt()
+                                ),
+                                hsv
+                            )
+                            hue = hsv[0]
+                            sat = hsv[1]
+                            value = hsv[2]
+                        }
+                    },
+                    label = { Text("Hex Code (#RRGGBB)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(previewColor.toHexString()) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = previewColor,
+                    contentColor = contrastTextOn(previewColor)
+                )
+            ) {
+                Text("Apply Color", fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }

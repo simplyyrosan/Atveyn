@@ -47,31 +47,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atveyn.app.R
 import com.atveyn.app.core.designsystem.components.CircularAttendanceProgress
 import com.atveyn.app.core.designsystem.components.GlassCard
-import com.atveyn.app.core.designsystem.components.GlassCardHighlight
+import com.atveyn.app.core.designsystem.components.SegmentedTargetBar
 import com.atveyn.app.core.designsystem.components.SessionStatusBadge
 import com.atveyn.app.core.designsystem.components.StatusBadge
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
-import com.atveyn.app.core.designsystem.theme.BrandGradient
-import com.atveyn.app.core.designsystem.theme.BrandViolet
-import com.atveyn.app.core.designsystem.theme.BrandVioletLight
-import com.atveyn.app.core.designsystem.theme.BrandVioletSubtle
 import com.atveyn.app.core.designsystem.theme.Cyan500
-import com.atveyn.app.core.designsystem.theme.DarkSurfaceBorder
-import com.atveyn.app.core.designsystem.theme.DarkSurfaceHighlight
-import com.atveyn.app.core.designsystem.theme.GreenGradient
-import com.atveyn.app.core.designsystem.theme.Indigo500
-import com.atveyn.app.core.designsystem.theme.LightSurfaceBorder
-import com.atveyn.app.core.designsystem.theme.RedGradient
+import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
+import com.atveyn.app.core.designsystem.theme.SpaceGroteskFamily
 import com.atveyn.app.core.designsystem.theme.StatusAmber
 import com.atveyn.app.core.designsystem.theme.StatusCancelled
 import com.atveyn.app.core.designsystem.theme.StatusGreen
@@ -95,6 +88,7 @@ fun DashboardScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val canUndo by viewModel.canUndo.collectAsState()
+    val palette = AtveynTheme.palette
 
     val overall = uiState.overallSummary
     val shortageSubjects = uiState.subjectSummaries.filter { it.statusType == AttendanceStatusType.SHORTAGE }
@@ -108,20 +102,25 @@ fun DashboardScreen(
                             painter = painterResource(id = R.drawable.ic_atveyn_logo),
                             contentDescription = "Atveyn Logo",
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(34.dp)
                                 .padding(end = 10.dp)
                         )
                         Column {
                             Text(
                                 text = "Atveyn",
+                                fontFamily = SpaceGroteskFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 22.sp,
-                                color = MaterialTheme.colorScheme.onBackground
+                                color = palette.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = DateTimeUtils.formatDisplayDate(DateTimeUtils.todayDate()),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = palette.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -131,36 +130,36 @@ fun DashboardScreen(
                         OutlinedButton(
                             onClick = { viewModel.undoLastAction() },
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, BrandViolet.copy(alpha = 0.4f)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = BrandVioletLight),
+                            border = BorderStroke(1.dp, palette.accentBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.accent),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             modifier = Modifier.padding(end = 8.dp)
                         ) {
                             Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo", modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Undo", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Undo", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = palette.bg
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 104.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Overall Attendance Glass Card
+            // Overall Attendance Telemetry Card
             item {
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(20.dp),
+                            .padding(18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Row(
@@ -168,17 +167,22 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
                                 Text(
                                     text = "Overall Attendance",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    fontFamily = SpaceGroteskFamily,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onBackground
+                                    color = palette.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "Aggregated across all registered subjects",
+                                    text = "Aggregated across all subjects",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = palette.textSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             if (overall != null) {
@@ -186,32 +190,43 @@ fun DashboardScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(18.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
 
                         CircularAttendanceProgress(
                             percentage = overall?.overallPercentage,
                             targetThreshold = overall?.overallTarget ?: 75.0,
-                            size = 148.dp,
+                            size = 144.dp,
                             strokeWidth = 13.dp
                         )
 
-                        Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
 
-                        // Fluent Metric Stat Chips (Squircle Card Style)
+                        // F1 HUD-inspired Segmented Target Meter
+                        SegmentedTargetBar(
+                            percentage = overall?.overallPercentage,
+                            targetThreshold = overall?.overallTarget ?: 75.0
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Bento Metric Chips (Accent-filled Hero Present tile)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             FluentStatChip(
-                                label = "Total",
-                                count = overall?.totalConducted ?: 0,
-                                accentColor = MaterialTheme.colorScheme.onSurface,
+                                label = "Present",
+                                count = overall?.totalPresent ?: 0,
+                                accentColor = palette.onAccentFill,
+                                containerColor = palette.accentFill,
+                                labelColor = palette.onAccentFill.copy(alpha = 0.8f),
+                                borderColor = Color.Transparent,
                                 modifier = Modifier.weight(1f)
                             )
                             FluentStatChip(
-                                label = "Present",
-                                count = overall?.totalPresent ?: 0,
-                                accentColor = StatusGreen,
+                                label = "Total",
+                                count = overall?.totalConducted ?: 0,
+                                accentColor = palette.textPrimary,
                                 modifier = Modifier.weight(1f)
                             )
                             FluentStatChip(
@@ -223,7 +238,7 @@ fun DashboardScreen(
                             FluentStatChip(
                                 label = "Pending",
                                 count = overall?.totalPending ?: 0,
-                                accentColor = StatusPending,
+                                accentColor = palette.accent,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -238,7 +253,7 @@ fun DashboardScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(20.dp))
-                            .background(StatusRed.copy(alpha = 0.12f))
+                            .background(StatusRed.copy(alpha = if (palette.isDark) 0.12f else 0.08f))
                             .border(BorderStroke(1.dp, StatusRed.copy(alpha = 0.35f)), RoundedCornerShape(20.dp))
                             .padding(16.dp)
                     ) {
@@ -259,17 +274,22 @@ fun DashboardScreen(
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = "Attendance Shortage Alert",
+                                        fontFamily = SpaceGroteskFamily,
                                         color = StatusRed,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 14.sp
+                                        fontSize = 14.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "${shortageSubjects.size} subject(s) currently below target threshold",
-                                        color = StatusRed.copy(alpha = 0.8f),
-                                        fontSize = 11.sp
+                                        text = "${shortageSubjects.size} subject(s) below target threshold",
+                                        color = StatusRed.copy(alpha = 0.85f),
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -289,10 +309,13 @@ fun DashboardScreen(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "${s.subjectName}: ${s.attendancePercentage?.let { String.format(Locale.US, "%.1f%%", it) } ?: "0%"} (Need ${s.classesNeeded} more class${if (s.classesNeeded > 1) "es" else ""} for ${String.format(Locale.US, "%.0f%%", s.targetThreshold)})",
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.Medium
+                                        text = "${s.subjectName}: ${s.attendancePercentage?.let { String.format(Locale.US, "%.1f%%", it) } ?: "0%"} (Need ${s.classesNeeded} more)",
+                                        color = palette.textPrimary,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
                                     )
                                 }
                             }
@@ -310,7 +333,7 @@ fun DashboardScreen(
                     QuickActionPill(
                         label = "Scan OCR",
                         icon = Icons.Default.CameraAlt,
-                        tint = BrandViolet,
+                        tint = palette.accent,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToScanner
                     )
@@ -324,7 +347,7 @@ fun DashboardScreen(
                     QuickActionPill(
                         label = "Holidays",
                         icon = Icons.Default.DateRange,
-                        tint = Color(0xFFF59E0B),
+                        tint = StatusAmber,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToHolidays
                     )
@@ -338,33 +361,42 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text(
                             text = "Today's Schedule",
-                            style = MaterialTheme.typography.titleMedium,
+                            fontFamily = SpaceGroteskFamily,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = palette.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(AtveynTheme.glass.cardBackgroundHighlight)
-                                .border(1.dp, if (AtveynTheme.glass.isDark) DarkSurfaceBorder else LightSurfaceBorder, RoundedCornerShape(8.dp))
+                                .background(palette.accentSoft)
+                                .border(1.dp, palette.accentBorder, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Text(
                                 text = "${uiState.todayClasses.size}",
+                                fontFamily = JetBrainsMonoFamily,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = BrandVioletLight
+                                color = palette.accent,
+                                maxLines = 1
                             )
                         }
                     }
                     Text(
-                        text = "End-of-class reminders on",
+                        text = "Reminders on",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = palette.textSecondary,
+                        maxLines = 1
                     )
                 }
             }
@@ -383,13 +415,13 @@ fun DashboardScreen(
                                 text = "No classes scheduled for today!",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onBackground
+                                color = palette.textPrimary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Enjoy your day off or add extra sessions in Timetable.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = palette.textSecondary
                             )
                         }
                     }
@@ -412,14 +444,19 @@ fun DashboardScreen(
                 ) {
                     Text(
                         text = "Subject Performance",
-                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = SpaceGroteskFamily,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = palette.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = "${uiState.subjectSummaries.size} Subjects",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = palette.textSecondary,
+                        maxLines = 1
                     )
                 }
             }
@@ -430,7 +467,7 @@ fun DashboardScreen(
                         Text(
                             text = "No subjects added yet. Tap 'Scan OCR' above to import your timetable.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = palette.textSecondary,
                             modifier = Modifier.padding(18.dp)
                         )
                     }
@@ -452,30 +489,43 @@ fun FluentStatChip(
     label: String,
     count: Int,
     accentColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    containerColor: Color = AtveynTheme.palette.surfaceHighlight,
+    labelColor: Color = AtveynTheme.palette.textSecondary,
+    borderColor: Color = AtveynTheme.palette.border
 ) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(AtveynTheme.glass.cardBackgroundHighlight)
-            .border(BorderStroke(1.dp, if (AtveynTheme.glass.isDark) DarkSurfaceBorder else LightSurfaceBorder), RoundedCornerShape(16.dp))
-            .padding(vertical = 12.dp, horizontal = 6.dp),
+            .background(containerColor)
+            .then(
+                if (borderColor != Color.Transparent) {
+                    Modifier.border(BorderStroke(1.dp, borderColor), RoundedCornerShape(16.dp))
+                } else Modifier
+            )
+            .padding(vertical = 11.dp, horizontal = 6.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = "$count",
-                fontSize = 19.sp,
+                fontFamily = JetBrainsMonoFamily,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = accentColor,
-                letterSpacing = (-0.5).sp
+                letterSpacing = (-0.5).sp,
+                maxLines = 1,
+                softWrap = false
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = label,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = labelColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -489,13 +539,14 @@ fun QuickActionPill(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val palette = AtveynTheme.palette
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(AtveynTheme.glass.cardBackgroundHighlight)
-            .border(BorderStroke(1.dp, if (AtveynTheme.glass.isDark) DarkSurfaceBorder else LightSurfaceBorder), RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(palette.surface)
+            .border(BorderStroke(1.dp, palette.border), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 13.dp, horizontal = 10.dp),
+            .padding(vertical = 12.dp, horizontal = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -504,19 +555,22 @@ fun QuickActionPill(
         ) {
             Box(
                 modifier = Modifier
-                    .size(28.dp)
+                    .size(26.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(tint.copy(alpha = 0.16f)),
+                    .background(tint.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = label,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 12.5.sp,
-                color = MaterialTheme.colorScheme.onSurface
+                fontSize = 12.sp,
+                color = palette.textPrimary,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -527,10 +581,11 @@ fun TodayClassCard(
     item: ClassScheduleItem,
     onMarkStatus: (SessionStatus) -> Unit
 ) {
+    val palette = AtveynTheme.palette
     val subjectColor = try {
         Color(android.graphics.Color.parseColor(item.colorHex))
     } catch (e: Exception) {
-        BrandViolet
+        palette.accent
     }
 
     val (badgeText, badgeColor, badgeBg) = when (item.status) {
@@ -539,7 +594,7 @@ fun TodayClassCard(
         SessionStatus.CANCELLED -> Triple("Cancelled", StatusCancelled, StatusCancelled.copy(alpha = 0.15f))
         SessionStatus.PENDING -> {
             if (item.isCurrent) {
-                Triple("In Progress", BrandViolet, BrandVioletSubtle)
+                Triple("In Progress", palette.accent, palette.accentSoft)
             } else if (item.isPast) {
                 Triple("Pending", StatusPending, StatusPending.copy(alpha = 0.15f))
             } else {
@@ -561,46 +616,56 @@ fun TodayClassCard(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
                 ) {
                     Box(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(subjectColor.copy(alpha = 0.18f))
-                            .border(1.dp, subjectColor.copy(alpha = 0.4f), RoundedCornerShape(10.dp)),
+                            .background(subjectColor.copy(alpha = 0.16f))
+                            .border(1.dp, subjectColor.copy(alpha = 0.38f), RoundedCornerShape(10.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = item.subjectCode.take(3).ifEmpty { item.subjectName.take(2) }.uppercase(),
+                            fontFamily = JetBrainsMonoFamily,
                             color = subjectColor,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp
+                            fontSize = 10.5.sp,
+                            maxLines = 1
                         )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = item.subjectName,
-                                style = MaterialTheme.typography.titleMedium,
+                                fontFamily = SpaceGroteskFamily,
+                                fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onBackground
+                                color = palette.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             if (item.isCurrent) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(5.dp))
-                                        .background(BrandVioletSubtle)
-                                        .border(1.dp, BrandViolet.copy(alpha = 0.35f), RoundedCornerShape(5.dp))
+                                        .background(palette.accentSoft)
+                                        .border(1.dp, palette.accentBorder, RoundedCornerShape(5.dp))
                                         .padding(horizontal = 5.dp, vertical = 1.dp)
                                 ) {
                                     Text(
                                         text = "LIVE",
-                                        color = BrandVioletLight,
+                                        fontFamily = JetBrainsMonoFamily,
+                                        color = palette.accent,
                                         fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1
                                     )
                                 }
                             }
@@ -610,23 +675,18 @@ fun TodayClassCard(
                             Icon(
                                 Icons.Default.AccessTime,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = palette.textSecondary,
                                 modifier = Modifier.size(12.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = DateTimeUtils.formatTimeRange12h(item.startTime, item.endTime),
+                                text = DateTimeUtils.formatTimeRange12h(item.startTime, item.endTime) +
+                                    if (item.room.isNotBlank()) " • ${item.room}" else "",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = palette.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            if (item.room.isNotBlank()) {
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "• ${item.room}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
                         }
                     }
                 }
@@ -636,7 +696,6 @@ fun TodayClassCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Action Buttons (Present, Absent, Cancel) - Fluent Capsule Pills
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -679,9 +738,10 @@ fun FluentActionButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val bg = if (isSelected) accentColor else AtveynTheme.glass.cardBackgroundHighlight
-    val border = if (isSelected) accentColor else if (AtveynTheme.glass.isDark) DarkSurfaceBorder else LightSurfaceBorder
-    val textColor = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+    val palette = AtveynTheme.palette
+    val bg = if (isSelected) accentColor else palette.surfaceHighlight
+    val border = if (isSelected) accentColor else palette.border
+    val textColor = if (isSelected) Color.White else palette.textSecondary
 
     Box(
         modifier = modifier
@@ -689,7 +749,7 @@ fun FluentActionButton(
             .background(bg)
             .border(BorderStroke(1.dp, border), RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 9.dp),
+            .padding(vertical = 9.dp, horizontal = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -706,7 +766,10 @@ fun FluentActionButton(
                 text = label,
                 fontSize = 12.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = textColor
+                color = textColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -717,13 +780,15 @@ fun MiniSubjectProgressCard(
     summary: SubjectAttendanceSummary,
     onClick: () -> Unit
 ) {
+    val palette = AtveynTheme.palette
     val progress = summary.attendancePercentage?.let { (it / 100.0).toFloat().coerceIn(0f, 1f) } ?: 0f
-    val (_, color) = when (summary.statusType) {
-        AttendanceStatusType.ON_TRACK -> Pair(GreenGradient, StatusGreen)
-        AttendanceStatusType.WARNING -> Pair(BrandGradient, StatusAmber)
-        AttendanceStatusType.SHORTAGE -> Pair(RedGradient, StatusRed)
-        AttendanceStatusType.NO_DATA -> Pair(Brush.horizontalGradient(listOf(Color.Gray, Color.DarkGray)), Color.Gray)
+    val color = when (summary.statusType) {
+        AttendanceStatusType.ON_TRACK -> StatusGreen
+        AttendanceStatusType.WARNING -> StatusAmber
+        AttendanceStatusType.SHORTAGE -> StatusRed
+        AttendanceStatusType.NO_DATA -> palette.textSecondary
     }
+    val trackColor = if (palette.isDark) Color(0xFF1E222E) else Color(0xFFE5E9F0)
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
@@ -739,18 +804,27 @@ fun MiniSubjectProgressCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 10.dp)
+                ) {
                     Text(
                         text = summary.subjectName,
-                        style = MaterialTheme.typography.titleSmall,
+                        fontFamily = SpaceGroteskFamily,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = palette.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${summary.presentCount} / ${summary.conductedCount} attended • Target ${String.format(Locale.US, "%.0f%%", summary.targetThreshold)}",
+                        text = "${summary.presentCount}/${summary.conductedCount} attended • Target ${String.format(Locale.US, "%.0f%%", summary.targetThreshold)}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = palette.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 Box(
@@ -762,13 +836,16 @@ fun MiniSubjectProgressCard(
                 ) {
                     Text(
                         text = summary.attendancePercentage?.let { String.format(Locale.US, "%.1f%%", it) } ?: "N/A",
+                        fontFamily = JetBrainsMonoFamily,
                         fontWeight = FontWeight.Bold,
                         color = color,
-                        fontSize = 13.sp
+                        fontSize = 12.5.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier
@@ -776,7 +853,8 @@ fun MiniSubjectProgressCard(
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp)),
                 color = color,
-                trackColor = Color(0xFF1E202E)
+                trackColor = trackColor,
+                strokeCap = StrokeCap.Round
             )
         }
     }

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,15 +27,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
-import com.atveyn.app.core.designsystem.theme.BrandViolet
-import com.atveyn.app.core.designsystem.theme.BrandVioletLight
-import com.atveyn.app.core.designsystem.theme.BrandVioletSubtle
-import com.atveyn.app.core.designsystem.theme.CardBorderGradient
+import com.atveyn.app.core.designsystem.theme.PlusJakartaFamily
 
 @Composable
 fun AtveynBottomBar(
@@ -44,38 +42,48 @@ fun AtveynBottomBar(
     onNavigateToRoute: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = AtveynTheme.palette
+    val dockShape = RoundedCornerShape(26.dp)
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(26.dp))
-                .background(AtveynTheme.glass.cardBackgroundElevated)
-                .border(BorderStroke(1.dp, CardBorderGradient), RoundedCornerShape(26.dp))
-                .padding(horizontal = 8.dp, vertical = 6.dp)
+                .shadow(
+                    elevation = if (palette.isDark) 16.dp else 10.dp,
+                    shape = dockShape,
+                    ambientColor = Color.Black.copy(alpha = 0.25f),
+                    spotColor = Color.Black.copy(alpha = 0.25f)
+                )
+                .clip(dockShape)
+                .background(palette.surfaceElevated)
+                .border(BorderStroke(1.dp, palette.border), dockShape)
+                .padding(horizontal = 6.dp, vertical = 6.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 for (item in BottomNavItem.values()) {
                     val isSelected = currentRoute == item.route
-                    val animatedIconTint by animateColorAsState(
-                        targetValue = if (isSelected) BrandVioletLight else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                    val animatedTint by animateColorAsState(
+                        targetValue = if (isSelected) palette.accent else palette.textSecondary,
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                         label = "bottom_bar_tint"
                     )
 
-                    val containerBg = if (isSelected) BrandVioletSubtle else Color.Transparent
-                    val containerBorder = if (isSelected) BrandViolet.copy(alpha = 0.28f) else Color.Transparent
+                    val containerBg = if (isSelected) palette.accentSoft else Color.Transparent
+                    val containerBorder = if (isSelected) palette.accentBorder else Color.Transparent
 
                     Box(
                         modifier = Modifier
+                            .weight(1f)
                             .clip(RoundedCornerShape(18.dp))
                             .background(containerBg)
                             .border(BorderStroke(1.dp, containerBorder), RoundedCornerShape(18.dp))
@@ -83,7 +91,7 @@ fun AtveynBottomBar(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null
                             ) { onNavigateToRoute(item.route) }
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                            .padding(horizontal = 4.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(
@@ -92,15 +100,19 @@ fun AtveynBottomBar(
                             Icon(
                                 imageVector = item.icon,
                                 contentDescription = item.label,
-                                tint = animatedIconTint,
-                                modifier = Modifier.size(21.dp)
+                                tint = animatedTint,
+                                modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.height(3.dp))
                             Text(
                                 text = item.label,
-                                color = animatedIconTint,
+                                fontFamily = PlusJakartaFamily,
+                                color = animatedTint,
                                 fontSize = 10.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

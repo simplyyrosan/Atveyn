@@ -24,13 +24,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
-import com.atveyn.app.core.designsystem.theme.GreenGradient
+import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
 import com.atveyn.app.core.designsystem.theme.RedGradient
+import com.atveyn.app.core.designsystem.theme.SpaceGroteskFamily
 import com.atveyn.app.core.designsystem.theme.StatusGreen
 import com.atveyn.app.core.designsystem.theme.StatusRed
 import java.util.Locale
@@ -41,11 +45,11 @@ fun TrendChart(
     weeklyTrends: List<WeeklyTrendItem>,
     modifier: Modifier = Modifier
 ) {
+    val palette = AtveynTheme.palette
     val maxCount = max(5, weeklyTrends.maxOfOrNull { it.presentCount + it.absentCount } ?: 5)
-    val isDarkTheme = AtveynTheme.glass.isDark
-    val guideLineColor = if (isDarkTheme) Color(0xFF262838).copy(alpha = 0.5f) else Color(0xFFE2E8F0)
-    val baselineColor = if (isDarkTheme) Color(0xFF262838) else Color(0xFFCBD5E1)
-    val slotTrackColor = if (isDarkTheme) Color(0xFF181A25).copy(alpha = 0.7f) else Color(0xFFF1F5F9)
+    val guideLineColor = palette.border.copy(alpha = 0.7f)
+    val baselineColor = palette.border
+    val slotTrackColor = palette.surfaceHighlight
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -53,22 +57,27 @@ fun TrendChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
                     text = "Weekly Activity Trend",
-                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = SpaceGroteskFamily,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "Present vs Absent logging history",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FluentLegendItem("Present", StatusGreen)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FluentLegendItem("Present", palette.accent)
                 FluentLegendItem("Absent", StatusRed)
             }
         }
@@ -85,36 +94,35 @@ fun TrendChart(
                 Text(
                     text = "No attendance data logged yet.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
             }
         } else {
-            // Bars Canvas area (isolated from labels)
+            val presentBrush = Brush.verticalGradient(listOf(palette.accentFill, palette.accentLight))
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(136.dp)
+                    .height(138.dp)
             ) {
                 val canvasWidth = size.width
                 val canvasHeight = size.height
                 val numItems = weeklyTrends.size
 
                 val slotWidth = canvasWidth / numItems
-                val barWidth = 14.dp.toPx()
+                val barWidth = 13.dp.toPx().coerceAtMost(slotWidth * 0.34f)
                 val gap = 4.dp.toPx()
-                val topPadding = 14.dp.toPx()
+                val topPadding = 12.dp.toPx()
                 val usableHeight = canvasHeight - topPadding
 
-                // Subtle guide lines at 50% and 100%
-                val y50 = canvasHeight - (usableHeight * 0.5f)
+                val y75 = canvasHeight - (usableHeight * 0.75f)
                 drawLine(
                     color = guideLineColor,
-                    start = Offset(0f, y50),
-                    end = Offset(canvasWidth, y50),
-                    strokeWidth = 1.dp.toPx()
+                    start = Offset(0f, y75),
+                    end = Offset(canvasWidth, y75),
+                    strokeWidth = 1.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
                 )
 
-                // Baseline at bottom of canvas
                 drawLine(
                     color = baselineColor,
                     start = Offset(0f, canvasHeight - 1.dp.toPx()),
@@ -126,7 +134,6 @@ fun TrendChart(
                     val item = weeklyTrends[i]
                     val centerX = slotWidth * i + (slotWidth / 2)
 
-                    // Draw subtle background slot pill (capacity track)
                     val slotBgLeft = centerX - barWidth - (gap / 2)
                     val slotBgWidth = (barWidth * 2) + gap
                     drawRoundRect(
@@ -143,7 +150,7 @@ fun TrendChart(
                     val pTop = canvasHeight - presentHeight
                     if (presentHeight > 0) {
                         drawRoundRect(
-                            brush = GreenGradient,
+                            brush = presentBrush,
                             topLeft = Offset(pLeft, pTop),
                             size = Size(barWidth, presentHeight),
                             cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx())
@@ -165,10 +172,7 @@ fun TrendChart(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Text labels row strictly BELOW the canvas baseline
-            Row(
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Row(modifier = Modifier.fillMaxWidth()) {
                 for (item in weeklyTrends) {
                     Column(
                         modifier = Modifier.weight(1f),
@@ -176,17 +180,23 @@ fun TrendChart(
                     ) {
                         Text(
                             text = item.percentage?.let { String.format(Locale.US, "%.0f%%", it) } ?: "—",
-                            fontSize = 12.sp,
+                            fontFamily = JetBrainsMonoFamily,
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = item.percentage?.let { if (it >= 75.0) StatusGreen else StatusRed }
-                                ?: MaterialTheme.colorScheme.onSurfaceVariant
+                            color = item.percentage?.let { if (it >= 75.0) palette.accent else StatusRed }
+                                ?: palette.textSecondary,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = item.weekLabel,
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Medium
+                            fontSize = 10.5.sp,
+                            color = palette.textSecondary,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -202,7 +212,7 @@ private fun FluentLegendItem(label: String, color: Color) {
             .clip(RoundedCornerShape(8.dp))
             .background(color.copy(alpha = 0.12f))
             .border(1.dp, color.copy(alpha = 0.28f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 7.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -214,9 +224,11 @@ private fun FluentLegendItem(label: String, color: Color) {
         Spacer(modifier = Modifier.width(5.dp))
         Text(
             text = label,
-            fontSize = 10.5.sp,
+            fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
-            color = color
+            color = color,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }

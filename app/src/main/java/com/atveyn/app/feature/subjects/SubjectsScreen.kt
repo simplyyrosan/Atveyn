@@ -351,7 +351,7 @@ fun SubjectCard(
                     .height(6.5.dp)
                     .clip(RoundedCornerShape(3.5.dp)),
                 color = progressColor,
-                trackColor = Color(0xFF1E202E)
+                trackColor = if (com.atveyn.app.core.designsystem.theme.AtveynTheme.palette.isDark) Color(0xFF1E222E) else Color(0xFFE5E9F0)
             )
 
             Spacer(modifier = Modifier.height(14.dp))

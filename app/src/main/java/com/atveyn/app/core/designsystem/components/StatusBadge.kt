@@ -19,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
 import com.atveyn.app.core.designsystem.theme.StatusAmber
 import com.atveyn.app.core.designsystem.theme.StatusAmberBg
 import com.atveyn.app.core.designsystem.theme.StatusAmberBorder
@@ -41,14 +43,14 @@ fun StatusBadge(
         AttendanceStatusType.ON_TRACK -> Quad("ON TRACK", StatusGreen, StatusGreenBg, StatusGreenBorder)
         AttendanceStatusType.WARNING -> Quad("WARNING", StatusAmber, StatusAmberBg, StatusAmberBorder)
         AttendanceStatusType.SHORTAGE -> Quad("SHORTAGE", StatusRed, StatusRedBg, StatusRedBorder)
-        AttendanceStatusType.NO_DATA -> Quad("NO DATA", Color.Gray, Color.Gray.copy(alpha = 0.15f), Color.Gray.copy(alpha = 0.3f))
+        AttendanceStatusType.NO_DATA -> Quad("NO DATA", Color(0xFF94A3B8), Color(0x1F94A3B8), Color(0x3894A3B8))
     }
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(9.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(bgColor)
-            .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(9.dp))
+            .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(10.dp))
             .padding(horizontal = 9.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -62,10 +64,14 @@ fun StatusBadge(
         Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = text,
+            fontFamily = JetBrainsMonoFamily,
             color = textColor,
-            fontSize = 11.sp,
+            fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.6.sp
+            letterSpacing = 0.5.sp,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -80,10 +86,10 @@ fun SessionStatusBadge(
 ) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(9.dp))
+            .clip(RoundedCornerShape(10.dp))
             .background(backgroundColor)
-            .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(9.dp))
-            .padding(horizontal = 9.dp, vertical = 4.dp),
+            .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -96,12 +102,21 @@ fun SessionStatusBadge(
         Spacer(modifier = Modifier.width(5.dp))
         Text(
             text = text.uppercase(),
+            fontFamily = JetBrainsMonoFamily,
             color = textColor,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.5.sp
+            fontSize = 9.5.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.4.sp,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
 
-private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+private data class Quad<A, B, C, D>(
+    val first: A,
+    val second: B,
+    val third: C,
+    val fourth: D
+)
