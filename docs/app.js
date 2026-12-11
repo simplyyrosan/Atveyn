@@ -159,6 +159,8 @@ document.addEventListener("DOMContentLoaded", () => {
 (() => {
   const PRESET_REPO = "simplyyrosan/atveyn-preset";
   const RAW_BASE = `https://raw.githubusercontent.com/${PRESET_REPO}/main`;
+  // Set this to your deployed Cloudflare Worker / Vercel relay URL for 1-click anonymous uploads (no GitHub account needed)
+  const PRESET_UPLOAD_ENDPOINT = "";
   const DAY_NAMES = {
     1: "Monday",
     2: "Tuesday",
@@ -473,6 +475,33 @@ document.addEventListener("DOMContentLoaded", () => {
         upMsg.textContent = "Please paste or upload a valid Atveyn preset JSON first.";
         return;
       }
+      if (PRESET_UPLOAD_ENDPOINT) {
+        upSubmitBtn.disabled = true;
+        upSubmitBtn.textContent = "Uploading...";
+        try {
+          const resp = await fetch(PRESET_UPLOAD_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(clean)
+          });
+          const resData = await resp.json().catch(() => ({}));
+          if (!resp.ok) throw new Error(resData.error || `Upload failed (HTTP ${resp.status})`);
+          upMsg.style.color = "var(--emerald)";
+          upMsg.textContent = "✓ Preset uploaded! It will appear in the list within ~15 seconds.";
+          setTimeout(() => {
+            uploadModal.classList.remove("open");
+            loadPresets();
+          }, 2000);
+        } catch (err) {
+          upMsg.style.color = "var(--red)";
+          upMsg.textContent = `✕ ${err.message}`;
+        } finally {
+          upSubmitBtn.disabled = false;
+          upSubmitBtn.textContent = "Submit to atveyn-preset (GitHub)";
+        }
+        return;
+      }
+
       const title = `[Preset] ${clean.institution} - ${clean.name}`;
       const body = [
         `### Timetable Preset Submission`,
@@ -488,19 +517,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const fullIssueUrl = `https://github.com/${PRESET_REPO}/issues/new?labels=preset-submission&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 
-      if (fullIssueUrl.length <= 6500) {
+      // Keep under ~1800 chars so mobile browsers & GitHub login?return_to= redirects never hit 414 URL Too Long
+      if (fullIssueUrl.length <= 1800) {
         window.open(fullIssueUrl, "_blank", "noopener,noreferrer");
       } else {
         try {
           await navigator.clipboard.writeText(body);
           upMsg.style.color = "var(--emerald)";
-          upMsg.textContent = "✓ Preset JSON copied to clipboard! Paste (Ctrl+V) into the GitHub Issue body and click Create.";
+          upMsg.textContent = "✓ Preset JSON copied to clipboard! Paste it into the GitHub Issue box that opened and tap Submit.";
         } catch (_) {
           upMsg.style.color = "var(--amber)";
-          upMsg.textContent = "Preset is large — copy your JSON and paste it inside a ```json block in the GitHub Issue.";
+          upMsg.textContent = "Copy your JSON above and paste it inside a ```json block in the GitHub Issue.";
         }
-        const shortBody = "<!-- Paste your copied preset submission here (Ctrl+V / Cmd+V) -->\n";
-        const shortIssueUrl = `https://github.com/${PRESET_REPO}/issues/new?labels=preset-submission&title=${encodeURIComponent(title)}&body=${encodeURIComponent(shortBody)}`;
+        const shortIssueUrl = `https://github.com/${PRESET_REPO}/issues/new?labels=preset-submission&title=${encodeURIComponent(title)}`;
         window.open(shortIssueUrl, "_blank", "noopener,noreferrer");
       }
     });
