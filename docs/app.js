@@ -292,87 +292,79 @@ document.addEventListener("DOMContentLoaded", () => {
   // --------------------------------------------------------------------------
   const themeFrame = document.getElementById("themePreviewFrame");
   const themeLabel = document.getElementById("themePreviewLabel");
-  const themeShotPrimary = document.getElementById("themeShotPrimary");
-  const themeShotSecondary = document.getElementById("themeShotSecondary");
-  const themeCapPrimary = document.getElementById("themeCapPrimary");
-  const themeCapSecondary = document.getElementById("themeCapSecondary");
+  const tsLiveStage = document.getElementById("tsLiveStage");
+  const tsDotRing = document.getElementById("tsDotRing");
   const themeSwatches = document.querySelectorAll("[data-theme-preview]");
-  const THEME_PRESETS = {
-    lime: {
-      name: "Kalo Lime",
-      accent: "#B5F36D",
-      dim: "rgba(181,243,109,0.12)",
-      border: "rgba(181,243,109,0.34)",
-      light: false,
-      shot1: "./screenshots/shot_settings_theme.png",
-      shot2: "./screenshots/shot_theme_lime_light.jpg",
-      cap1: "03A • THEME STUDIO",
-      cap2: "03B • LIGHT MODE"
-    },
-    rose: {
-      name: "Pulse Rose",
-      accent: "#FF3B6B",
-      dim: "rgba(255,59,107,0.14)",
-      border: "rgba(255,59,107,0.38)",
-      light: false,
-      shot1: "./screenshots/shot_theme_rose_dark.jpg",
-      shot2: "./screenshots/shot_theme_rose_light.jpg",
-      cap1: "03A • ROSE DARK",
-      cap2: "03B • ROSE LIGHT"
-    },
-    cyan: {
-      name: "Cyber Cyan",
-      accent: "#22D3EE",
-      dim: "rgba(34,211,238,0.14)",
-      border: "rgba(34,211,238,0.38)",
-      light: false,
-      shot1: "./screenshots/shot_theme_cyan_dark.jpg",
-      shot2: "./screenshots/shot_settings_theme.png",
-      cap1: "03A • CYAN DARK",
-      cap2: "03B • THEME STUDIO"
-    },
-    violet: {
-      name: "Violet Indigo",
-      accent: "#8B5CF6",
-      dim: "rgba(139,92,246,0.16)",
-      border: "rgba(139,92,246,0.4)",
-      light: false,
-      shot1: "./screenshots/shot_theme_violet_dark.jpg",
-      shot2: "./screenshots/shot_theme_lime_light.jpg",
-      cap1: "03A • VIOLET DARK",
-      cap2: "03B • LIGHT MODE"
-    },
-    light: {
-      name: "Light Studio",
-      accent: "#16A34A",
-      dim: "rgba(22,163,74,0.12)",
-      border: "rgba(22,163,74,0.34)",
-      light: true,
-      shot1: "./screenshots/shot_theme_lime_light.jpg",
-      shot2: "./screenshots/shot_theme_rose_light.jpg",
-      cap1: "03A • LIME LIGHT",
-      cap2: "03B • ROSE LIGHT"
-    }
+  const tsModeBtns = document.querySelectorAll("[data-ts-mode]");
+
+  const TS_ACCENTS = {
+    lime: { name: "Kalo Lime", accent: "#B5F36D" },
+    rose: { name: "Pulse Rose", accent: "#FF3B6B" },
+    cyan: { name: "Cyber Cyan", accent: "#22D3EE" },
+    violet: { name: "Violet Indigo", accent: "#8B5CF6" }
   };
+
+  let tsState = { accent: "lime", mode: "dark" };
+
+  if (tsDotRing) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const addRing = (count, radius, dotR, pct) => {
+      const litCount = Math.round((pct / 100) * count);
+      for (let i = 0; i < count; i++) {
+        const angle = ((i / count) * 360 - 90) * (Math.PI / 180);
+        const cx = (38 + Math.cos(angle) * radius).toFixed(2);
+        const cy = (38 + Math.sin(angle) * radius).toFixed(2);
+        const c = document.createElementNS(svgNS, "circle");
+        c.setAttribute("cx", cx);
+        c.setAttribute("cy", cy);
+        c.setAttribute("r", String(dotR));
+        c.setAttribute("fill", i < litCount ? "var(--ts-accent)" : "var(--ts-muted)");
+        c.setAttribute("opacity", i < litCount ? (radius > 28 ? "1" : "0.65") : "0.22");
+        tsDotRing.appendChild(c);
+      }
+    };
+    addRing(26, 32, 1.9, 79.9);
+    addRing(18, 25, 1.5, 79.9);
+  }
+
+  function syncThemeStudio() {
+    const cfg = TS_ACCENTS[tsState.accent] || TS_ACCENTS.lime;
+    if (tsLiveStage) {
+      tsLiveStage.setAttribute("data-ts-accent", tsState.accent);
+      tsLiveStage.setAttribute("data-ts-mode", tsState.mode);
+    }
+    if (themeFrame) {
+      themeFrame.style.setProperty("--tp-accent", cfg.accent);
+    }
+    if (themeLabel) {
+      const modeTitle = tsState.mode === "light" ? "Light" : "Dark";
+      themeLabel.textContent = `${cfg.name} • ${modeTitle}`;
+    }
+  }
 
   themeSwatches.forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.getAttribute("data-theme-preview");
-      const cfg = THEME_PRESETS[key];
-      if (!cfg || !themeFrame) return;
+      if (!TS_ACCENTS[key]) return;
+      tsState.accent = key;
       themeSwatches.forEach((s) => s.classList.remove("active"));
       btn.classList.add("active");
-      themeFrame.style.setProperty("--tp-accent", cfg.accent);
-      themeFrame.style.setProperty("--tp-dim", cfg.dim);
-      themeFrame.style.setProperty("--tp-border", cfg.border);
-      themeFrame.classList.toggle("light-preview", cfg.light);
-      if (themeLabel) themeLabel.textContent = cfg.name;
-      if (themeShotPrimary) themeShotPrimary.src = cfg.shot1;
-      if (themeShotSecondary) themeShotSecondary.src = cfg.shot2;
-      if (themeCapPrimary) themeCapPrimary.textContent = cfg.cap1;
-      if (themeCapSecondary) themeCapSecondary.textContent = cfg.cap2;
+      syncThemeStudio();
     });
   });
+
+  tsModeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-ts-mode");
+      if (!mode) return;
+      tsState.mode = mode;
+      tsModeBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      syncThemeStudio();
+    });
+  });
+
+  syncThemeStudio();
 
   const scrollProgressEl = document.getElementById("scrollProgress");
   if (scrollProgressEl) {

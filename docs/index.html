@@ -390,28 +390,31 @@
           </div>
         </article>
 
-        <!-- Showcase 03: Theme Studio & Customization -->
+        <!-- Showcase 03: Theme Studio & Customization (Fresh Interactive Studio) -->
         <article class="ql-card nothing-card interactive-card reveal">
           <div class="ql-copy">
             <div>
               <div class="nothing-head">
                 <span class="ql-kicker">03 // THEME STUDIO</span>
-                <span class="nothing-live"><span class="n-dot"></span> CUSTOMIZE</span>
+                <span class="nothing-live"><span class="n-dot"></span> LIVE PREVIEW</span>
               </div>
               <h3 class="ql-title">Your Color. Your Rules.</h3>
-              <p class="ql-desc">Pick Kalo Lime, Pulse Rose, or any custom accent color across rings, charts, calendars, and Light/Dark modes.</p>
+              <p class="ql-desc">Switch between Dark &amp; Light modes and pick Kalo Lime, Pulse Rose, Cyber Cyan, or Violet &mdash; every dot, ring, and card adapts seamlessly.</p>
 
               <div class="nothing-widget" id="themePreviewFrame">
-                <div class="nw-row" style="margin-bottom:8px;">
-                  <span class="nw-label">LIVE PALETTE SWITCH</span>
-                  <strong id="themePreviewLabel" style="font-size:0.7rem; color: var(--tp-accent, var(--accent)); font-family: var(--font-mono);">Kalo Lime</strong>
+                <div class="nw-row" style="margin-bottom:10px;">
+                  <span class="nw-label">ACTIVE THEME</span>
+                  <strong id="themePreviewLabel" style="font-size:0.7rem; color: var(--tp-accent, var(--accent)); font-family: var(--font-mono);">Kalo Lime &bull; Dark</strong>
                 </div>
-                <div class="theme-swatches" role="group" aria-label="Preview app theme" style="justify-content:flex-start; margin-bottom:8px;">
+                <div class="ts-mode-row" role="group" aria-label="Appearance mode">
+                  <button type="button" class="ts-mode-btn active" data-ts-mode="dark">&#9790; Dark</button>
+                  <button type="button" class="ts-mode-btn" data-ts-mode="light">&#9728; Light</button>
+                </div>
+                <div class="theme-swatches" role="group" aria-label="Accent color" style="justify-content:flex-start; margin-bottom:8px;">
                   <button type="button" class="theme-swatch active" data-theme-preview="lime" title="Kalo Lime (#B5F36D)" style="--sw: #B5F36D;"></button>
                   <button type="button" class="theme-swatch" data-theme-preview="rose" title="Pulse Rose (#FF3B6B)" style="--sw: #FF3B6B;"></button>
                   <button type="button" class="theme-swatch" data-theme-preview="cyan" title="Cyber Cyan (#22D3EE)" style="--sw: #22D3EE;"></button>
                   <button type="button" class="theme-swatch" data-theme-preview="violet" title="Violet Indigo (#8B5CF6)" style="--sw: #8B5CF6;"></button>
-                  <button type="button" class="theme-swatch light-sw" data-theme-preview="light" title="Light Mode" style="--sw: #F4F6FA;"></button>
                 </div>
                 <div class="nw-meta">
                   <span>TARGET <b>75%</b></span>
@@ -426,15 +429,78 @@
             </div>
           </div>
 
-          <div class="ql-screens real-shots">
-            <figure class="device-shot left">
-              <img id="themeShotPrimary" src="./screenshots/shot_settings_theme.png" alt="Atveyn v1.74 Theme Studio" loading="lazy" />
-              <figcaption id="themeCapPrimary">03A &bull; THEME STUDIO</figcaption>
-            </figure>
-            <figure class="device-shot right">
-              <img id="themeShotSecondary" src="./screenshots/shot_theme_lime_light.jpg" alt="Atveyn v1.74 Light Mode" loading="lazy" />
-              <figcaption id="themeCapSecondary">03B &bull; LIGHT MODE</figcaption>
-            </figure>
+          <div class="ql-screens ts-stage" id="tsLiveStage" data-ts-accent="lime" data-ts-mode="dark">
+            <!-- Coded Mini-App HUD modeled on the 5 Theme Screenshots -->
+            <div class="ts-phone">
+              <div class="ts-topbar">
+                <div class="ts-brand">
+                  <span class="ts-tri" aria-hidden="true">&#9650;</span>
+                  <div>
+                    <div class="ts-name">Atveyn</div>
+                    <div class="ts-date">Sat, Dec 12, 2026</div>
+                  </div>
+                </div>
+                <span class="ts-pause">&#9208; Pause</span>
+              </div>
+
+              <div class="ts-card">
+                <div class="ts-card-head">
+                  <div>
+                    <div class="ts-kicker">01 ATTENDANCE OVERVIEW</div>
+                    <div class="ts-title">Overall Standing</div>
+                  </div>
+                  <span class="ts-warn">&#8226; WARNING</span>
+                </div>
+
+                <div class="ts-overview-row">
+                  <div class="ts-ring-wrap">
+                    <svg id="tsDotRing" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"></svg>
+                    <div class="ts-ring-val">
+                      <b>79.9%</b>
+                      <span>GOAL 75%</span>
+                    </div>
+                  </div>
+                  <div class="ts-pills">
+                    <div class="ts-pill"><span><i class="ts-dot acc"></i> PRESENT</span><b>115</b></div>
+                    <div class="ts-pill"><span><i class="ts-dot acc2"></i> CONDUCTED</span><b>144</b></div>
+                    <div class="ts-pill"><span><i class="ts-dot red"></i> ABSENT</span><b>29</b></div>
+                    <div class="ts-pill"><span><i class="ts-dot dim"></i> PENDING</span><b>1</b></div>
+                  </div>
+                </div>
+
+                <div class="ts-pulse-box">
+                  <div class="ts-pulse-head">
+                    <span>SUBJECT PULSE MATRIX</span>
+                    <b class="ts-acc-text">3/7 ON TRACK</b>
+                  </div>
+                  <div class="ts-eq" aria-hidden="true">
+                    <span class="acc" style="--d:4"></span>
+                    <span class="acc" style="--d:4"></span>
+                    <span class="acc" style="--d:4"></span>
+                    <span class="red" style="--d:3"></span>
+                    <span class="acc" style="--d:5"></span>
+                    <span class="acc" style="--d:4"></span>
+                    <span class="acc" style="--d:5"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ts-streak-card">
+                <span class="ts-streak-ico">&#128293;</span>
+                <div class="ts-streak-copy">
+                  <b>1 DAY STREAK</b>
+                  <span>Sundays &amp; holidays safe</span>
+                </div>
+                <span class="ts-best">BEST 11d</span>
+              </div>
+
+              <div class="ts-haze-bar" aria-hidden="true">
+                <span class="active">Home</span>
+                <span>Timetable</span>
+                <span>Stats</span>
+                <span>Settings</span>
+              </div>
+            </div>
           </div>
         </article>
 
