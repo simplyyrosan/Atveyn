@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://simplyyrosan.github.io/Atveyn/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/banner.jpg</image:loc>
+      <image:title>Atveyn Offline Android Attendance Tracker &amp; Timetable OCR App</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://simplyyrosan.github.io/Atveyn/atveyn-favicon.png</image:loc>
+      <image:title>Atveyn App Logo</image:title>
+    </image:image>
   </url>
 </urlset>

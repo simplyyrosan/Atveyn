@@ -34,34 +34,77 @@
   <meta name="twitter:image" content="https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/banner.jpg" />
 
   <link rel="icon" type="image/png" href="./atveyn-favicon.png" />
+  <link rel="apple-touch-icon" href="./atveyn-favicon.png" />
+  <link rel="manifest" href="./site.webmanifest" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="https://simplyyrosan.github.io/Atveyn/sitemap.xml" />
   <link rel="stylesheet" href="styles.css" />
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Atveyn",
-    "operatingSystem": "Android 8.0+",
-    "applicationCategory": "EducationApplication",
-    "softwareVersion": "1.74",
-    "url": "https://simplyyrosan.github.io/Atveyn/",
-    "downloadUrl": "https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk",
-    "installUrl": "https://github.com/simplyyrosan/Atveyn/releases/latest",
-    "screenshot": "https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/banner.jpg",
-    "description": "Smart, 100% offline-first Android attendance tracker and timetable management app for college students, featuring on-device ML Kit OCR timetable scanning, safe bunk margin calculator, what-if simulator, and class-end reminders.",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Atveyn",
+      "alternateName": ["Atveyn App", "Atveyn Attendance Tracker", "Atveyn APK"],
+      "operatingSystem": "Android 8.0+",
+      "applicationCategory": "EducationApplication",
+      "softwareVersion": "1.74",
+      "url": "https://simplyyrosan.github.io/Atveyn/",
+      "downloadUrl": "https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk",
+      "installUrl": "https://github.com/simplyyrosan/Atveyn/releases/latest",
+      "screenshot": "https://raw.githubusercontent.com/simplyyrosan/Atveyn/main/screenshots/banner.jpg",
+      "description": "Smart, 100% offline-first Android attendance tracker and timetable management app for college students, featuring on-device ML Kit OCR timetable scanning, safe bunk margin calculator, what-if simulator, streak counter, and class-end reminders.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "simplyyrosan",
+        "url": "https://github.com/simplyyrosan"
+      },
+      "codeRepository": "https://github.com/simplyyrosan/Atveyn"
     },
-    "author": {
-      "@type": "Person",
-      "name": "simplyyrosan",
-      "url": "https://github.com/simplyyrosan"
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Atveyn",
+      "alternateName": "Atveyn Android App",
+      "url": "https://simplyyrosan.github.io/Atveyn/"
     },
-    "codeRepository": "https://github.com/simplyyrosan/Atveyn"
-  }
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where can I download the official Atveyn APK?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Download the latest signed Atveyn APK directly from GitHub Releases at https://github.com/simplyyrosan/Atveyn/releases/latest or use the Direct APK Download link at https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Atveyn require an account or internet connection?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Atveyn is 100% offline-first and stores everything locally in a Room SQLite database. Internet is only used if you manually check for updates or apply a preset from GitHub."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How accurate is the Timetable OCR Scanner?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Atveyn combines Google ML Kit bounding-box coordinates with deterministic grid parsing to detect merged laboratory periods and distinguish 11:00 AM - 12:00 NOON from 12:00 NOON - 1:00 PM, followed by an editable preview before saving."
+          }
+        }
+      ]
+    }
+  ]
   </script>
 </head>
 <body>

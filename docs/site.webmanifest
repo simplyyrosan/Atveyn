@@ -1,0 +1,17 @@
+{
+  "name": "Atveyn — Attendance Tracker & Timetable OCR",
+  "short_name": "Atveyn",
+  "description": "100% offline-first Android attendance tracker and timetable OCR scanner for college students.",
+  "start_url": "/Atveyn/",
+  "display": "standalone",
+  "background_color": "#08090C",
+  "theme_color": "#B5F36D",
+  "icons": [
+    {
+      "src": "./atveyn-favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
