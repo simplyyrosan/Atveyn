@@ -5,4 +5,8 @@
     <string name="action_present">Present</string>
     <string name="action_absent">Absent</string>
     <string name="action_remind_later">Remind Later</string>
+    <string name="widget_today_name">Atveyn Today\'s Classes</string>
+    <string name="widget_today_description">View today\'s schedule and mark Present or Absent in one tap with dot-matrix telemetry.</string>
+    <string name="widget_weekly_name">Atveyn Weekly Timetable</string>
+    <string name="widget_weekly_description">Google Calendar-style whole-week timetable grid with dot-matrix theme support.</string>
 </resources>

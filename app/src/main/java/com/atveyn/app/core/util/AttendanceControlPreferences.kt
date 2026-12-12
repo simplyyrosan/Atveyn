@@ -2,6 +2,7 @@ package com.atveyn.app.core.util
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.atveyn.app.widget.WidgetUpdateHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,5 +35,6 @@ object AttendanceControlPreferences {
         init(context)
         prefs?.edit()?.putBoolean(KEY_ATTENDANCE_PAUSED, paused)?.apply()
         _isPaused.value = paused
+        WidgetUpdateHelper.refreshAllWidgets(context)
     }
 }

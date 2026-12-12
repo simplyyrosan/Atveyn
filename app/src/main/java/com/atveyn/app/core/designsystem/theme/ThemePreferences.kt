@@ -3,6 +3,7 @@ package com.atveyn.app.core.designsystem.theme
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.ui.graphics.Color
+import com.atveyn.app.widget.WidgetUpdateHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -82,6 +83,7 @@ object ThemePreferences {
             ?.putString(KEY_ACCENT_HEX, preset.accentHex)
             ?.apply()
         _state.value = ThemeCustomization(presetId = preset.id, accentHex = preset.accentHex)
+        WidgetUpdateHelper.refreshAllWidgets(context)
     }
 
     fun setCustomColor(context: Context, hex: String) {
@@ -92,5 +94,6 @@ object ThemePreferences {
             ?.putString(KEY_ACCENT_HEX, normalized)
             ?.apply()
         _state.value = ThemeCustomization(presetId = AtveynThemePreset.CUSTOM.id, accentHex = normalized)
+        WidgetUpdateHelper.refreshAllWidgets(context)
     }
 }

@@ -6,6 +6,7 @@ import android.content.Intent
 import com.atveyn.app.core.database.AtveynDatabase
 import com.atveyn.app.core.model.SessionStatus
 import com.atveyn.app.core.scheduler.AlarmScheduler
+import com.atveyn.app.widget.WidgetUpdateHelper
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,9 +43,11 @@ class AttendanceActionReceiver : BroadcastReceiver() {
                 when (action) {
                     NotificationHelper.ACTION_MARK_PRESENT -> {
                         database.classSessionDao().updateStatus(sessionId, SessionStatus.PRESENT)
+                        WidgetUpdateHelper.refreshAllWidgets(context)
                     }
                     NotificationHelper.ACTION_MARK_ABSENT -> {
                         database.classSessionDao().updateStatus(sessionId, SessionStatus.ABSENT)
+                        WidgetUpdateHelper.refreshAllWidgets(context)
                     }
                     NotificationHelper.ACTION_REMIND_LATER -> {
                         val settings = database.appSettingsDao().getSettings()

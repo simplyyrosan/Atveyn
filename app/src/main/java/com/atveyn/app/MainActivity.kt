@@ -57,6 +57,7 @@ import com.atveyn.app.domain.repository.SubjectRepository
 import com.atveyn.app.domain.usecase.ReconcileScheduleUseCase
 import com.atveyn.app.feature.navigation.AtveynNavHost
 import com.atveyn.app.feature.navigation.NavRoutes
+import com.atveyn.app.widget.WidgetUpdateHelper
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -312,5 +313,10 @@ class MainActivity : ComponentActivity() {
                 pendingPresetUrl = url
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        WidgetUpdateHelper.refreshAllWidgets(this)
     }
 }

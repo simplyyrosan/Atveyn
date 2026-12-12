@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/week_row_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/week_slot_time"
+        android:layout_width="38dp"
+        android:layout_height="34dp"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:text="09:00"
+        android:textColor="#98A2B3"
+        android:textSize="9sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/cell_1"
+        android:layout_width="0dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="2dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:maxLines="2"
+        android:padding="2dp"
+        android:text="·"
+        android:textSize="8sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/cell_2"
+        android:layout_width="0dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="2dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:maxLines="2"
+        android:padding="2dp"
+        android:text="·"
+        android:textSize="8sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/cell_3"
+        android:layout_width="0dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="2dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:maxLines="2"
+        android:padding="2dp"
+        android:text="·"
+        android:textSize="8sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/cell_4"
+        android:layout_width="0dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="2dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:maxLines="2"
+        android:padding="2dp"
+        android:text="·"
+        android:textSize="8sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/cell_5"
+        android:layout_width="0dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="2dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:maxLines="2"
+        android:padding="2dp"
+        android:text="·"
+        android:textSize="8sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/cell_6"
+        android:layout_width="0dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="2dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:maxLines="2"
+        android:padding="2dp"
+        android:text="·"
+        android:textSize="8sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/cell_7"
+        android:layout_width="0dp"
+        android:layout_height="34dp"
+        android:layout_marginStart="2dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:maxLines="2"
+        android:padding="2dp"
+        android:text="·"
+        android:textSize="8sp"
+        android:textStyle="bold" />
+</LinearLayout>

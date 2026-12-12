@@ -63,6 +63,42 @@
         </receiver>
 
 
+        <!-- Today's Classes Home Widget -->
+        <receiver
+            android:name=".widget.TodayClassesWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_today_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
+        </receiver>
+
+        <service
+            android:name=".widget.TodayWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- Weekly Timetable Home Widget -->
+        <receiver
+            android:name=".widget.WeeklyTimetableWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_weekly_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_weekly_info" />
+        </receiver>
+
+        <service
+            android:name=".widget.WeeklyWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <!-- FileProvider for Camera captures & APK updates -->
         <provider
             android:name="androidx.core.content.FileProvider"
