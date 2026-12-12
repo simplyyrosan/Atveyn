@@ -1,7 +1,9 @@
 package com.atveyn.app.feature.navigation
 
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,10 +28,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,17 +49,33 @@ fun AtveynBottomBar(
     modifier: Modifier = Modifier
 ) {
     val palette = AtveynTheme.palette
-    val pillBackground = if (palette.isDark) {
-        palette.surfaceElevated.copy(alpha = 0.88f)
-    } else {
-        palette.surface.copy(alpha = 0.94f)
-    }
-    val rimBrush = Brush.verticalGradient(
+    val micaBase = lerp(
+        palette.surfaceElevated,
+        palette.accentFill,
+        if (palette.isDark) 0.08f else 0.05f
+    ).copy(alpha = if (palette.isDark) 0.78f else 0.86f)
+
+    val micaSheen = Brush.verticalGradient(
         listOf(
-            if (palette.isDark) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.08f),
-            palette.border.copy(alpha = 0.65f)
+            if (palette.isDark) Color.White.copy(alpha = 0.11f) else Color.White.copy(alpha = 0.55f),
+            Color.Transparent,
+            if (palette.isDark) palette.accent.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.02f)
         )
     )
+
+    val rimBrush = Brush.linearGradient(
+        listOf(
+            if (palette.isDark) Color.White.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.85f),
+            palette.accent.copy(alpha = 0.22f),
+            palette.border.copy(alpha = 0.55f)
+        )
+    )
+
+    val blurModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        Modifier.blur(20.dp)
+    } else {
+        Modifier
+    }
 
     Box(
         modifier = modifier
@@ -67,18 +88,42 @@ fun AtveynBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(
-                    elevation = if (palette.isDark) 20.dp else 14.dp,
+                    elevation = if (palette.isDark) 22.dp else 14.dp,
                     shape = CircleShape,
-                    ambientColor = Color.Black.copy(alpha = 0.35f),
-                    spotColor = Color.Black.copy(alpha = 0.35f)
+                    ambientColor = palette.accent.copy(alpha = 0.14f),
+                    spotColor = Color.Black.copy(alpha = 0.40f)
                 )
                 .clip(CircleShape)
-                .background(pillBackground)
+                .background(micaBase)
                 .border(BorderStroke(1.dp, rimBrush), CircleShape)
-                .padding(horizontal = 6.dp, vertical = 5.dp)
         ) {
+            // Internal Mica frosted blur glow layer (Android 12+ RenderEffect blur)
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .then(blurModifier)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                palette.accent.copy(alpha = if (palette.isDark) 0.12f else 0.08f),
+                                Color.Transparent,
+                                palette.accentLight.copy(alpha = if (palette.isDark) 0.09f else 0.06f)
+                            )
+                        )
+                    )
+            )
+
+            // Specular Mica top sheen
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(micaSheen)
+            )
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -89,14 +134,26 @@ fun AtveynBottomBar(
                         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                         label = "bottom_bar_tint"
                     )
+                    val animatedBg by animateColorAsState(
+                        targetValue = if (isSelected) {
+                            palette.accent.copy(alpha = if (palette.isDark) 0.18f else 0.14f)
+                        } else {
+                            Color.Transparent
+                        },
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        label = "bottom_bar_bg"
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (isSelected) 1.12f else 1.0f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        ),
+                        label = "bottom_bar_scale"
+                    )
 
-                    val containerBg = if (isSelected) {
-                        palette.accent.copy(alpha = if (palette.isDark) 0.16f else 0.13f)
-                    } else {
-                        Color.Transparent
-                    }
                     val containerBorder = if (isSelected) {
-                        palette.accent.copy(alpha = 0.28f)
+                        palette.accent.copy(alpha = 0.30f)
                     } else {
                         Color.Transparent
                     }
@@ -105,7 +162,7 @@ fun AtveynBottomBar(
                         modifier = Modifier
                             .weight(1f)
                             .clip(CircleShape)
-                            .background(containerBg)
+                            .background(animatedBg)
                             .border(BorderStroke(1.dp, containerBorder), CircleShape)
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
@@ -121,7 +178,12 @@ fun AtveynBottomBar(
                                 imageVector = item.icon,
                                 contentDescription = item.label,
                                 tint = animatedTint,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .graphicsLayer {
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                    }
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(

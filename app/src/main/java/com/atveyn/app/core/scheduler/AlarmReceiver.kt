@@ -6,6 +6,7 @@ import android.content.Intent
 import com.atveyn.app.core.database.AtveynDatabase
 import com.atveyn.app.core.model.SessionStatus
 import com.atveyn.app.core.notification.NotificationHelper
+import com.atveyn.app.core.util.AttendanceControlPreferences
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +44,9 @@ class AlarmReceiver : BroadcastReceiver() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                if (AttendanceControlPreferences.isAttendancePaused(context)) {
+                    return@launch
+                }
                 val session = database.classSessionDao().getSessionById(sessionId)
                 val settings = database.appSettingsDao().getSettings()
 

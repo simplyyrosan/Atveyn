@@ -552,9 +552,20 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.72",
+        version = "1.73",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Mica Blur Navbar: Added translucent Mica frosted blur, specular rim sheen, and bouncy spring tab animations.",
+            "Attendance Streak Counter: Tracks consecutive present class days without breaking on Sundays or holidays (resets only on Absent).",
+            "Pause Attendance Mode: Temporarily pause attendance counting and class-end notifications with one tap from Home.",
+            "Fresh Motion & Animations: Animated telemetry counters, breathing status indicators, and smooth banner transitions."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.72",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Dot-Matrix Telemetry Home: Reimagined Home dashboard with concentric dot-matrix radial gauge, stacked telemetry readouts, and Subject Pulse Matrix.",
             "Truly Floating Capsule Navbar: Removed bottom seam/tint strip and upgraded navigation to a frosted floating pill capsule.",

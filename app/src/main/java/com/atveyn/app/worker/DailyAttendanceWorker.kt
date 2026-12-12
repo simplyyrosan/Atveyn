@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.atveyn.app.core.util.AttendanceControlPreferences
 import com.atveyn.app.domain.usecase.ReconcileScheduleUseCase
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -17,6 +18,9 @@ class DailyAttendanceWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         return try {
+            if (AttendanceControlPreferences.isAttendancePaused(applicationContext)) {
+                return Result.success()
+            }
             reconcileScheduleUseCase.invoke(daysPast = 0)
             Result.success()
         } catch (e: Exception) {

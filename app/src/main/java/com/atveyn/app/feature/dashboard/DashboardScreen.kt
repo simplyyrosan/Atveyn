@@ -1,6 +1,21 @@
 package com.atveyn.app.feature.dashboard
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -31,6 +46,9 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,6 +91,7 @@ import com.atveyn.app.core.model.ClassScheduleItem
 import com.atveyn.app.core.model.SessionStatus
 import com.atveyn.app.core.model.SubjectAttendanceSummary
 import com.atveyn.app.core.util.DateTimeUtils
+import com.atveyn.app.domain.usecase.StreakInfo
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -91,6 +110,27 @@ fun DashboardScreen(
 
     val overall = uiState.overallSummary
     val shortageSubjects = uiState.subjectSummaries.filter { it.statusType == AttendanceStatusType.SHORTAGE }
+
+    val animPresent by animateIntAsState(
+        targetValue = overall?.totalPresent ?: 0,
+        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
+        label = "anim_present"
+    )
+    val animConducted by animateIntAsState(
+        targetValue = overall?.totalConducted ?: 0,
+        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
+        label = "anim_conducted"
+    )
+    val animAbsent by animateIntAsState(
+        targetValue = overall?.totalAbsent ?: 0,
+        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
+        label = "anim_absent"
+    )
+    val animPending by animateIntAsState(
+        targetValue = overall?.totalPending ?: 0,
+        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
+        label = "anim_pending"
+    )
 
     Scaffold(
         topBar = {
@@ -133,12 +173,48 @@ fun DashboardScreen(
                             border = BorderStroke(1.dp, palette.accentBorder),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.accent),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            modifier = Modifier.padding(end = 8.dp)
+                            modifier = Modifier.padding(end = 6.dp)
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo", modifier = Modifier.size(16.dp))
+                            Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo", modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Undo", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text("Undo", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
+                    }
+
+                    // Pause / Resume Attendance Toggle Pill
+                    val pauseBg by animateColorAsState(
+                        targetValue = if (uiState.isAttendancePaused) palette.accentFill else palette.surfaceHighlight,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        label = "pause_bg"
+                    )
+                    val pauseContent = if (uiState.isAttendancePaused) palette.onAccentFill else palette.textPrimary
+                    val pauseBorder = if (uiState.isAttendancePaused) palette.accentFill else palette.border
+
+                    Row(
+                        modifier = Modifier
+                            .padding(end = 12.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(pauseBg)
+                            .border(BorderStroke(1.dp, pauseBorder), RoundedCornerShape(12.dp))
+                            .clickable { viewModel.toggleAttendancePause() }
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = if (uiState.isAttendancePaused) Icons.Default.PlayArrow else Icons.Default.Pause,
+                            contentDescription = if (uiState.isAttendancePaused) "Resume Attendance" else "Pause Attendance",
+                            tint = pauseContent,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (uiState.isAttendancePaused) "Paused" else "Pause",
+                            fontFamily = JetBrainsMonoFamily,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = pauseContent,
+                            maxLines = 1
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -150,12 +226,95 @@ fun DashboardScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 108.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 116.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 01 OVERALL TELEMETRY HUD CARD (Dot-Matrix Reference Style)
+            // Attendance Paused Banner (Animated)
             item {
-                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                AnimatedVisibility(
+                    visible = uiState.isAttendancePaused,
+                    enter = fadeIn(tween(260)) + expandVertically(spring(stiffness = Spring.StiffnessMediumLow)),
+                    exit = fadeOut(tween(200)) + shrinkVertically(spring(stiffness = Spring.StiffnessMediumLow))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(palette.accentSoft)
+                            .border(BorderStroke(1.dp, palette.accentBorder), RoundedCornerShape(18.dp))
+                            .padding(14.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f).padding(end = 10.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(palette.accentFill),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        Icons.Default.Pause,
+                                        contentDescription = null,
+                                        tint = palette.onAccentFill,
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = "Attendance Paused",
+                                        fontFamily = SpaceGroteskFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp,
+                                        color = palette.textPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "Count & class-end notifications paused",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.textSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(palette.accentFill)
+                                    .clickable { viewModel.toggleAttendancePause() }
+                                    .padding(horizontal = 12.dp, vertical = 7.dp)
+                            ) {
+                                Text(
+                                    text = "Resume",
+                                    fontFamily = JetBrainsMonoFamily,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.onAccentFill,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 01 OVERALL TELEMETRY HUD CARD
+            item {
+                GlassCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -209,26 +368,26 @@ fun DashboardScreen(
 
                             Column(
                                 modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                verticalArrangement = Arrangement.spacedBy(9.dp)
                             ) {
                                 TelemetryMetricRow(
                                     label = "PRESENT",
-                                    value = "${overall?.totalPresent ?: 0}",
+                                    value = "$animPresent",
                                     dotColor = palette.statusPresent
                                 )
                                 TelemetryMetricRow(
                                     label = "CONDUCTED",
-                                    value = "${overall?.totalConducted ?: 0}",
+                                    value = "$animConducted",
                                     dotColor = palette.accentLight
                                 )
                                 TelemetryMetricRow(
                                     label = "ABSENT",
-                                    value = "${overall?.totalAbsent ?: 0}",
+                                    value = "$animAbsent",
                                     dotColor = palette.statusAbsent
                                 )
                                 TelemetryMetricRow(
                                     label = "PENDING",
-                                    value = "${overall?.totalPending ?: 0}",
+                                    value = "$animPending",
                                     dotColor = palette.textSecondary
                                 )
                             }
@@ -236,7 +395,6 @@ fun DashboardScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // Dot-Matrix Pulse Equalizer across subjects (Card 02 style)
                         if (uiState.subjectSummaries.isNotEmpty()) {
                             DotMatrixSubjectPulse(summaries = uiState.subjectSummaries)
                             Spacer(modifier = Modifier.height(12.dp))
@@ -250,9 +408,18 @@ fun DashboardScreen(
                 }
             }
 
+            // STREAK COUNTER CARD
+            item {
+                StreakCounterCard(streak = uiState.streak)
+            }
+
             // Shortage Alerts Banner
-            if (shortageSubjects.isNotEmpty()) {
-                item {
+            item {
+                AnimatedVisibility(
+                    visible = shortageSubjects.isNotEmpty(),
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -398,9 +565,9 @@ fun DashboardScreen(
                         }
                     }
                     Text(
-                        text = "Reminders on",
+                        text = if (uiState.isAttendancePaused) "Paused" else "Reminders on",
                         style = MaterialTheme.typography.labelSmall,
-                        color = palette.textSecondary,
+                        color = if (uiState.isAttendancePaused) palette.accent else palette.textSecondary,
                         maxLines = 1
                     )
                 }
@@ -490,6 +657,104 @@ fun DashboardScreen(
 }
 
 @Composable
+private fun StreakCounterCard(streak: StreakInfo) {
+    val palette = AtveynTheme.palette
+    val animStreak by animateIntAsState(
+        targetValue = streak.currentStreak,
+        animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing),
+        label = "anim_streak"
+    )
+    val infiniteTransition = rememberInfiniteTransition(label = "streak_pulse")
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1100, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "streak_alpha"
+    )
+
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f).padding(end = 10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(palette.accentSoft)
+                        .border(1.dp, palette.accentBorder, RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.LocalFireDepartment,
+                        contentDescription = "Streak",
+                        tint = palette.accent.copy(alpha = if (streak.currentStreak > 0) pulseAlpha else 0.7f),
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "$animStreak DAY STREAK",
+                            fontFamily = JetBrainsMonoFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = palette.textPrimary,
+                            maxLines = 1
+                        )
+                        if (streak.isActiveToday) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(palette.accent.copy(alpha = pulseAlpha))
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Sundays & holidays safe • Absent resets",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(palette.surfaceHighlight)
+                    .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    text = "BEST ${streak.bestStreak}d",
+                    fontFamily = JetBrainsMonoFamily,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.accent,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun TelemetryMetricRow(
     label: String,
     value: String,
@@ -540,9 +805,6 @@ private fun TelemetryMetricRow(
     }
 }
 
-/**
- * Dot-matrix equalizer bar inspired by Card 02 of the DeerFlow telemetry dashboard.
- */
 @Composable
 private fun DotMatrixSubjectPulse(
     summaries: List<SubjectAttendanceSummary>
@@ -667,6 +929,16 @@ fun TodayClassCard(
     onMarkStatus: (SessionStatus) -> Unit
 ) {
     val palette = AtveynTheme.palette
+    val infiniteTransition = rememberInfiniteTransition(label = "live_pulse")
+    val liveAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "live_alpha"
+    )
 
     val (badgeText, badgeColor, badgeBg) = when (item.status) {
         SessionStatus.PRESENT -> Triple("Present", palette.statusPresent, palette.statusPresent.copy(alpha = 0.15f))
@@ -683,7 +955,11 @@ fun TodayClassCard(
         }
     }
 
-    GlassCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow))
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -742,7 +1018,7 @@ fun TodayClassCard(
                                     Text(
                                         text = "LIVE",
                                         fontFamily = JetBrainsMonoFamily,
-                                        color = palette.accent,
+                                        color = palette.accent.copy(alpha = liveAlpha),
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1
@@ -819,8 +1095,16 @@ fun FluentActionButton(
     onClick: () -> Unit
 ) {
     val palette = AtveynTheme.palette
-    val bg = if (isSelected) accentColor else palette.surfaceHighlight
-    val border = if (isSelected) accentColor else palette.border
+    val bg by animateColorAsState(
+        targetValue = if (isSelected) accentColor else palette.surfaceHighlight,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "action_bg"
+    )
+    val border by animateColorAsState(
+        targetValue = if (isSelected) accentColor else palette.border,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "action_border"
+    )
     val textColor = if (isSelected) contrastTextOn(accentColor) else palette.textSecondary
 
     Box(
