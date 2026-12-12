@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -50,11 +53,15 @@ fun AtveynNavHost(
         NavRoutes.SETTINGS
     )
 
+    val hazeState = remember { HazeState() }
+
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .haze(state = hazeState)
         ) {
             composable(NavRoutes.ONBOARDING) {
                 OnboardingScreen(
@@ -160,6 +167,7 @@ fun AtveynNavHost(
         if (showBottomBar) {
             AtveynBottomBar(
                 currentRoute = currentRoute,
+                hazeState = hazeState,
                 onNavigateToRoute = { route ->
                     if (currentRoute != route) {
                         navController.navigate(route) {

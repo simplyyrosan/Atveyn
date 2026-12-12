@@ -1,6 +1,5 @@
 package com.atveyn.app.feature.navigation
 
-import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -28,54 +27,47 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.PlusJakartaFamily
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.hazeChild
 
 @Composable
 fun AtveynBottomBar(
     currentRoute: String?,
+    hazeState: HazeState,
     onNavigateToRoute: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = AtveynTheme.palette
-    val micaBase = lerp(
-        palette.surfaceElevated,
-        palette.accentFill,
-        if (palette.isDark) 0.08f else 0.05f
-    ).copy(alpha = if (palette.isDark) 0.78f else 0.86f)
-
-    val micaSheen = Brush.verticalGradient(
-        listOf(
-            if (palette.isDark) Color.White.copy(alpha = 0.11f) else Color.White.copy(alpha = 0.55f),
-            Color.Transparent,
-            if (palette.isDark) palette.accent.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.02f)
-        )
-    )
-
-    val rimBrush = Brush.linearGradient(
-        listOf(
-            if (palette.isDark) Color.White.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.85f),
-            palette.accent.copy(alpha = 0.22f),
-            palette.border.copy(alpha = 0.55f)
-        )
-    )
-
-    val blurModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        Modifier.blur(20.dp)
+    val backdropTint = if (palette.isDark) {
+        Color(0xFF0A0B0F).copy(alpha = 0.62f)
     } else {
-        Modifier
+        Color(0xFFFFFFFF).copy(alpha = 0.72f)
     }
+
+    val hazeStyle = HazeStyle(
+        tint = backdropTint,
+        blurRadius = 24.dp,
+        noiseFactor = 0.04f
+    )
+
+    val rimBrush = Brush.verticalGradient(
+        listOf(
+            if (palette.isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.85f),
+            if (palette.isDark) Color.White.copy(alpha = 0.05f) else palette.border.copy(alpha = 0.75f)
+        )
+    )
 
     Box(
         modifier = modifier
@@ -88,38 +80,19 @@ fun AtveynBottomBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .shadow(
-                    elevation = if (palette.isDark) 22.dp else 14.dp,
+                    elevation = if (palette.isDark) 20.dp else 12.dp,
                     shape = CircleShape,
-                    ambientColor = palette.accent.copy(alpha = 0.14f),
-                    spotColor = Color.Black.copy(alpha = 0.40f)
+                    ambientColor = Color.Black.copy(alpha = 0.35f),
+                    spotColor = Color.Black.copy(alpha = 0.35f)
                 )
                 .clip(CircleShape)
-                .background(micaBase)
+                .hazeChild(
+                    state = hazeState,
+                    shape = CircleShape,
+                    style = hazeStyle
+                )
                 .border(BorderStroke(1.dp, rimBrush), CircleShape)
         ) {
-            // Internal Mica frosted blur glow layer (Android 12+ RenderEffect blur)
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .then(blurModifier)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                palette.accent.copy(alpha = if (palette.isDark) 0.12f else 0.08f),
-                                Color.Transparent,
-                                palette.accentLight.copy(alpha = if (palette.isDark) 0.09f else 0.06f)
-                            )
-                        )
-                    )
-            )
-
-            // Specular Mica top sheen
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(micaSheen)
-            )
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -153,7 +126,7 @@ fun AtveynBottomBar(
                     )
 
                     val containerBorder = if (isSelected) {
-                        palette.accent.copy(alpha = 0.30f)
+                        palette.accent.copy(alpha = 0.28f)
                     } else {
                         Color.Transparent
                     }

@@ -552,9 +552,17 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.73",
+        version = "1.74",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Real-Time Backdrop Blur Navbar: Added Haze GPU backdrop blur (`24dp` frosted glass) to the floating pill navbar so content scrolling underneath blurs cleanly."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.73",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Mica Blur Navbar: Added translucent Mica frosted blur, specular rim sheen, and bouncy spring tab animations.",
             "Attendance Streak Counter: Tracks consecutive present class days without breaking on Sundays or holidays (resets only on Absent).",
