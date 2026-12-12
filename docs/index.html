@@ -12,10 +12,10 @@
   <meta name="color-scheme" content="dark" />
   <link rel="canonical" href="https://simplyyrosan.github.io/Atveyn/" />
 
-  <!-- Fonts: Space Grotesk (Headings) + Geist (Body/UI) -->
+  <!-- Fonts: Space Grotesk (Headings) + Geist (Body/UI) + JetBrains Mono (Telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Open Graph / Social Previews -->
   <meta property="og:type" content="website" />
@@ -108,6 +108,7 @@
   </script>
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <div class="bg-ambient"></div>
   <div class="cursor-spotlight" aria-hidden="true"></div>
 
@@ -181,35 +182,32 @@
               <span style="color: var(--accent);">&#10003;</span>
             </div>
 
-            <!-- Background Phone: Analytics -->
+            <!-- Background Phone: Pulse Matrix & What-If -->
             <div class="phone-3d phone-bg">
               <div class="phone-screen">
                 <div class="phone-notch"></div>
-                <div style="font-size: 0.78rem; font-weight: 700; margin-bottom: 8px;">Analytics &amp; Simulator</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+                  <span style="font-size: 0.72rem; font-weight: 700;">Subject Pulse Matrix</span>
+                  <span class="mono-tag">3/7 OK</span>
+                </div>
                 <div class="mini-card">
-                  <div class="mini-card-head">
-                    <span class="mini-label">Weekly Activity</span>
-                    <span class="mini-badge">100%</span>
+                  <div class="pulse-matrix" aria-hidden="true">
+                    <span class="pm-dot on"></span><span class="pm-dot on"></span><span class="pm-dot on"></span>
+                    <span class="pm-dot on"></span><span class="pm-dot on"></span><span class="pm-dot warn"></span>
+                    <span class="pm-dot on"></span><span class="pm-dot on"></span><span class="pm-dot on"></span>
+                    <span class="pm-dot on"></span><span class="pm-dot warn"></span><span class="pm-dot on"></span>
+                    <span class="pm-dot on"></span><span class="pm-dot on"></span><span class="pm-dot on"></span>
+                    <span class="pm-dot on"></span><span class="pm-dot on"></span><span class="pm-dot on"></span>
                   </div>
-                  <div style="display: flex; align-items: flex-end; justify-content: space-between; height: 56px; padding: 4px 6px; gap: 10px;">
-                    <div style="flex:1; height: 100%; background: var(--surface-highlight); border-radius: 6px; display:flex; align-items:flex-end;">
-                      <div style="width:100%; height: 48%; background: linear-gradient(180deg, #B5F36D, #10B981); border-radius: 6px;"></div>
-                    </div>
-                    <div style="flex:1; height: 100%; background: var(--surface-highlight); border-radius: 6px; display:flex; align-items:flex-end;">
-                      <div style="width:100%; height: 74%; background: linear-gradient(180deg, #B5F36D, #10B981); border-radius: 6px;"></div>
-                    </div>
-                    <div style="flex:1; height: 100%; background: var(--surface-highlight); border-radius: 6px; display:flex; align-items:flex-end;">
-                      <div style="width:100%; height: 62%; background: linear-gradient(180deg, #B5F36D, #10B981); border-radius: 6px;"></div>
-                    </div>
-                    <div style="flex:1; height: 100%; background: var(--surface-highlight); border-radius: 6px; display:flex; align-items:flex-end;">
-                      <div style="width:100%; height: 88%; background: linear-gradient(180deg, #B5F36D, #10B981); border-radius: 6px;"></div>
-                    </div>
+                  <div style="display:flex; justify-content:space-between; margin-top: 8px; font-size: 0.56rem; color: var(--text-muted);">
+                    <span>AD 1 &bull; 85.7%</span>
+                    <span style="color: var(--accent); font-family: var(--font-mono);">+3 skip</span>
                   </div>
                 </div>
                 <div class="mini-card">
                   <div class="mini-label" style="margin-bottom: 6px;">What-If Engine</div>
-                  <div style="font-size: 0.6rem; color: var(--text-muted); margin-bottom: 6px;">Attend next 3 classes</div>
-                  <div style="display:flex; justify-content:space-between; background: var(--accent-dim); border: 1px solid var(--accent-border); border-radius: 8px; padding: 6px 8px; font-size: 0.68rem; font-weight: 700; color: var(--accent);">
+                  <div style="font-size: 0.58rem; color: var(--text-muted); margin-bottom: 6px;">Attend next 3 classes</div>
+                  <div style="display:flex; justify-content:space-between; background: var(--accent-dim); border: 1px solid var(--accent-border); border-radius: 8px; padding: 6px 8px; font-size: 0.66rem; font-weight: 700; color: var(--accent); font-family: var(--font-mono);">
                     <span>Projected</span>
                     <span>94.8%</span>
                   </div>
@@ -217,7 +215,7 @@
               </div>
             </div>
 
-            <!-- Foreground Phone: Interactive Home Dashboard -->
+            <!-- Foreground Phone: Interactive Dot-Matrix HUD -->
             <div class="phone-3d phone-fg">
               <div class="phone-screen">
                 <div class="phone-notch"></div>
@@ -226,23 +224,24 @@
                     <img src="./atveyn-logo.png" alt="Atveyn" />
                     <span>Atveyn</span>
                   </div>
-                  <span style="font-size: 0.56rem; color: var(--text-muted);">Interactive</span>
+                  <button type="button" class="pause-chip" id="demoPauseBtn" aria-pressed="false" title="Toggle Pause Mode">&#9208; Pause</button>
                 </div>
 
                 <div class="mini-card">
                   <div class="mini-card-head">
-                    <span class="mini-label">Overall Attendance</span>
+                    <span class="mini-label">Telemetry HUD</span>
                     <span class="mini-badge" id="demoStatusBadge">&#8226; ON TRACK</span>
                   </div>
-                  <div class="ring-wrap">
-                    <svg width="84" height="84" viewBox="0 0 84 84">
-                      <circle cx="42" cy="42" r="34" fill="none" stroke="#1A1E29" stroke-width="8" />
-                      <circle id="demoRing" cx="42" cy="42" r="34" fill="none" stroke="#B5F36D" stroke-width="8" stroke-linecap="round" style="transition: stroke-dashoffset 0.35s ease, stroke 0.35s ease;" />
-                    </svg>
+                  <div class="ring-wrap dot-gauge-wrap">
+                    <svg id="demoDotRing" class="dot-gauge-svg" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"></svg>
                     <div class="ring-center">
                       <span class="ring-pct" id="demoPct">92.3%</span>
                       <span class="ring-target">Target 75%</span>
                     </div>
+                  </div>
+                  <div class="streak-strip">
+                    <span>&#128293; <strong id="demoStreakText">4 DAY STREAK</strong></span>
+                    <span class="mono-dim">BEST 11d</span>
                   </div>
                   <div class="stat-4">
                     <div class="stat-chip"><b id="demoTotal">13</b><span>Total</span></div>
@@ -252,25 +251,26 @@
                   </div>
                 </div>
 
-                <div class="action-3">
-                  <div class="action-pill">Scan OCR</div>
-                  <div class="action-pill">Timetable</div>
-                  <div class="action-pill">Holidays</div>
-                </div>
-
-                <div class="mini-card" style="margin-bottom: 0;">
+                <div class="mini-card" style="margin-bottom: 8px;">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                      <div style="font-size: 0.68rem; font-weight: 700;">Microeconomics</div>
-                      <div style="font-size: 0.54rem; color: var(--text-muted);">11:00 AM &ndash; 12:00 NOON</div>
+                      <div style="font-size: 0.68rem; font-weight: 700;">AD 1 &bull; Lecture</div>
+                      <div style="font-size: 0.54rem; color: var(--text-muted); font-family: var(--font-mono);">11:00 AM &ndash; 12:00 NOON</div>
                     </div>
-                    <span style="font-size: 0.5rem; color: var(--accent); background: var(--accent-dim); padding: 2px 6px; border-radius: 5px; font-weight: 700;">TAP DEMO</span>
+                    <span style="font-size: 0.48rem; color: var(--accent); background: var(--accent-dim); padding: 2px 6px; border-radius: 5px; font-weight: 700; font-family: var(--font-mono);">LIVE DEMO</span>
                   </div>
                   <div class="btn-row">
                     <button class="ui-btn active-green" data-demo-status="present">&#10003; Present</button>
                     <button class="ui-btn" data-demo-status="absent">&#10005; Absent</button>
                     <button class="ui-btn" data-demo-status="cancel">Cancel</button>
                   </div>
+                </div>
+
+                <div class="haze-nav-mini" aria-hidden="true">
+                  <span class="haze-item active">&#9673;</span>
+                  <span class="haze-item">&#9638;</span>
+                  <span class="haze-item">&#9719;</span>
+                  <span class="haze-item">&#9881;</span>
                 </div>
               </div>
             </div>
@@ -282,12 +282,13 @@
     <!-- Quick Look Showcase -->
     <section id="preview" class="section">
       <div class="section-header reveal">
-        <h2>Quick Look</h2>
-        <p>Refined charcoal surfaces, hairline borders, and tactile interactions across every screen.</p>
+        <div class="telemetry-kicker">01 // QUICK LOOK</div>
+        <h2>Dot-Matrix Telemetry, Reimagined</h2>
+        <p>Obsidian surfaces, concentric dot-matrix gauges, Haze frosted navigation, and tactile micro-interactions across every screen.</p>
       </div>
 
       <div class="quicklook-stack">
-        <!-- Card 1: Dashboard -->
+        <!-- Card 1: Telemetry Home & Streak -->
         <article class="ql-card interactive-card reveal">
           <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
             <path d="M0 120 Q 150 20, 300 110 T 600 90" stroke="url(#grad1)" stroke-width="2.5" fill="none" />
@@ -301,50 +302,56 @@
           </svg>
           <div class="ql-copy">
             <div>
-              <div class="ql-kicker">Quick look</div>
-              <h3 class="ql-title">Dashboard</h3>
-              <p class="ql-desc">Track overall attendance, today&rsquo;s live classes, and safe bunk margins at a single glance.</p>
+              <div class="ql-kicker">01 // Telemetry HUD</div>
+              <h3 class="ql-title">Home &amp; Streak</h3>
+              <p class="ql-desc">Concentric dot-matrix gauge, Subject Pulse Matrix, holiday-safe Streak Counter, and one-tap Pause Mode.</p>
             </div>
             <div class="ql-brand">
               <img src="./atveyn-logo.png" alt="Atveyn" />
-              <span>Atveyn</span>
+              <span>Atveyn v1.74</span>
             </div>
           </div>
           <div class="ql-screens">
             <div class="ui-frame left">
-              <div class="frame-caption">Home</div>
+              <div class="frame-caption">Telemetry HUD</div>
               <div class="mini-card">
                 <div class="mini-card-head">
                   <span class="mini-label">Overall</span>
                   <span class="mini-badge">ON TRACK</span>
                 </div>
-                <div style="text-align:center; padding: 10px 0;">
-                  <span style="font-size: 1.5rem; font-weight: 700; color: var(--accent);">88.4%</span>
-                  <div style="font-size: 0.62rem; color: var(--text-muted);">Safe to skip 3 classes</div>
+                <div style="text-align:center; padding: 8px 0;">
+                  <span style="font-size: 1.55rem; font-weight: 700; color: var(--accent); font-family: var(--font-mono);">79.9%</span>
+                  <div style="font-size: 0.6rem; color: var(--text-muted);">115 Present &bull; 144 Conducted</div>
                 </div>
-                <div style="height: 6px; border-radius: 999px; background: var(--surface-highlight); overflow: hidden;">
-                  <div style="width: 88%; height: 100%; background: linear-gradient(90deg, #B5F36D, #10B981); border-radius: 999px;"></div>
+                <div class="pulse-matrix compact" aria-hidden="true">
+                  <span class="pm-dot on"></span><span class="pm-dot on"></span><span class="pm-dot on"></span>
+                  <span class="pm-dot warn"></span><span class="pm-dot on"></span><span class="pm-dot on"></span>
+                  <span class="pm-dot on"></span><span class="pm-dot warn"></span><span class="pm-dot on"></span>
+                  <span class="pm-dot on"></span>
                 </div>
               </div>
               <div class="mini-card" style="margin-bottom:0;">
-                <div style="font-size: 0.68rem; font-weight: 700;">Circuit Theory Lab</div>
-                <div style="font-size: 0.58rem; color: var(--text-muted); margin-bottom: 6px;">1:50 PM &ndash; 3:50 PM &bull; E-009</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.64rem; margin-bottom:6px;">
+                  <span>&#128293; <strong>4 Day Streak</strong></span>
+                  <span style="color: var(--text-muted); font-family: var(--font-mono);">BEST 11d</span>
+                </div>
                 <div class="btn-row">
                   <div class="ui-btn active-green">Present</div>
                   <div class="ui-btn">Absent</div>
-                  <div class="ui-btn">Cancel</div>
+                  <div class="ui-btn">Pause</div>
                 </div>
               </div>
             </div>
 
             <div class="ui-frame right">
-              <div class="frame-caption">Quick Add</div>
-              <div style="font-size: 0.78rem; font-weight: 700; margin-bottom: 8px;">Add Class Slot</div>
-              <div class="sim-row"><span>Subject</span><strong style="color: var(--accent);">SCWP 1</strong></div>
-              <div class="sim-row"><span>Day</span><strong>Thursday</strong></div>
-              <div class="sim-row"><span>Start</span><strong>8:00 AM</strong></div>
-              <div class="sim-row"><span>End</span><strong>10:00 AM</strong></div>
-              <div style="margin-top: 8px; text-align:center; padding: 7px; border-radius: 10px; background: var(--accent); color: #08090C; font-size: 0.72rem; font-weight: 700;">Save Slot</div>
+              <div class="frame-caption">Shortage &amp; Today</div>
+              <div style="background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); border-radius: 10px; padding: 7px 9px; margin-bottom: 8px;">
+                <div style="font-size: 0.62rem; font-weight: 700; color: #FCA5A5;">ITD: 61.1%</div>
+                <div style="font-size: 0.54rem; color: var(--text-muted);">Attend 10 more to hit 75%</div>
+              </div>
+              <div class="sim-row"><span>AI 1</span><strong style="color: var(--accent); font-family: var(--font-mono);">10:00 AM</strong></div>
+              <div class="sim-row"><span>IES</span><strong style="font-family: var(--font-mono);">11:00 AM</strong></div>
+              <div class="sim-row" style="margin-bottom:0;"><span>MCSD</span><strong style="font-family: var(--font-mono);">12:00 PM</strong></div>
             </div>
           </div>
         </article>
@@ -467,7 +474,7 @@
           </div>
         </article>
 
-        <!-- Card 4: Settings & Auto-Updater -->
+        <!-- Card 4: Theme Studio & Auto-Updater -->
         <article class="ql-card interactive-card reveal">
           <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
             <path d="M0 100 Q 160 170, 320 60 T 600 120" stroke="url(#grad4)" stroke-width="2.5" fill="none" />
@@ -481,23 +488,29 @@
           </svg>
           <div class="ql-copy">
             <div>
-              <div class="ql-kicker">Quick look</div>
-              <h3 class="ql-title">Settings</h3>
-              <p class="ql-desc">Class-end alarms, JSON backup &amp; restore, preset exports, and built-in GitHub Releases auto-updater.</p>
+              <div class="ql-kicker">04 // Theme Studio</div>
+              <h3 class="ql-title">Your Color. Your Rules.</h3>
+              <p class="ql-desc">Switch between Dark &amp; Light modes, pick curated accents like Kalo Lime or Pulse Rose, and update directly via GitHub Releases.</p>
             </div>
             <div class="ql-brand">
               <img src="./atveyn-logo.png" alt="Atveyn" />
-              <span>Atveyn</span>
+              <span>Theme Studio</span>
             </div>
           </div>
           <div class="ql-screens">
-            <div class="ui-frame left">
-              <div class="frame-caption">Preferences</div>
-              <div class="sim-row"><span>Theme Mode</span><strong style="color: var(--accent);">Dark</strong></div>
-              <div class="sim-row"><span>Target Policy</span><strong>75%</strong></div>
+            <div class="ui-frame left" id="themePreviewFrame">
+              <div class="frame-caption">Interactive Theme Studio</div>
+              <div class="theme-swatches" role="group" aria-label="Preview app theme">
+                <button type="button" class="theme-swatch active" data-theme-preview="lime" title="Kalo Lime (#B5F36D)" style="--sw: #B5F36D;"></button>
+                <button type="button" class="theme-swatch" data-theme-preview="rose" title="Pulse Rose (#FF3B6B)" style="--sw: #FF3B6B;"></button>
+                <button type="button" class="theme-swatch" data-theme-preview="cyan" title="Cyber Cyan (#22D3EE)" style="--sw: #22D3EE;"></button>
+                <button type="button" class="theme-swatch light-sw" data-theme-preview="light" title="Light Mode" style="--sw: #F4F6FA;"></button>
+              </div>
+              <div class="sim-row"><span>Active Accent</span><strong id="themePreviewLabel" style="color: var(--tp-accent, var(--accent)); font-family: var(--font-mono);">Kalo Lime</strong></div>
+              <div class="sim-row"><span>Target Policy</span><strong style="font-family: var(--font-mono);">75%</strong></div>
               <div class="sim-row" style="margin-bottom:0;">
                 <span>Class-End Alarms</span>
-                <span class="mini-badge">ACTIVE</span>
+                <span class="mini-badge" id="themePreviewBadge" style="background: var(--tp-dim, var(--accent-dim)); border-color: var(--tp-border, var(--accent-border)); color: var(--tp-accent, var(--accent));">ACTIVE</span>
               </div>
             </div>
 
@@ -512,7 +525,7 @@
               </div>
               <div class="btn-row" style="grid-template-columns: 1fr 1fr;">
                 <div class="ui-btn" style="color: var(--accent);">Export Preset</div>
-                <div class="ui-btn" style="color: var(--cyan);">Explore</div>
+                <div class="ui-btn" style="color: var(--cyan);">JSON Backup</div>
               </div>
             </div>
           </div>
@@ -542,10 +555,21 @@
     <!-- Bento Features -->
     <section id="features" class="section">
       <div class="section-header reveal">
-        <h2>Engineered for Speed</h2>
-        <p>Native Kotlin, Jetpack Compose, Room SQLite, and on-device Google ML Kit.</p>
+        <div class="telemetry-kicker">03 // ENGINE</div>
+        <h2>Built for Precision &amp; Speed</h2>
+        <p>Native Kotlin, Jetpack Compose, Haze frosted glass, Room SQLite, and on-device Google ML Kit.</p>
       </div>
       <div class="bento-grid">
+        <article class="glass-card interactive-card reveal">
+          <div class="icon-box">&#128293;</div>
+          <h3>Streak &amp; Pause Mode</h3>
+          <p>Build daily class streaks that stay intact on Sundays and holidays, or toggle Pause Mode to freeze counts and alerts anytime.</p>
+        </article>
+        <article class="glass-card interactive-card reveal">
+          <div class="icon-box">&#127912;</div>
+          <h3>Theme Studio (Dark &amp; Light)</h3>
+          <p>Choose Kalo Lime, Pulse Rose, or any custom accent color across dot-matrix rings, charts, calendars, and icons.</p>
+        </article>
         <article class="glass-card interactive-card reveal">
           <div class="icon-box">&#128247;</div>
           <h3>On-Device Timetable OCR</h3>
@@ -553,28 +577,18 @@
         </article>
         <article class="glass-card interactive-card reveal">
           <div class="icon-box">&#129518;</div>
-          <h3>Safe Bunk Margin</h3>
-          <p>Know immediately how many upcoming lectures you can skip while staying safe, or how many consecutive classes you need to recover.</p>
+          <h3>Stat Table &amp; What-If Engine</h3>
+          <p>Inspect per-subject skip/recovery margins (+3 skip, -10 cls) and simulate future classes before bunking a lecture.</p>
         </article>
         <article class="glass-card interactive-card reveal">
           <div class="icon-box">&#9200;</div>
           <h3>Exact Class-End Alarms</h3>
-          <p>Precision AlarmManager notifications fire when each class concludes so you can mark Present or Absent in one tap.</p>
-        </article>
-        <article class="glass-card interactive-card reveal">
-          <div class="icon-box">&#128197;</div>
-          <h3>Timetable Day Dimming</h3>
-          <p>The subject calendar dims non-scheduled weekdays automatically and excludes holidays so cancelled classes never hurt your score.</p>
+          <p>Precision AlarmManager notifications fire right when each class concludes so you can mark Present or Absent in one tap.</p>
         </article>
         <article class="glass-card interactive-card reveal">
           <div class="icon-box">&#128260;</div>
-          <h3>In-App GitHub Updater</h3>
-          <p>Check for new releases, view full changelogs, download signed APKs, and install updates directly inside Settings.</p>
-        </article>
-        <article class="glass-card interactive-card reveal">
-          <div class="icon-box">&#9889;</div>
-          <h3>1-Tap Preset Sharing</h3>
-          <p>Export your timetable without attendance history, share it with classmates, and apply community presets via deep links.</p>
+          <h3>Presets &amp; In-App Updater</h3>
+          <p>Apply community timetable presets via deep link, export JSON backups, and install signed GitHub Releases right inside Settings.</p>
         </article>
       </div>
     </section>

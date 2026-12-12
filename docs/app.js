@@ -115,26 +115,53 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // --------------------------------------------------------------------------
-  // 2. Interactive Home Phone Demo (Present / Absent / Cancel)
+  // 2. Interactive Home Phone Demo (Dot-Matrix Gauge + Pause Mode)
   // --------------------------------------------------------------------------
   const pctEl = document.getElementById("demoPct");
-  const ringEl = document.getElementById("demoRing");
+  const dotRingEl = document.getElementById("demoDotRing");
   const badgeEl = document.getElementById("demoStatusBadge");
   const totalEl = document.getElementById("demoTotal");
   const presentEl = document.getElementById("demoPresent");
   const absentEl = document.getElementById("demoAbsent");
   const pendingEl = document.getElementById("demoPending");
+  const pauseBtnEl = document.getElementById("demoPauseBtn");
+  const streakTextEl = document.getElementById("demoStreakText");
   const demoBtns = document.querySelectorAll("[data-demo-status]");
 
-  const circumference = 2 * Math.PI * 34;
-  if (ringEl) {
-    ringEl.style.strokeDasharray = `${circumference}`;
+  let currentDemoStatus = "present";
+  let isDemoPaused = false;
+
+  // Build 2 concentric dot-matrix rings (outer 28 dots, inner 20 dots)
+  const OUTER_DOTS = 28;
+  const INNER_DOTS = 20;
+  const outerNodes = [];
+  const innerNodes = [];
+
+  if (dotRingEl) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const createRingDots = (count, radius, dotR, targetArr) => {
+      for (let i = 0; i < count; i++) {
+        const angle = ((i / count) * 360 - 90) * (Math.PI / 180);
+        const cx = (48 + Math.cos(angle) * radius).toFixed(2);
+        const cy = (48 + Math.sin(angle) * radius).toFixed(2);
+        const dot = document.createElementNS(svgNS, "circle");
+        dot.setAttribute("cx", cx);
+        dot.setAttribute("cy", cy);
+        dot.setAttribute("r", String(dotR));
+        dot.setAttribute("class", "dot-node");
+        dotRingEl.appendChild(dot);
+        targetArr.push(dot);
+      }
+    };
+    createRingDots(OUTER_DOTS, 41, 2.2, outerNodes);
+    createRingDots(INNER_DOTS, 32, 1.8, innerNodes);
   }
 
   function updateHeroDemo(status) {
+    currentDemoStatus = status;
     let present = 11;
     let absent = 1;
-    let pending = 0;
+    const pending = 0;
 
     if (status === "present") present += 1;
     else if (status === "absent") absent += 1;
@@ -147,20 +174,43 @@ document.addEventListener("DOMContentLoaded", () => {
     if (presentEl) presentEl.textContent = present;
     if (absentEl) absentEl.textContent = absent;
     if (pendingEl) pendingEl.textContent = pending;
-
-    if (ringEl) {
-      const offset = circumference - (pct / 100) * circumference;
-      ringEl.style.strokeDashoffset = `${offset}`;
-      ringEl.style.stroke = pct >= 75 ? "#B5F36D" : "#EF4444";
+    if (streakTextEl) {
+      streakTextEl.textContent = isDemoPaused ? "PAUSED (4d)" : status === "absent" ? "0 DAY STREAK" : "4 DAY STREAK";
     }
 
+    const activeColor = isDemoPaused ? "#F59E0B" : pct >= 75 ? "#B5F36D" : "#EF4444";
+    const activeOuter = Math.round((pct / 100) * OUTER_DOTS);
+    const activeInner = Math.round((pct / 100) * INNER_DOTS);
+
+    outerNodes.forEach((dot, idx) => {
+      const lit = idx < activeOuter;
+      dot.setAttribute("fill", lit ? activeColor : "#1E2430");
+      dot.style.opacity = lit ? (isDemoPaused ? "0.7" : "1") : "0.55";
+    });
+    innerNodes.forEach((dot, idx) => {
+      const lit = idx < activeInner;
+      dot.setAttribute("fill", lit ? activeColor : "#1A1E29");
+      dot.style.opacity = lit ? (isDemoPaused ? "0.45" : "0.65") : "0.4";
+    });
+
     if (badgeEl) {
-      if (pct >= 75) {
-        badgeEl.textContent = "• ON TRACK";
+      if (isDemoPaused) {
+        badgeEl.textContent = "• PAUSED";
         badgeEl.className = "mini-badge";
+        badgeEl.style.color = "#F59E0B";
+        badgeEl.style.borderColor = "rgba(245, 158, 11, 0.4)";
+        badgeEl.style.background = "rgba(245, 158, 11, 0.14)";
       } else {
-        badgeEl.textContent = "• SHORTAGE";
-        badgeEl.className = "mini-badge red";
+        badgeEl.style.color = "";
+        badgeEl.style.borderColor = "";
+        badgeEl.style.background = "";
+        if (pct >= 75) {
+          badgeEl.textContent = "• ON TRACK";
+          badgeEl.className = "mini-badge";
+        } else {
+          badgeEl.textContent = "• SHORTAGE";
+          badgeEl.className = "mini-badge red";
+        }
       }
     }
 
@@ -174,6 +224,16 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         btn.style.color = "";
       }
+    });
+  }
+
+  if (pauseBtnEl) {
+    pauseBtnEl.addEventListener("click", () => {
+      isDemoPaused = !isDemoPaused;
+      pauseBtnEl.classList.toggle("paused", isDemoPaused);
+      pauseBtnEl.setAttribute("aria-pressed", String(isDemoPaused));
+      pauseBtnEl.textContent = isDemoPaused ? "▶ Resume" : "⏸ Pause";
+      updateHeroDemo(currentDemoStatus);
     });
   }
 
@@ -228,7 +288,44 @@ document.addEventListener("DOMContentLoaded", () => {
   updateSimulator();
 
   // --------------------------------------------------------------------------
-  // 4. FAQ Accordion (Accessible)
+  // 4. Interactive Theme Studio Preview (Quick Look Card 4) + Scroll Progress
+  // --------------------------------------------------------------------------
+  const themeFrame = document.getElementById("themePreviewFrame");
+  const themeLabel = document.getElementById("themePreviewLabel");
+  const themeSwatches = document.querySelectorAll("[data-theme-preview]");
+  const THEME_PRESETS = {
+    lime: { name: "Kalo Lime", accent: "#B5F36D", dim: "rgba(181,243,109,0.12)", border: "rgba(181,243,109,0.34)", light: false },
+    rose: { name: "Pulse Rose", accent: "#FF3B6B", dim: "rgba(255,59,107,0.14)", border: "rgba(255,59,107,0.38)", light: false },
+    cyan: { name: "Cyber Cyan", accent: "#22D3EE", dim: "rgba(34,211,238,0.14)", border: "rgba(34,211,238,0.38)", light: false },
+    light: { name: "Light Studio", accent: "#16A34A", dim: "rgba(22,163,74,0.12)", border: "rgba(22,163,74,0.34)", light: true }
+  };
+
+  themeSwatches.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-theme-preview");
+      const cfg = THEME_PRESETS[key];
+      if (!cfg || !themeFrame) return;
+      themeSwatches.forEach((s) => s.classList.remove("active"));
+      btn.classList.add("active");
+      themeFrame.style.setProperty("--tp-accent", cfg.accent);
+      themeFrame.style.setProperty("--tp-dim", cfg.dim);
+      themeFrame.style.setProperty("--tp-border", cfg.border);
+      themeFrame.classList.toggle("light-preview", cfg.light);
+      if (themeLabel) themeLabel.textContent = cfg.name;
+    });
+  });
+
+  const scrollProgressEl = document.getElementById("scrollProgress");
+  if (scrollProgressEl) {
+    window.addEventListener("scroll", () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = maxScroll > 0 ? Math.min(100, (window.scrollY / maxScroll) * 100) : 0;
+      scrollProgressEl.style.width = `${pct.toFixed(1)}%`;
+    }, { passive: true });
+  }
+
+  // --------------------------------------------------------------------------
+  // 5. FAQ Accordion (Accessible)
   // --------------------------------------------------------------------------
   document.querySelectorAll(".faq-q").forEach((btn) => {
     btn.addEventListener("click", () => {
