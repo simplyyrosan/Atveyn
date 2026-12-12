@@ -294,6 +294,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeLabel = document.getElementById("themePreviewLabel");
   const themeShotPrimary = document.getElementById("themeShotPrimary");
   const themeShotSecondary = document.getElementById("themeShotSecondary");
+  const themeCapPrimary = document.getElementById("themeCapPrimary");
+  const themeCapSecondary = document.getElementById("themeCapSecondary");
   const themeSwatches = document.querySelectorAll("[data-theme-preview]");
   const THEME_PRESETS = {
     lime: {
@@ -303,7 +305,9 @@ document.addEventListener("DOMContentLoaded", () => {
       border: "rgba(181,243,109,0.34)",
       light: false,
       shot1: "./screenshots/shot_settings_theme.png",
-      shot2: "./screenshots/shot_home_top.png"
+      shot2: "./screenshots/shot_theme_lime_light.jpg",
+      cap1: "03A • THEME STUDIO",
+      cap2: "03B • LIGHT MODE"
     },
     rose: {
       name: "Pulse Rose",
@@ -311,8 +315,10 @@ document.addEventListener("DOMContentLoaded", () => {
       dim: "rgba(255,59,107,0.14)",
       border: "rgba(255,59,107,0.38)",
       light: false,
-      shot1: "./screenshots/shot_settings_light.png",
-      shot2: "./screenshots/shot_home_rose.png"
+      shot1: "./screenshots/shot_theme_rose_dark.jpg",
+      shot2: "./screenshots/shot_theme_rose_light.jpg",
+      cap1: "03A • ROSE DARK",
+      cap2: "03B • ROSE LIGHT"
     },
     cyan: {
       name: "Cyber Cyan",
@@ -320,8 +326,21 @@ document.addEventListener("DOMContentLoaded", () => {
       dim: "rgba(34,211,238,0.14)",
       border: "rgba(34,211,238,0.38)",
       light: false,
-      shot1: "./screenshots/shot_settings_theme.png",
-      shot2: "./screenshots/shot_stats.png"
+      shot1: "./screenshots/shot_theme_cyan_dark.jpg",
+      shot2: "./screenshots/shot_settings_theme.png",
+      cap1: "03A • CYAN DARK",
+      cap2: "03B • THEME STUDIO"
+    },
+    violet: {
+      name: "Violet Indigo",
+      accent: "#8B5CF6",
+      dim: "rgba(139,92,246,0.16)",
+      border: "rgba(139,92,246,0.4)",
+      light: false,
+      shot1: "./screenshots/shot_theme_violet_dark.jpg",
+      shot2: "./screenshots/shot_theme_lime_light.jpg",
+      cap1: "03A • VIOLET DARK",
+      cap2: "03B • LIGHT MODE"
     },
     light: {
       name: "Light Studio",
@@ -329,8 +348,10 @@ document.addEventListener("DOMContentLoaded", () => {
       dim: "rgba(22,163,74,0.12)",
       border: "rgba(22,163,74,0.34)",
       light: true,
-      shot1: "./screenshots/shot_settings_theme.png",
-      shot2: "./screenshots/shot_subject_detail.png"
+      shot1: "./screenshots/shot_theme_lime_light.jpg",
+      shot2: "./screenshots/shot_theme_rose_light.jpg",
+      cap1: "03A • LIME LIGHT",
+      cap2: "03B • ROSE LIGHT"
     }
   };
 
@@ -348,6 +369,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (themeLabel) themeLabel.textContent = cfg.name;
       if (themeShotPrimary) themeShotPrimary.src = cfg.shot1;
       if (themeShotSecondary) themeShotSecondary.src = cfg.shot2;
+      if (themeCapPrimary) themeCapPrimary.textContent = cfg.cap1;
+      if (themeCapSecondary) themeCapSecondary.textContent = cfg.cap2;
     });
   });
 
