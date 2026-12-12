@@ -327,6 +327,8 @@ document.addEventListener("DOMContentLoaded", () => {
     addRing(18, 25, 1.5, 79.9);
   }
 
+  const tsModeCaption = document.getElementById("tsModeCaption");
+
   function syncThemeStudio() {
     const cfg = TS_ACCENTS[tsState.accent] || TS_ACCENTS.lime;
     if (tsLiveStage) {
@@ -339,6 +341,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (themeLabel) {
       const modeTitle = tsState.mode === "light" ? "Light" : "Dark";
       themeLabel.textContent = `${cfg.name} • ${modeTitle}`;
+    }
+    if (tsModeCaption) {
+      tsModeCaption.textContent = tsState.mode === "light" ? "03B • LIGHT MODE" : "03B • DARK MODE";
     }
   }
 
