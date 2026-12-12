@@ -15,79 +15,95 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.atveyn.app.core.designsystem.theme.AmberGradient
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
-import com.atveyn.app.core.designsystem.theme.GreenGradient
 import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
-import com.atveyn.app.core.designsystem.theme.RedGradient
 import java.util.Locale
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
+/**
+ * Dot-Matrix Concentric Telemetry Ring inspired by the DeerFlow/Nothing precision HUD.
+ */
 @Composable
 fun CircularAttendanceProgress(
     percentage: Double?,
     targetThreshold: Double,
     modifier: Modifier = Modifier,
-    size: Dp = 148.dp,
+    size: Dp = 156.dp,
     strokeWidth: Dp = 13.dp
 ) {
     val palette = AtveynTheme.palette
-    val sweepAngle = percentage?.let {
-        ((it.coerceIn(0.0, 100.0) / 100.0) * 360f).toFloat()
-    } ?: 0f
+    val targetFraction = percentage?.let { (it.coerceIn(0.0, 100.0) / 100.0).toFloat() } ?: 0f
 
-    val animatedSweep by animateFloatAsState(
-        targetValue = sweepAngle,
+    val animatedFraction by animateFloatAsState(
+        targetValue = targetFraction,
         animationSpec = tween(durationMillis = 900, easing = FastOutSlowInEasing),
-        label = "sweep_progress"
+        label = "dot_ring_progress"
     )
 
-    val gradient = when {
-        percentage == null -> Brush.sweepGradient(listOf(palette.textSecondary, palette.border))
-        percentage >= targetThreshold -> Brush.sweepGradient(listOf(palette.statusPresent, palette.accentLight, palette.statusPresent))
-        percentage >= targetThreshold - 5.0 -> Brush.sweepGradient(listOf(palette.statusWarning, palette.statusWarning.copy(alpha = 0.7f)))
-        else -> Brush.sweepGradient(listOf(palette.statusAbsent, palette.statusAbsent.copy(alpha = 0.75f)))
+    val activeColor = when {
+        percentage == null -> palette.textSecondary
+        percentage >= targetThreshold -> palette.accentFill
+        percentage >= targetThreshold - 5.0 -> palette.statusWarning
+        else -> palette.statusAbsent
     }
-
-    val trackColor = if (palette.isDark) Color(0xFF1D202C) else Color(0xFFE6EAF0)
+    val inactiveColor = if (palette.isDark) Color(0xFF232734) else Color(0xFFDDE3EC)
 
     Box(
         modifier = modifier.size(size),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(size)) {
-            val strokePx = strokeWidth.toPx()
-            val radius = (size.toPx() - strokePx) / 2
+            val cx = this.size.width / 2f
+            val cy = this.size.height / 2f
+            val outerRadius = (this.size.minDimension / 2f) - 6.dp.toPx()
+            val innerRadius = outerRadius - 9.dp.toPx()
 
-            drawCircle(
-                color = trackColor,
-                radius = radius,
-                style = Stroke(width = strokePx)
-            )
+            val outerDots = 40
+            val innerDots = 28
+            val activeOuterCount = (animatedFraction * outerDots).roundToInt()
+            val activeInnerCount = (animatedFraction * innerDots).roundToInt()
 
-            if (animatedSweep > 0f) {
-                drawArc(
-                    brush = gradient,
-                    startAngle = -90f,
-                    sweepAngle = animatedSweep,
-                    useCenter = false,
-                    style = Stroke(width = strokePx, cap = StrokeCap.Round)
+            val outerDotRadius = if (size <= 100.dp) 1.6.dp.toPx() else 2.4.dp.toPx()
+            val innerDotRadius = if (size <= 100.dp) 1.2.dp.toPx() else 1.8.dp.toPx()
+
+            // Outer concentric dot ring
+            for (i in 0 until outerDots) {
+                val angleRad = Math.toRadians((-90.0 + (360.0 / outerDots) * i))
+                val x = cx + (outerRadius * cos(angleRad)).toFloat()
+                val y = cy + (outerRadius * sin(angleRad)).toFloat()
+                val isLit = i < activeOuterCount
+                drawCircle(
+                    color = if (isLit) activeColor else inactiveColor,
+                    radius = outerDotRadius,
+                    center = Offset(x, y)
+                )
+            }
+
+            // Inner concentric dot ring
+            for (i in 0 until innerDots) {
+                val angleRad = Math.toRadians((-90.0 + (360.0 / innerDots) * i))
+                val x = cx + (innerRadius * cos(angleRad)).toFloat()
+                val y = cy + (innerRadius * sin(angleRad)).toFloat()
+                val isLit = i < activeInnerCount
+                drawCircle(
+                    color = if (isLit) activeColor.copy(alpha = 0.65f) else inactiveColor.copy(alpha = 0.55f),
+                    radius = innerDotRadius,
+                    center = Offset(x, y)
                 )
             }
         }
@@ -96,19 +112,19 @@ fun CircularAttendanceProgress(
             size <= 80.dp -> 12.sp
             size <= 100.dp -> 15.sp
             size <= 120.dp -> 18.sp
-            else -> 24.sp
+            else -> 25.sp
         }
 
         val targetFontSize = when {
             size <= 80.dp -> 8.sp
-            size <= 100.dp -> 9.sp
-            size <= 120.dp -> 9.5.sp
-            else -> 10.5.sp
+            size <= 100.dp -> 8.5.sp
+            size <= 120.dp -> 9.sp
+            else -> 10.sp
         }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = (strokeWidth + 4.dp))
+            modifier = Modifier.padding(horizontal = 22.dp)
         ) {
             Text(
                 text = percentage?.let { String.format(Locale.US, "%.1f%%", it) } ?: "N/A",
@@ -123,10 +139,10 @@ fun CircularAttendanceProgress(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Target ${String.format(Locale.US, "%.0f%%", targetThreshold)}",
+                text = "GOAL ${String.format(Locale.US, "%.0f%%", targetThreshold)}",
                 fontFamily = JetBrainsMonoFamily,
                 fontSize = targetFontSize,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 color = palette.textSecondary,
                 maxLines = 1,
                 softWrap = false
@@ -136,21 +152,21 @@ fun CircularAttendanceProgress(
 }
 
 /**
- * F1 Telemetry-inspired segmented LED target bar.
+ * Segmented dot-block target bar matching the chosen theme color.
  */
 @Composable
 fun SegmentedTargetBar(
     percentage: Double?,
     targetThreshold: Double,
     modifier: Modifier = Modifier,
-    segments: Int = 18
+    segments: Int = 20
 ) {
     val palette = AtveynTheme.palette
     val pct = (percentage ?: 0.0).coerceIn(0.0, 100.0)
     val filledCount = ((pct / 100.0) * segments).roundToInt().coerceIn(0, segments)
     val activeColor = when {
         percentage == null -> palette.textSecondary
-        percentage >= targetThreshold -> palette.statusPresent
+        percentage >= targetThreshold -> palette.accentFill
         percentage >= targetThreshold - 5.0 -> palette.statusWarning
         else -> palette.statusAbsent
     }
@@ -164,7 +180,7 @@ fun SegmentedTargetBar(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(6.dp)
+                    .height(5.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(if (idx < filledCount) activeColor else emptyColor)
             )

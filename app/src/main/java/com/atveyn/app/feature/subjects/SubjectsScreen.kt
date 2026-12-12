@@ -75,6 +75,7 @@ fun SubjectsScreen(
     onNavigateToSubjectDetail: (Long) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val palette = AtveynTheme.palette
     var showAddDialog by remember { mutableStateOf(false) }
     var editingSubjectSummary by remember { mutableStateOf<SubjectAttendanceSummary?>(null) }
 
@@ -100,10 +101,10 @@ fun SubjectsScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (uiState.showArchived) BrandVioletSubtle else AtveynTheme.glass.cardBackgroundHighlight)
+                            .background(if (uiState.showArchived) palette.accentSoft else palette.surfaceHighlight)
                             .border(
                                 1.dp,
-                                if (uiState.showArchived) BrandViolet.copy(alpha = 0.4f) else if (AtveynTheme.glass.isDark) DarkSurfaceBorder else LightSurfaceBorder,
+                                if (uiState.showArchived) palette.accentBorder else palette.border,
                                 RoundedCornerShape(12.dp)
                             )
                     ) {
@@ -114,7 +115,7 @@ fun SubjectsScreen(
                             Icon(
                                 imageVector = Icons.Default.Archive,
                                 contentDescription = "Toggle Archived",
-                                tint = if (uiState.showArchived) BrandVioletLight else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (uiState.showArchived) palette.accent else palette.textSecondary,
                                 modifier = Modifier.size(19.dp)
                             )
                         }
@@ -129,14 +130,15 @@ fun SubjectsScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = BrandViolet,
-                contentColor = Color.White,
-                shape = RoundedCornerShape(18.dp)
+                containerColor = palette.accentFill,
+                contentColor = palette.onAccentFill,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.padding(bottom = 82.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Subject")
             }
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = palette.bg
     ) { innerPadding ->
         if (uiState.summaries.isEmpty()) {
             Column(
@@ -163,7 +165,10 @@ fun SubjectsScreen(
                 Button(
                     onClick = { showAddDialog = true },
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandViolet)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.accentFill,
+                        contentColor = palette.onAccentFill
+                    )
                 ) {
                     Text("Add First Subject", fontWeight = FontWeight.SemiBold)
                 }
@@ -173,7 +178,7 @@ fun SubjectsScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 116.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 items(uiState.summaries, key = { it.subjectId }) { summary ->
@@ -230,21 +235,18 @@ fun SubjectCard(
     onClick: () -> Unit,
     onEdit: (() -> Unit)? = null
 ) {
-    val subjectColor = try {
-        Color(android.graphics.Color.parseColor(summary.colorHex))
-    } catch (e: Exception) {
-        BrandViolet
-    }
+    val palette = AtveynTheme.palette
+    val subjectColor = palette.accent
 
     val progress = summary.attendancePercentage?.let {
         (it / 100.0).toFloat().coerceIn(0f, 1f)
     } ?: 0f
 
-    val (_, progressColor) = when (summary.statusType) {
-        AttendanceStatusType.ON_TRACK -> Pair(GreenGradient, StatusGreen)
-        AttendanceStatusType.WARNING -> Pair(BrandGradient, StatusAmber)
-        AttendanceStatusType.SHORTAGE -> Pair(RedGradient, StatusRed)
-        AttendanceStatusType.NO_DATA -> Pair(BrandGradient, Color.Gray)
+    val progressColor = when (summary.statusType) {
+        AttendanceStatusType.ON_TRACK -> palette.statusPresent
+        AttendanceStatusType.WARNING -> palette.statusWarning
+        AttendanceStatusType.SHORTAGE -> palette.statusAbsent
+        AttendanceStatusType.NO_DATA -> palette.textSecondary
     }
 
     GlassCard(

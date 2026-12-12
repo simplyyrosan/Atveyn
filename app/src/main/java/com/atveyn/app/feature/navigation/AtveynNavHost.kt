@@ -2,13 +2,10 @@ package com.atveyn.app.feature.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -53,31 +50,11 @@ fun AtveynNavHost(
         NavRoutes.SETTINGS
     )
 
-    Scaffold(
-        bottomBar = {
-            if (showBottomBar) {
-                AtveynBottomBar(
-                    currentRoute = currentRoute,
-                    onNavigateToRoute = { route ->
-                        if (currentRoute != route) {
-                            navController.navigate(route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        }
-                    }
-                )
-            }
-        },
-        containerColor = Color.Transparent
-    ) { innerPadding ->
+    Box(modifier = Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.padding(bottom = if (showBottomBar) innerPadding.calculateBottomPadding() else innerPadding.calculateBottomPadding())
+            modifier = Modifier.fillMaxSize()
         ) {
             composable(NavRoutes.ONBOARDING) {
                 OnboardingScreen(
@@ -178,6 +155,24 @@ fun AtveynNavHost(
                     onNavigateToHolidays = { navController.navigate(NavRoutes.HOLIDAYS) }
                 )
             }
+        }
+
+        if (showBottomBar) {
+            AtveynBottomBar(
+                currentRoute = currentRoute,
+                onNavigateToRoute = { route ->
+                    if (currentRoute != route) {
+                        navController.navigate(route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 }

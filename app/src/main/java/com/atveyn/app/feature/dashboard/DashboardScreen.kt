@@ -2,6 +2,7 @@ package com.atveyn.app.feature.dashboard
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
@@ -63,7 +65,6 @@ import com.atveyn.app.core.designsystem.components.SegmentedTargetBar
 import com.atveyn.app.core.designsystem.components.SessionStatusBadge
 import com.atveyn.app.core.designsystem.components.StatusBadge
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
-import com.atveyn.app.core.designsystem.theme.Cyan500
 import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
 import com.atveyn.app.core.designsystem.theme.SpaceGroteskFamily
 import com.atveyn.app.core.designsystem.theme.contrastTextOn
@@ -73,6 +74,7 @@ import com.atveyn.app.core.model.SessionStatus
 import com.atveyn.app.core.model.SubjectAttendanceSummary
 import com.atveyn.app.core.util.DateTimeUtils
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -148,37 +150,40 @@ fun DashboardScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 104.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 108.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Overall Attendance Telemetry Card
+            // 01 OVERALL TELEMETRY HUD CARD (Dot-Matrix Reference Style)
             item {
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(18.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .padding(18.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                 Text(
-                                    text = "Overall Attendance",
-                                    fontFamily = SpaceGroteskFamily,
-                                    fontSize = 16.sp,
+                                    text = "01 ATTENDANCE OVERVIEW",
+                                    fontFamily = JetBrainsMonoFamily,
+                                    fontSize = 10.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = palette.textPrimary,
+                                    letterSpacing = 0.8.sp,
+                                    color = palette.textSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                                Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Aggregated across all subjects",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = palette.textSecondary,
+                                    text = "Overall Standing",
+                                    fontFamily = SpaceGroteskFamily,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.textPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -190,56 +195,57 @@ fun DashboardScreen(
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        CircularAttendanceProgress(
-                            percentage = overall?.overallPercentage,
-                            targetThreshold = overall?.overallTarget ?: 75.0,
-                            size = 144.dp,
-                            strokeWidth = 13.dp
-                        )
+                        // Side-by-side Dot-Matrix Ring + Stacked Telemetry Readouts
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            CircularAttendanceProgress(
+                                percentage = overall?.overallPercentage,
+                                targetThreshold = overall?.overallTarget ?: 75.0,
+                                size = 148.dp
+                            )
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                TelemetryMetricRow(
+                                    label = "PRESENT",
+                                    value = "${overall?.totalPresent ?: 0}",
+                                    dotColor = palette.statusPresent
+                                )
+                                TelemetryMetricRow(
+                                    label = "CONDUCTED",
+                                    value = "${overall?.totalConducted ?: 0}",
+                                    dotColor = palette.accentLight
+                                )
+                                TelemetryMetricRow(
+                                    label = "ABSENT",
+                                    value = "${overall?.totalAbsent ?: 0}",
+                                    dotColor = palette.statusAbsent
+                                )
+                                TelemetryMetricRow(
+                                    label = "PENDING",
+                                    value = "${overall?.totalPending ?: 0}",
+                                    dotColor = palette.textSecondary
+                                )
+                            }
+                        }
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        // F1 HUD-inspired Segmented Target Meter
+                        // Dot-Matrix Pulse Equalizer across subjects (Card 02 style)
+                        if (uiState.subjectSummaries.isNotEmpty()) {
+                            DotMatrixSubjectPulse(summaries = uiState.subjectSummaries)
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+
                         SegmentedTargetBar(
                             percentage = overall?.overallPercentage,
                             targetThreshold = overall?.overallTarget ?: 75.0
                         )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // Bento Metric Chips (Accent-filled Hero Present tile)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            FluentStatChip(
-                                label = "Present",
-                                count = overall?.totalPresent ?: 0,
-                                accentColor = palette.onAccentFill,
-                                containerColor = palette.accentFill,
-                                labelColor = palette.onAccentFill.copy(alpha = 0.8f),
-                                borderColor = Color.Transparent,
-                                modifier = Modifier.weight(1f)
-                            )
-                            FluentStatChip(
-                                label = "Total",
-                                count = overall?.totalConducted ?: 0,
-                                accentColor = palette.textPrimary,
-                                modifier = Modifier.weight(1f)
-                            )
-                            FluentStatChip(
-                                label = "Absent",
-                                count = overall?.totalAbsent ?: 0,
-                                accentColor = palette.statusAbsent,
-                                modifier = Modifier.weight(1f)
-                            )
-                            FluentStatChip(
-                                label = "Pending",
-                                count = overall?.totalPending ?: 0,
-                                accentColor = palette.statusPending,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
                     }
                 }
             }
@@ -322,7 +328,7 @@ fun DashboardScreen(
                 }
             }
 
-            // Quick Actions Row
+            // Quick Actions Row (Cohesive Theme Variants Only)
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -338,21 +344,21 @@ fun DashboardScreen(
                     QuickActionPill(
                         label = "Timetable",
                         icon = Icons.Default.CalendarMonth,
-                        tint = Cyan500,
+                        tint = palette.accent,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToTimetable
                     )
                     QuickActionPill(
                         label = "Holidays",
                         icon = Icons.Default.DateRange,
-                        tint = palette.statusWarning,
+                        tint = palette.accent,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToHolidays
                     )
                 }
             }
 
-            // Today's Classes Header
+            // 02 TODAY'S SCHEDULE
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -364,11 +370,12 @@ fun DashboardScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            text = "Today's Schedule",
-                            fontFamily = SpaceGroteskFamily,
-                            fontSize = 16.sp,
+                            text = "02 TODAY'S SCHEDULE",
+                            fontFamily = JetBrainsMonoFamily,
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = palette.textPrimary,
+                            letterSpacing = 0.7.sp,
+                            color = palette.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -399,7 +406,6 @@ fun DashboardScreen(
                 }
             }
 
-            // Today's Classes Items
             if (uiState.todayClasses.isEmpty()) {
                 item {
                     GlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -433,7 +439,7 @@ fun DashboardScreen(
                 }
             }
 
-            // Subject-Wise Progress Section
+            // 03 SUBJECT PERFORMANCE
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -441,11 +447,12 @@ fun DashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Subject Performance",
-                        fontFamily = SpaceGroteskFamily,
-                        fontSize = 16.sp,
+                        text = "03 SUBJECT PERFORMANCE",
+                        fontFamily = JetBrainsMonoFamily,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
-                        color = palette.textPrimary,
+                        letterSpacing = 0.7.sp,
+                        color = palette.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -483,48 +490,128 @@ fun DashboardScreen(
 }
 
 @Composable
-fun FluentStatChip(
+private fun TelemetryMetricRow(
     label: String,
-    count: Int,
-    accentColor: Color,
-    modifier: Modifier = Modifier,
-    containerColor: Color = AtveynTheme.palette.surfaceHighlight,
-    labelColor: Color = AtveynTheme.palette.textSecondary,
-    borderColor: Color = AtveynTheme.palette.border
+    value: String,
+    dotColor: Color
 ) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(containerColor)
-            .then(
-                if (borderColor != Color.Transparent) {
-                    Modifier.border(BorderStroke(1.dp, borderColor), RoundedCornerShape(16.dp))
-                } else Modifier
-            )
-            .padding(vertical = 11.dp, horizontal = 6.dp),
-        contentAlignment = Alignment.Center
+    val palette = AtveynTheme.palette
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(palette.surfaceHighlight)
+            .border(1.dp, palette.border, RoundedCornerShape(10.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "$count",
-                fontFamily = JetBrainsMonoFamily,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = accentColor,
-                letterSpacing = (-0.5).sp,
-                maxLines = 1,
-                softWrap = false
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f).padding(end = 6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(dotColor)
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = label,
-                fontSize = 10.5.sp,
+                fontFamily = JetBrainsMonoFamily,
+                fontSize = 9.5.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = labelColor,
+                color = palette.textSecondary,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+        Text(
+            text = value,
+            fontFamily = JetBrainsMonoFamily,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = palette.textPrimary,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/**
+ * Dot-matrix equalizer bar inspired by Card 02 of the DeerFlow telemetry dashboard.
+ */
+@Composable
+private fun DotMatrixSubjectPulse(
+    summaries: List<SubjectAttendanceSummary>
+) {
+    val palette = AtveynTheme.palette
+    val items = summaries.take(12)
+    val inactiveColor = if (palette.isDark) Color(0xFF232734) else Color(0xFFDDE3EC)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(palette.surfaceHighlight)
+            .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "SUBJECT PULSE MATRIX",
+                fontFamily = JetBrainsMonoFamily,
+                fontSize = 9.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = palette.textSecondary
+            )
+            Text(
+                text = "${items.count { it.statusType == AttendanceStatusType.ON_TRACK }}/${items.size} ON TRACK",
+                fontFamily = JetBrainsMonoFamily,
+                fontSize = 9.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = palette.accent
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(28.dp)
+        ) {
+            val cols = items.size.coerceAtLeast(1)
+            val rows = 5
+            val colWidth = size.width / cols
+            val rowHeight = size.height / rows
+            val dotRadius = 2.1.dp.toPx()
+
+            for (c in 0 until cols) {
+                val pct = (items[c].attendancePercentage ?: 0.0).coerceIn(0.0, 100.0)
+                val litRows = ((pct / 100.0) * rows).roundToInt().coerceIn(0, rows)
+                val dotColor = when (items[c].statusType) {
+                    AttendanceStatusType.ON_TRACK -> palette.accentFill
+                    AttendanceStatusType.WARNING -> palette.statusWarning
+                    AttendanceStatusType.SHORTAGE -> palette.statusAbsent
+                    AttendanceStatusType.NO_DATA -> inactiveColor
+                }
+                val cx = colWidth * c + colWidth / 2f
+                for (r in 0 until rows) {
+                    val rowFromBottom = rows - 1 - r
+                    val cy = rowHeight * r + rowHeight / 2f
+                    val isLit = rowFromBottom < litRows
+                    drawCircle(
+                        color = if (isLit) dotColor else inactiveColor,
+                        radius = dotRadius,
+                        center = Offset(cx, cy)
+                    )
+                }
+            }
         }
     }
 }
@@ -555,7 +642,7 @@ fun QuickActionPill(
                 modifier = Modifier
                     .size(26.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(tint.copy(alpha = 0.15f)),
+                    .background(palette.accentSoft),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
@@ -580,11 +667,6 @@ fun TodayClassCard(
     onMarkStatus: (SessionStatus) -> Unit
 ) {
     val palette = AtveynTheme.palette
-    val subjectColor = try {
-        Color(android.graphics.Color.parseColor(item.colorHex))
-    } catch (e: Exception) {
-        palette.accent
-    }
 
     val (badgeText, badgeColor, badgeBg) = when (item.status) {
         SessionStatus.PRESENT -> Triple("Present", palette.statusPresent, palette.statusPresent.copy(alpha = 0.15f))
@@ -622,14 +704,14 @@ fun TodayClassCard(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(subjectColor.copy(alpha = 0.16f))
-                            .border(1.dp, subjectColor.copy(alpha = 0.38f), RoundedCornerShape(10.dp)),
+                            .background(palette.accentSoft)
+                            .border(1.dp, palette.accentBorder, RoundedCornerShape(10.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = item.subjectCode.take(3).ifEmpty { item.subjectName.take(2) }.uppercase(),
                             fontFamily = JetBrainsMonoFamily,
-                            color = subjectColor,
+                            color = palette.accent,
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.5.sp,
                             maxLines = 1

@@ -552,9 +552,38 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.64",
+        version = "1.72",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Dot-Matrix Telemetry Home: Reimagined Home dashboard with concentric dot-matrix radial gauge, stacked telemetry readouts, and Subject Pulse Matrix.",
+            "Truly Floating Capsule Navbar: Removed bottom seam/tint strip and upgraded navigation to a frosted floating pill capsule.",
+            "Monochromatic Theme Blending: Unified Timetable week pills, Edit Slot dialog, Quick Actions, and status colors to blend seamlessly with your chosen theme.",
+            "Changelog & Website Sync: Updated in-app changelog and synced latest release version across the website."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.71",
+        releaseDate = "Previous Release",
+        isLatest = false,
+        items = listOf(
+            "White Default Logo: Updated launcher icon, in-app logo, and website logo/favicon to crisp white with themed in-app tinting.",
+            "Theme-Harmonized Status & Settings: Unified Settings, App Updates, and status colors with the active theme."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.70",
+        releaseDate = "Previous Release",
+        isLatest = false,
+        items = listOf(
+            "Theme Studio & Custom Color Picker: Added 6 curated themes plus HSV/Hex custom accent picker and first-class Light Mode.",
+            "Upgraded Typography & Stat Table: Bundled Space Grotesk, Plus Jakarta Sans, and JetBrains Mono; added Subject Stat Table and improved Calendar."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.64",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Timetable Presets & Deep Linking: Export subjects & class timings only (no attendance data) as a preset, explore/preview presets on the website, and tap Apply Preset to open Atveyn with a confirmation popup.",
             "Settings Preset Actions: Added Export Preset and Explore Presets buttons under Backup & Data."

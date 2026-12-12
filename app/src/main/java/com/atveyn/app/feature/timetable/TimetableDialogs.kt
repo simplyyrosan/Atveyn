@@ -42,8 +42,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atveyn.app.core.database.entity.SubjectEntity
+import androidx.compose.foundation.border
 import com.atveyn.app.core.designsystem.components.ClockTimePickerDialog
-import com.atveyn.app.core.designsystem.theme.Indigo500
+import com.atveyn.app.core.designsystem.theme.AtveynTheme
+import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
+import com.atveyn.app.core.designsystem.theme.SpaceGroteskFamily
 import com.atveyn.app.core.model.DayTimetableItem
 import com.atveyn.app.core.util.DateTimeUtils
 
@@ -55,6 +58,7 @@ fun AddEditTimetableDialog(
     onDismiss: () -> Unit,
     onConfirm: (Long, Long, Int, String, String, String) -> Unit
 ) {
+    val palette = AtveynTheme.palette
     var selectedSubjectId by remember {
         mutableLongStateOf(editingItem?.subjectId ?: (subjects.firstOrNull()?.id ?: -1L))
     }
@@ -84,6 +88,7 @@ fun AddEditTimetableDialog(
         title = {
             Text(
                 text = if (editingItem != null) "Edit Class Slot" else "Add Class Slot",
+                fontFamily = SpaceGroteskFamily,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -99,30 +104,27 @@ fun AddEditTimetableDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .background(palette.surfaceHighlight)
+                            .border(1.dp, palette.border, RoundedCornerShape(12.dp))
                             .clickable { subjectDropdownExpanded = true }
                             .padding(14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (selectedSubject != null) {
-                                val color = try {
-                                    Color(android.graphics.Color.parseColor(selectedSubject.colorHex))
-                                } catch (e: Exception) {
-                                    Indigo500
-                                }
                                 Box(
                                     modifier = Modifier
-                                        .size(12.dp)
+                                        .size(10.dp)
                                         .clip(CircleShape)
-                                        .background(color)
+                                        .background(palette.accent)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "${selectedSubject.name} (${selectedSubject.code})",
-                                    fontWeight = FontWeight.Medium
+                                    fontWeight = FontWeight.Medium,
+                                    color = palette.textPrimary
                                 )
                             } else {
-                                Text("Select Subject", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Select Subject", color = palette.textSecondary)
                             }
                         }
                     }
@@ -202,7 +204,7 @@ fun AddEditTimetableDialog(
                                     Icons.Default.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Indigo500
+                                    tint = palette.accent
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -234,7 +236,7 @@ fun AddEditTimetableDialog(
                                     Icons.Default.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Indigo500
+                                    tint = palette.accent
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -275,9 +277,12 @@ fun AddEditTimetableDialog(
                 },
                 enabled = selectedSubjectId != -1L,
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo500)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.accentFill,
+                    contentColor = palette.onAccentFill
+                )
             ) {
-                Text("Save")
+                Text("Save", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
@@ -337,13 +342,14 @@ fun AddExtraClassDialog(
     var showStartTimePicker by remember { mutableStateOf(false) }
     var showEndTimePicker by remember { mutableStateOf(false) }
 
+    val palette = AtveynTheme.palette
     var subjectDropdownExpanded by remember { mutableStateOf(false) }
     val selectedSubject = subjects.firstOrNull { it.id == selectedSubjectId }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text("Schedule Extra Class", fontWeight = FontWeight.Bold)
+            Text("Schedule Extra Class", fontFamily = SpaceGroteskFamily, fontWeight = FontWeight.Bold)
         },
         text = {
             Column(
@@ -417,7 +423,7 @@ fun AddExtraClassDialog(
                                     Icons.Default.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Indigo500
+                                    tint = palette.accent
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -449,7 +455,7 @@ fun AddExtraClassDialog(
                                     Icons.Default.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Indigo500
+                                    tint = palette.accent
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -480,9 +486,12 @@ fun AddExtraClassDialog(
                     }
                 },
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo500)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.accentFill,
+                    contentColor = palette.onAccentFill
+                )
             ) {
-                Text("Add Class")
+                Text("Add Class", fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {

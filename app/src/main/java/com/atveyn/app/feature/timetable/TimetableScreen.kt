@@ -37,6 +37,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -56,16 +57,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atveyn.app.core.designsystem.components.GlassCard
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
-import com.atveyn.app.core.designsystem.theme.BrandGradient
-import com.atveyn.app.core.designsystem.theme.BrandViolet
-import com.atveyn.app.core.designsystem.theme.BrandVioletLight
-import com.atveyn.app.core.designsystem.theme.BrandVioletSubtle
-import com.atveyn.app.core.designsystem.theme.Cyan500
-import com.atveyn.app.core.designsystem.theme.CyanSubtle
-import com.atveyn.app.core.designsystem.theme.DarkSurfaceBorder
-import com.atveyn.app.core.designsystem.theme.DarkSurfaceHighlight
-import com.atveyn.app.core.designsystem.theme.LightSurfaceBorder
-import com.atveyn.app.core.designsystem.theme.StatusAmber
+import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
+import com.atveyn.app.core.designsystem.theme.SpaceGroteskFamily
 import com.atveyn.app.core.model.DayTimetableItem
 import com.atveyn.app.core.util.DateTimeUtils
 
@@ -76,6 +69,7 @@ fun TimetableScreen(
     onNavigateToScanner: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val palette = AtveynTheme.palette
 
     var showAddDialog by remember { mutableStateOf(false) }
     var showExtraClassDialog by remember { mutableStateOf(false) }
@@ -103,8 +97,8 @@ fun TimetableScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(CyanSubtle)
-                            .border(1.dp, Cyan500.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                            .background(palette.accentSoft)
+                            .border(1.dp, palette.accentBorder, RoundedCornerShape(12.dp))
                     ) {
                         IconButton(
                             onClick = { showExtraClassDialog = true },
@@ -113,7 +107,7 @@ fun TimetableScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.EventNote,
                                 contentDescription = "Extra Class",
-                                tint = Cyan500,
+                                tint = palette.accent,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -122,8 +116,8 @@ fun TimetableScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(BrandVioletSubtle)
-                            .border(1.dp, BrandViolet.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                            .background(palette.accentSoft)
+                            .border(1.dp, palette.accentBorder, RoundedCornerShape(12.dp))
                     ) {
                         IconButton(
                             onClick = onNavigateToScanner,
@@ -132,7 +126,7 @@ fun TimetableScreen(
                             Icon(
                                 imageVector = Icons.Default.CameraAlt,
                                 contentDescription = "Scan Timetable",
-                                tint = BrandVioletLight,
+                                tint = palette.accent,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -150,14 +144,15 @@ fun TimetableScreen(
                     editingItem = null
                     showAddDialog = true
                 },
-                containerColor = BrandViolet,
-                contentColor = Color.White,
-                shape = RoundedCornerShape(18.dp)
+                containerColor = palette.accentFill,
+                contentColor = palette.onAccentFill,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.padding(bottom = 82.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add Class")
             }
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = palette.bg
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -176,9 +171,9 @@ fun TimetableScreen(
                     val isSelected = day == uiState.selectedDay
                     val dayName = DateTimeUtils.dayOfWeekShortName(day)
 
-                    val bg = if (isSelected) BrandViolet else AtveynTheme.glass.cardBackgroundHighlight
-                    val border = if (isSelected) BrandVioletLight.copy(alpha = 0.5f) else if (AtveynTheme.glass.isDark) DarkSurfaceBorder else LightSurfaceBorder
-                    val textColor = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                    val bg = if (isSelected) palette.accentFill else palette.surfaceHighlight
+                    val border = if (isSelected) palette.accentFill else palette.border
+                    val textColor = if (isSelected) palette.onAccentFill else palette.textSecondary
 
                     Box(
                         modifier = Modifier
@@ -191,9 +186,11 @@ fun TimetableScreen(
                     ) {
                         Text(
                             text = dayName,
+                            fontFamily = JetBrainsMonoFamily,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                             color = textColor,
-                            fontSize = 13.sp
+                            fontSize = 12.5.sp,
+                            maxLines = 1
                         )
                     }
                 }
@@ -206,21 +203,21 @@ fun TimetableScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 6.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(StatusAmber.copy(alpha = 0.14f))
-                        .border(1.dp, StatusAmber.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                        .background(palette.statusWarning.copy(alpha = 0.14f))
+                        .border(1.dp, palette.statusWarning.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
                         .padding(14.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Default.Warning,
                             contentDescription = null,
-                            tint = StatusAmber,
+                            tint = palette.statusWarning,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Overlapping classes detected for ${DateTimeUtils.dayOfWeekName(uiState.selectedDay)}.",
-                            color = StatusAmber,
+                            color = palette.statusWarning,
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -241,14 +238,14 @@ fun TimetableScreen(
                         modifier = Modifier
                             .size(64.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(AtveynTheme.glass.cardBackgroundHighlight)
-                            .border(1.dp, if (AtveynTheme.glass.isDark) DarkSurfaceBorder else LightSurfaceBorder, RoundedCornerShape(20.dp)),
+                            .background(palette.surfaceHighlight)
+                            .border(1.dp, palette.border, RoundedCornerShape(20.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.AccessTime,
                             contentDescription = null,
-                            tint = BrandVioletLight,
+                            tint = palette.accent,
                             modifier = Modifier.size(32.dp)
                         )
                     }
@@ -274,14 +271,18 @@ fun TimetableScreen(
                                 showAddDialog = true
                             },
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = BrandViolet)
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = palette.accentFill,
+                                contentColor = palette.onAccentFill
+                            )
                         ) {
                             Text("Add Slot", fontWeight = FontWeight.SemiBold)
                         }
-                        Button(
+                        OutlinedButton(
                             onClick = onNavigateToScanner,
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Cyan500)
+                            border = BorderStroke(1.dp, palette.accentBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = palette.accent)
                         ) {
                             Text("Scan Timetable", fontWeight = FontWeight.SemiBold)
                         }
@@ -290,7 +291,7 @@ fun TimetableScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 116.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(uiState.itemsForSelectedDay, key = { it.entryId }) { item ->
@@ -348,11 +349,8 @@ fun TimetableItemCard(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
-    val subjectColor = try {
-        Color(android.graphics.Color.parseColor(item.colorHex))
-    } catch (e: Exception) {
-        BrandViolet
-    }
+    val palette = AtveynTheme.palette
+    val subjectColor = palette.accent
 
     GlassCard(
         modifier = Modifier.fillMaxWidth()
@@ -395,13 +393,13 @@ fun TimetableItemCard(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(StatusAmber.copy(alpha = 0.2f))
-                                .border(1.dp, StatusAmber.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
+                                .background(palette.statusWarning.copy(alpha = 0.2f))
+                                .border(1.dp, palette.statusWarning.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
                                 text = "OVERLAP",
-                                color = StatusAmber,
+                                color = palette.statusWarning,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold
                             )
