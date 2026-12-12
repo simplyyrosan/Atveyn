@@ -292,12 +292,46 @@ document.addEventListener("DOMContentLoaded", () => {
   // --------------------------------------------------------------------------
   const themeFrame = document.getElementById("themePreviewFrame");
   const themeLabel = document.getElementById("themePreviewLabel");
+  const themeShotPrimary = document.getElementById("themeShotPrimary");
+  const themeShotSecondary = document.getElementById("themeShotSecondary");
   const themeSwatches = document.querySelectorAll("[data-theme-preview]");
   const THEME_PRESETS = {
-    lime: { name: "Kalo Lime", accent: "#B5F36D", dim: "rgba(181,243,109,0.12)", border: "rgba(181,243,109,0.34)", light: false },
-    rose: { name: "Pulse Rose", accent: "#FF3B6B", dim: "rgba(255,59,107,0.14)", border: "rgba(255,59,107,0.38)", light: false },
-    cyan: { name: "Cyber Cyan", accent: "#22D3EE", dim: "rgba(34,211,238,0.14)", border: "rgba(34,211,238,0.38)", light: false },
-    light: { name: "Light Studio", accent: "#16A34A", dim: "rgba(22,163,74,0.12)", border: "rgba(22,163,74,0.34)", light: true }
+    lime: {
+      name: "Kalo Lime",
+      accent: "#B5F36D",
+      dim: "rgba(181,243,109,0.12)",
+      border: "rgba(181,243,109,0.34)",
+      light: false,
+      shot1: "./screenshots/shot_settings_theme.png",
+      shot2: "./screenshots/shot_home_top.png"
+    },
+    rose: {
+      name: "Pulse Rose",
+      accent: "#FF3B6B",
+      dim: "rgba(255,59,107,0.14)",
+      border: "rgba(255,59,107,0.38)",
+      light: false,
+      shot1: "./screenshots/shot_settings_light.png",
+      shot2: "./screenshots/shot_home_rose.png"
+    },
+    cyan: {
+      name: "Cyber Cyan",
+      accent: "#22D3EE",
+      dim: "rgba(34,211,238,0.14)",
+      border: "rgba(34,211,238,0.38)",
+      light: false,
+      shot1: "./screenshots/shot_settings_theme.png",
+      shot2: "./screenshots/shot_stats.png"
+    },
+    light: {
+      name: "Light Studio",
+      accent: "#16A34A",
+      dim: "rgba(22,163,74,0.12)",
+      border: "rgba(22,163,74,0.34)",
+      light: true,
+      shot1: "./screenshots/shot_settings_theme.png",
+      shot2: "./screenshots/shot_subject_detail.png"
+    }
   };
 
   themeSwatches.forEach((btn) => {
@@ -312,6 +346,8 @@ document.addEventListener("DOMContentLoaded", () => {
       themeFrame.style.setProperty("--tp-border", cfg.border);
       themeFrame.classList.toggle("light-preview", cfg.light);
       if (themeLabel) themeLabel.textContent = cfg.name;
+      if (themeShotPrimary) themeShotPrimary.src = cfg.shot1;
+      if (themeShotSecondary) themeShotSecondary.src = cfg.shot2;
     });
   });
 

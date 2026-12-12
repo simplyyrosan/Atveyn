@@ -12,10 +12,10 @@
   <meta name="color-scheme" content="dark" />
   <link rel="canonical" href="https://simplyyrosan.github.io/Atveyn/" />
 
-  <!-- Fonts: Space Grotesk (Headings) + Geist (Body/UI) + JetBrains Mono (Telemetry) -->
+  <!-- Fonts: Space Grotesk (Headings) + Geist (Body/UI) + JetBrains Mono (Telemetry) + DotGothic16 (Nothing Dot-Matrix) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Open Graph / Social Previews -->
   <meta property="og:type" content="website" />
@@ -279,255 +279,202 @@
       </div>
     </section>
 
-    <!-- Quick Look Showcase -->
+    <!-- Quick Look Showcase (Nothing Dot-Matrix + Real App Screenshots) -->
     <section id="preview" class="section">
       <div class="section-header reveal">
-        <div class="telemetry-kicker">01 // QUICK LOOK</div>
-        <h2>Dot-Matrix Telemetry, Reimagined</h2>
-        <p>Obsidian surfaces, concentric dot-matrix gauges, Haze frosted navigation, and tactile micro-interactions across every screen.</p>
+        <div class="telemetry-kicker">01 // FEATURE SHOWCASE</div>
+        <h2>Dot-Matrix Telemetry, Live on Device</h2>
+        <p>Nothing-inspired matte obsidian surfaces, dot-matrix gauges, and real v1.74 screenshots from Atveyn.</p>
       </div>
 
       <div class="quicklook-stack">
-        <!-- Card 1: Telemetry Home & Streak -->
-        <article class="ql-card interactive-card reveal">
-          <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
-            <path d="M0 120 Q 150 20, 300 110 T 600 90" stroke="url(#grad1)" stroke-width="2.5" fill="none" />
-            <defs>
-              <linearGradient id="grad1" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#B5F36D" stop-opacity="0" />
-                <stop offset="50%" stop-color="#B5F36D" />
-                <stop offset="100%" stop-color="#10B981" stop-opacity="0.2" />
-              </linearGradient>
-            </defs>
-          </svg>
+        <!-- Showcase 01: Telemetry Home & Streak -->
+        <article class="ql-card nothing-card interactive-card reveal">
           <div class="ql-copy">
             <div>
-              <div class="ql-kicker">01 // Telemetry HUD</div>
-              <h3 class="ql-title">Home &amp; Streak</h3>
-              <p class="ql-desc">Concentric dot-matrix gauge, Subject Pulse Matrix, holiday-safe Streak Counter, and one-tap Pause Mode.</p>
+              <div class="nothing-head">
+                <span class="ql-kicker">01 // TELEMETRY HOME</span>
+                <span class="nothing-live"><span class="n-dot"></span> OPERATIONAL</span>
+              </div>
+              <h3 class="ql-title">Home &amp; Streak HUD</h3>
+              <p class="ql-desc">Concentric dot-matrix attendance ring, Subject Pulse Matrix, holiday-safe Streak Counter, and one-tap Pause Mode.</p>
+
+              <!-- Nothing-style Dot-Matrix Telemetry Widget -->
+              <div class="nothing-widget">
+                <div class="nw-row">
+                  <div>
+                    <div class="nw-label">OVERALL</div>
+                    <div class="nw-dot-val">79.9%</div>
+                  </div>
+                  <div class="nw-bars" aria-hidden="true">
+                    <span style="--h:45%"></span><span style="--h:75%"></span><span style="--h:60%"></span>
+                    <span style="--h:90%"></span><span style="--h:80%"></span><span style="--h:100%" class="lit"></span>
+                  </div>
+                </div>
+                <div class="nw-meta">
+                  <span>PRESENT <b>115</b></span>
+                  <span>STREAK <b>4d</b></span>
+                  <span>PAUSE <b>READY</b></span>
+                </div>
+              </div>
             </div>
             <div class="ql-brand">
               <img src="./atveyn-logo.png" alt="Atveyn" />
               <span>Atveyn v1.74</span>
             </div>
           </div>
-          <div class="ql-screens">
-            <div class="ui-frame left">
-              <div class="frame-caption">Telemetry HUD</div>
-              <div class="mini-card">
-                <div class="mini-card-head">
-                  <span class="mini-label">Overall</span>
-                  <span class="mini-badge">ON TRACK</span>
-                </div>
-                <div style="text-align:center; padding: 8px 0;">
-                  <span style="font-size: 1.55rem; font-weight: 700; color: var(--accent); font-family: var(--font-mono);">79.9%</span>
-                  <div style="font-size: 0.6rem; color: var(--text-muted);">115 Present &bull; 144 Conducted</div>
-                </div>
-                <div class="pulse-matrix compact" aria-hidden="true">
-                  <span class="pm-dot on"></span><span class="pm-dot on"></span><span class="pm-dot on"></span>
-                  <span class="pm-dot warn"></span><span class="pm-dot on"></span><span class="pm-dot on"></span>
-                  <span class="pm-dot on"></span><span class="pm-dot warn"></span><span class="pm-dot on"></span>
-                  <span class="pm-dot on"></span>
-                </div>
-              </div>
-              <div class="mini-card" style="margin-bottom:0;">
-                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.64rem; margin-bottom:6px;">
-                  <span>&#128293; <strong>4 Day Streak</strong></span>
-                  <span style="color: var(--text-muted); font-family: var(--font-mono);">BEST 11d</span>
-                </div>
-                <div class="btn-row">
-                  <div class="ui-btn active-green">Present</div>
-                  <div class="ui-btn">Absent</div>
-                  <div class="ui-btn">Pause</div>
-                </div>
-              </div>
-            </div>
 
-            <div class="ui-frame right">
-              <div class="frame-caption">Shortage &amp; Today</div>
-              <div style="background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); border-radius: 10px; padding: 7px 9px; margin-bottom: 8px;">
-                <div style="font-size: 0.62rem; font-weight: 700; color: #FCA5A5;">ITD: 61.1%</div>
-                <div style="font-size: 0.54rem; color: var(--text-muted);">Attend 10 more to hit 75%</div>
-              </div>
-              <div class="sim-row"><span>AI 1</span><strong style="color: var(--accent); font-family: var(--font-mono);">10:00 AM</strong></div>
-              <div class="sim-row"><span>IES</span><strong style="font-family: var(--font-mono);">11:00 AM</strong></div>
-              <div class="sim-row" style="margin-bottom:0;"><span>MCSD</span><strong style="font-family: var(--font-mono);">12:00 PM</strong></div>
-            </div>
+          <div class="ql-screens real-shots">
+            <figure class="device-shot left">
+              <img src="./screenshots/shot_home_top.png" alt="Atveyn v1.74 Dot-Matrix Telemetry Home" loading="lazy" />
+              <figcaption>01A &bull; TELEMETRY HUD</figcaption>
+            </figure>
+            <figure class="device-shot right">
+              <img src="./screenshots/shot_home.png" alt="Atveyn v1.74 Streak Counter and Today's Schedule" loading="lazy" />
+              <figcaption>01B &bull; STREAK &amp; SCHEDULE</figcaption>
+            </figure>
           </div>
         </article>
 
-        <!-- Card 2: OCR Scanner -->
-        <article class="ql-card interactive-card reveal">
-          <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
-            <path d="M0 90 Q 180 180, 340 70 T 600 110" stroke="url(#grad2)" stroke-width="2.5" fill="none" />
-            <defs>
-              <linearGradient id="grad2" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#22D3EE" stop-opacity="0" />
-                <stop offset="50%" stop-color="#B5F36D" />
-                <stop offset="100%" stop-color="#10B981" stop-opacity="0.2" />
-              </linearGradient>
-            </defs>
-          </svg>
+        <!-- Showcase 02: Analytics, Stat Table & What-If Simulator -->
+        <article class="ql-card nothing-card interactive-card reveal">
           <div class="ql-copy">
             <div>
-              <div class="ql-kicker">Quick look</div>
-              <h3 class="ql-title">OCR Scanner</h3>
-              <p class="ql-desc">Scan college timetables from photo or PDF with accurate 12:00 NOON and merged lab block detection.</p>
+              <div class="nothing-head">
+                <span class="ql-kicker">02 // ANALYTICS ENGINE</span>
+                <span class="nothing-live"><span class="n-dot"></span> INTERACTIVE</span>
+              </div>
+              <h3 class="ql-title">Stat Table &amp; Calendar</h3>
+              <p class="ql-desc">Per-subject safe-skip margins, timetable-aware monthly calendar, and a live What-If Simulator.</p>
+
+              <!-- Interactive What-If Simulator (preserved IDs) -->
+              <div class="nothing-widget">
+                <div class="nw-label" style="margin-bottom:6px;">WHAT-IF SIMULATOR (18 / 24)</div>
+                <div class="sim-row">
+                  <span>Attend Next</span>
+                  <div class="stepper">
+                    <button class="step-btn" data-sim="attend-dec">&minus;</button>
+                    <strong id="simAttendCount">3</strong>
+                    <button class="step-btn" data-sim="attend-inc">+</button>
+                  </div>
+                </div>
+                <div class="sim-row">
+                  <span>Miss Next</span>
+                  <div class="stepper">
+                    <button class="step-btn" data-sim="miss-dec">&minus;</button>
+                    <strong id="simMissCount">0</strong>
+                    <button class="step-btn" data-sim="miss-inc">+</button>
+                  </div>
+                </div>
+                <div class="sim-result" id="simResultBox">
+                  <span>Projected</span>
+                  <span id="simResultPct" class="dot-num" style="color: var(--accent);">77.8%</span>
+                </div>
+              </div>
             </div>
             <div class="ql-brand">
               <img src="./atveyn-logo.png" alt="Atveyn" />
-              <span>Atveyn</span>
+              <span>What-If Engine</span>
             </div>
           </div>
-          <div class="ql-screens">
-            <div class="ui-frame left">
-              <div class="frame-caption">Import</div>
-              <div style="font-size: 0.78rem; font-weight: 700; margin-bottom: 8px;">Import Timetable</div>
-              <div class="sim-row"><span style="color: var(--accent);">&#9635; Upload Image</span><span>JPG / PNG</span></div>
-              <div class="sim-row"><span style="color: var(--cyan);">&#9636; Upload PDF</span><span>Portal PDF</span></div>
-              <div class="sim-row"><span style="color: var(--emerald);">&#9673; Take Photo</span><span>Camera</span></div>
-              <div class="sim-row" style="margin-bottom:0;"><span style="color: var(--amber);">&#9998; Manual</span><span>Slot by slot</span></div>
-            </div>
 
-            <div class="ui-frame right">
-              <div class="frame-caption">Timetable</div>
-              <div class="day-pills">
-                <div class="day-pill">Mon</div>
-                <div class="day-pill">Tue</div>
-                <div class="day-pill active">Thu</div>
-                <div class="day-pill">Fri</div>
-              </div>
-              <div class="mini-card">
-                <div style="font-size: 0.68rem; font-weight: 700;">PSD LAB (E-301)</div>
-                <div style="font-size: 0.56rem; color: var(--cyan);">10:00 AM &ndash; 12:00 PM &bull; Merged</div>
-              </div>
-              <div class="mini-card" style="margin-bottom:0;">
-                <div style="font-size: 0.68rem; font-weight: 700;">ECAP (E-301)</div>
-                <div style="font-size: 0.56rem; color: var(--accent);">12:00 PM &ndash; 1:00 PM &bull; Noon</div>
-              </div>
-            </div>
+          <div class="ql-screens real-shots">
+            <figure class="device-shot left">
+              <img src="./screenshots/shot_stats.png" alt="Atveyn v1.74 Subject Stat Table and Attendance Simulator" loading="lazy" />
+              <figcaption>02A &bull; STAT TABLE</figcaption>
+            </figure>
+            <figure class="device-shot right">
+              <img src="./screenshots/shot_subject_detail.png" alt="Atveyn v1.74 Subject Calendar with Scheduled Day Indicators" loading="lazy" />
+              <figcaption>02B &bull; SUBJECT CALENDAR</figcaption>
+            </figure>
           </div>
         </article>
 
-        <!-- Card 3: Analytics & Interactive Simulator -->
-        <article class="ql-card interactive-card reveal">
-          <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
-            <path d="M0 110 Q 140 30, 310 130 T 600 80" stroke="url(#grad3)" stroke-width="2.5" fill="none" />
-            <defs>
-              <linearGradient id="grad3" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#10B981" stop-opacity="0" />
-                <stop offset="50%" stop-color="#B5F36D" />
-                <stop offset="100%" stop-color="#10B981" stop-opacity="0.2" />
-              </linearGradient>
-            </defs>
-          </svg>
+        <!-- Showcase 03: Theme Studio & Customization -->
+        <article class="ql-card nothing-card interactive-card reveal">
           <div class="ql-copy">
             <div>
-              <div class="ql-kicker">Quick look</div>
-              <h3 class="ql-title">Analytics</h3>
-              <p class="ql-desc">Test hypothetical bunks in the interactive What-If simulator and inspect timetable-dimmed calendars.</p>
-            </div>
-            <div class="ql-brand">
-              <img src="./atveyn-logo.png" alt="Atveyn" />
-              <span>Atveyn</span>
-            </div>
-          </div>
-          <div class="ql-screens">
-            <div class="ui-frame left">
-              <div class="frame-caption">Interactive Simulator</div>
-              <div style="font-size: 0.72rem; font-weight: 700; margin-bottom: 6px;">Current: 18 / 24 (75.0%)</div>
-              <div class="sim-row">
-                <span>Attend Next</span>
-                <div class="stepper">
-                  <button class="step-btn" data-sim="attend-dec">&minus;</button>
-                  <strong id="simAttendCount">3</strong>
-                  <button class="step-btn" data-sim="attend-inc">+</button>
-                </div>
+              <div class="nothing-head">
+                <span class="ql-kicker">03 // THEME STUDIO</span>
+                <span class="nothing-live"><span class="n-dot"></span> CUSTOMIZE</span>
               </div>
-              <div class="sim-row">
-                <span>Miss Next</span>
-                <div class="stepper">
-                  <button class="step-btn" data-sim="miss-dec">&minus;</button>
-                  <strong id="simMissCount">0</strong>
-                  <button class="step-btn" data-sim="miss-inc">+</button>
-                </div>
-              </div>
-              <div class="sim-result" id="simResultBox">
-                <span>Simulated %</span>
-                <span id="simResultPct" style="color: var(--accent);">77.8%</span>
-              </div>
-            </div>
-
-            <div class="ui-frame right">
-              <div class="frame-caption">Calendar</div>
-              <div style="display:flex; justify-content:space-between; font-size: 0.68rem; font-weight: 700; margin-bottom: 4px;">
-                <span style="color: var(--accent);">&lsaquo; PREV</span>
-                <span>DEC 2026</span>
-                <span style="color: var(--accent);">NEXT &rsaquo;</span>
-              </div>
-              <div class="cal-grid">
-                <div class="cal-day dim">1</div><div class="cal-day present">2</div><div class="cal-day dim">3</div><div class="cal-day present">4</div><div class="cal-day dim">5</div><div class="cal-day present">6</div><div class="cal-day dim">7</div>
-                <div class="cal-day dim">8</div><div class="cal-day absent">9</div><div class="cal-day dim">10</div><div class="cal-day present">11</div><div class="cal-day dim">12</div><div class="cal-day present">13</div><div class="cal-day dim">14</div>
-                <div class="cal-day dim">15</div><div class="cal-day present">16</div><div class="cal-day dim">17</div><div class="cal-day today">18</div><div class="cal-day dim">19</div><div class="cal-day">20</div><div class="cal-day dim">21</div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Card 4: Theme Studio & Auto-Updater -->
-        <article class="ql-card interactive-card reveal">
-          <svg class="ql-wave" viewBox="0 0 600 200" fill="none">
-            <path d="M0 100 Q 160 170, 320 60 T 600 120" stroke="url(#grad4)" stroke-width="2.5" fill="none" />
-            <defs>
-              <linearGradient id="grad4" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#B5F36D" stop-opacity="0" />
-                <stop offset="50%" stop-color="#B5F36D" />
-                <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.2" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div class="ql-copy">
-            <div>
-              <div class="ql-kicker">04 // Theme Studio</div>
               <h3 class="ql-title">Your Color. Your Rules.</h3>
-              <p class="ql-desc">Switch between Dark &amp; Light modes, pick curated accents like Kalo Lime or Pulse Rose, and update directly via GitHub Releases.</p>
+              <p class="ql-desc">Pick Kalo Lime, Pulse Rose, or any custom accent color across rings, charts, calendars, and Light/Dark modes.</p>
+
+              <div class="nothing-widget" id="themePreviewFrame">
+                <div class="nw-row" style="margin-bottom:8px;">
+                  <span class="nw-label">LIVE PALETTE SWITCH</span>
+                  <strong id="themePreviewLabel" style="font-size:0.7rem; color: var(--tp-accent, var(--accent)); font-family: var(--font-mono);">Kalo Lime</strong>
+                </div>
+                <div class="theme-swatches" role="group" aria-label="Preview app theme" style="justify-content:flex-start; margin-bottom:8px;">
+                  <button type="button" class="theme-swatch active" data-theme-preview="lime" title="Kalo Lime (#B5F36D)" style="--sw: #B5F36D;"></button>
+                  <button type="button" class="theme-swatch" data-theme-preview="rose" title="Pulse Rose (#FF3B6B)" style="--sw: #FF3B6B;"></button>
+                  <button type="button" class="theme-swatch" data-theme-preview="cyan" title="Cyber Cyan (#22D3EE)" style="--sw: #22D3EE;"></button>
+                  <button type="button" class="theme-swatch light-sw" data-theme-preview="light" title="Light Mode" style="--sw: #F4F6FA;"></button>
+                </div>
+                <div class="nw-meta">
+                  <span>TARGET <b>75%</b></span>
+                  <span>ALARMS <b>ON</b></span>
+                  <span>UPDATER <b>v1.74</b></span>
+                </div>
+              </div>
             </div>
             <div class="ql-brand">
               <img src="./atveyn-logo.png" alt="Atveyn" />
               <span>Theme Studio</span>
             </div>
           </div>
-          <div class="ql-screens">
-            <div class="ui-frame left" id="themePreviewFrame">
-              <div class="frame-caption">Interactive Theme Studio</div>
-              <div class="theme-swatches" role="group" aria-label="Preview app theme">
-                <button type="button" class="theme-swatch active" data-theme-preview="lime" title="Kalo Lime (#B5F36D)" style="--sw: #B5F36D;"></button>
-                <button type="button" class="theme-swatch" data-theme-preview="rose" title="Pulse Rose (#FF3B6B)" style="--sw: #FF3B6B;"></button>
-                <button type="button" class="theme-swatch" data-theme-preview="cyan" title="Cyber Cyan (#22D3EE)" style="--sw: #22D3EE;"></button>
-                <button type="button" class="theme-swatch light-sw" data-theme-preview="light" title="Light Mode" style="--sw: #F4F6FA;"></button>
-              </div>
-              <div class="sim-row"><span>Active Accent</span><strong id="themePreviewLabel" style="color: var(--tp-accent, var(--accent)); font-family: var(--font-mono);">Kalo Lime</strong></div>
-              <div class="sim-row"><span>Target Policy</span><strong style="font-family: var(--font-mono);">75%</strong></div>
-              <div class="sim-row" style="margin-bottom:0;">
-                <span>Class-End Alarms</span>
-                <span class="mini-badge" id="themePreviewBadge" style="background: var(--tp-dim, var(--accent-dim)); border-color: var(--tp-border, var(--accent-border)); color: var(--tp-accent, var(--accent));">ACTIVE</span>
-              </div>
-            </div>
 
-            <div class="ui-frame right">
-              <div class="frame-caption">Updates &amp; Backup</div>
-              <div class="mini-card">
-                <div class="mini-card-head" style="margin-bottom:4px;">
-                  <span class="mini-label">App Updates</span>
-                  <span class="mini-badge">v1.74</span>
-                </div>
-                <div style="font-size: 0.58rem; color: var(--text-muted);">GitHub: simplyyrosan/Atveyn</div>
+          <div class="ql-screens real-shots">
+            <figure class="device-shot left">
+              <img id="themeShotPrimary" src="./screenshots/shot_settings_theme.png" alt="Atveyn v1.74 Theme Studio Kalo Lime" loading="lazy" />
+              <figcaption>03A &bull; KALO LIME</figcaption>
+            </figure>
+            <figure class="device-shot right">
+              <img id="themeShotSecondary" src="./screenshots/shot_home_rose.png" alt="Atveyn v1.74 Pulse Rose Theme on Home" loading="lazy" />
+              <figcaption>03B &bull; PULSE ROSE</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <!-- Showcase 04: Timetable, Subjects & OCR Scanner -->
+        <article class="ql-card nothing-card interactive-card reveal">
+          <div class="ql-copy">
+            <div>
+              <div class="nothing-head">
+                <span class="ql-kicker">04 // TIMETABLE &amp; OCR</span>
+                <span class="nothing-live"><span class="n-dot"></span> ON-DEVICE ML</span>
               </div>
-              <div class="btn-row" style="grid-template-columns: 1fr 1fr;">
-                <div class="ui-btn" style="color: var(--accent);">Export Preset</div>
-                <div class="ui-btn" style="color: var(--cyan);">JSON Backup</div>
+              <h3 class="ql-title">Schedule &amp; Presets</h3>
+              <p class="ql-desc">Scan college timetables with ML Kit bounding-box OCR (noon &amp; merged lab aware) or apply community presets in one tap.</p>
+
+              <!-- Nothing Vision-style OCR Bracket Widget -->
+              <div class="nothing-widget ocr-bracket-box">
+                <div class="nw-row">
+                  <span class="nw-label">OCR GRID PARSER</span>
+                  <span class="mono-tag">NOON SAFE</span>
+                </div>
+                <div style="font-family: var(--font-mono); font-size:0.64rem; color: var(--text-muted); margin-top:6px;">
+                  <div>11:00 AM &ndash; 12:00 NOON &rarr; <span style="color: var(--accent);">12:00 PM</span></div>
+                  <div>12:00 NOON &ndash; 01:00 PM &rarr; <span style="color: var(--cyan);">SLOT 2</span></div>
+                </div>
               </div>
             </div>
+            <div class="ql-brand">
+              <img src="./atveyn-logo.png" alt="Atveyn" />
+              <span>ML Kit + Presets</span>
+            </div>
+          </div>
+
+          <div class="ql-screens real-shots">
+            <figure class="device-shot left">
+              <img src="./screenshots/shot_timetable.png" alt="Atveyn v1.74 Weekly Timetable" loading="lazy" />
+              <figcaption>04A &bull; TIMETABLE</figcaption>
+            </figure>
+            <figure class="device-shot right">
+              <img src="./screenshots/shot_subjects.png" alt="Atveyn v1.74 Subjects Overview" loading="lazy" />
+              <figcaption>04B &bull; SUBJECTS</figcaption>
+            </figure>
           </div>
         </article>
       </div>
@@ -552,41 +499,92 @@
       <div id="presetsGrid" class="presets-grid"></div>
     </section>
 
-    <!-- Bento Features -->
+    <!-- Nothing-Style Dot-Matrix System Modules -->
     <section id="features" class="section">
       <div class="section-header reveal">
-        <div class="telemetry-kicker">03 // ENGINE</div>
-        <h2>Built for Precision &amp; Speed</h2>
-        <p>Native Kotlin, Jetpack Compose, Haze frosted glass, Room SQLite, and on-device Google ML Kit.</p>
+        <div class="telemetry-kicker">03 // SYSTEM MODULES</div>
+        <h2>Built Like Telemetry Hardware</h2>
+        <p>Matte obsidian modules, dot-matrix readouts, and zero-latency offline execution powered by Kotlin &amp; Jetpack Compose.</p>
       </div>
-      <div class="bento-grid">
-        <article class="glass-card interactive-card reveal">
-          <div class="icon-box">&#128293;</div>
+      <div class="bento-grid nothing-grid">
+        <article class="glass-card nothing-tile interactive-card reveal">
+          <div class="nt-top">
+            <span class="nt-id">01 STREAK &amp; PAUSE</span>
+            <span class="nothing-live"><span class="n-dot"></span> ACTIVE</span>
+          </div>
+          <div class="nt-graphic nt-nodes" aria-hidden="true">
+            <span class="node on">&#10003;</span><span class="node-line on"></span>
+            <span class="node on">&#10003;</span><span class="node-line on"></span>
+            <span class="node on">&#10003;</span><span class="node-line"></span>
+            <span class="node">&#9208;</span>
+          </div>
           <h3>Streak &amp; Pause Mode</h3>
-          <p>Build daily class streaks that stay intact on Sundays and holidays, or toggle Pause Mode to freeze counts and alerts anytime.</p>
+          <p>Daily class streaks never break on Sundays or holidays. Toggle Pause Mode to freeze counts and alerts anytime.</p>
         </article>
-        <article class="glass-card interactive-card reveal">
-          <div class="icon-box">&#127912;</div>
+
+        <article class="glass-card nothing-tile interactive-card reveal">
+          <div class="nt-top">
+            <span class="nt-id">02 THEME STUDIO</span>
+            <span class="nothing-live"><span class="n-dot"></span> CUSTOM</span>
+          </div>
+          <div class="nt-graphic nt-dots-ring" aria-hidden="true">
+            <span class="swatch-dot" style="background:#B5F36D"></span>
+            <span class="swatch-dot" style="background:#FF3B6B"></span>
+            <span class="swatch-dot" style="background:#22D3EE"></span>
+            <span class="swatch-dot" style="background:#F59E0B"></span>
+            <span class="swatch-dot" style="background:#F4F6FA"></span>
+          </div>
           <h3>Theme Studio (Dark &amp; Light)</h3>
-          <p>Choose Kalo Lime, Pulse Rose, or any custom accent color across dot-matrix rings, charts, calendars, and icons.</p>
+          <p>Pick Kalo Lime, Pulse Rose, or any custom accent color across dot-matrix rings, charts, calendars, and icons.</p>
         </article>
-        <article class="glass-card interactive-card reveal">
-          <div class="icon-box">&#128247;</div>
+
+        <article class="glass-card nothing-tile interactive-card reveal">
+          <div class="nt-top">
+            <span class="nt-id">03 ML KIT OCR</span>
+            <span class="nothing-live"><span class="n-dot"></span> VISION</span>
+          </div>
+          <div class="nt-graphic nt-brackets" aria-hidden="true">
+            <span class="br">[</span>
+            <span class="dot-num" style="font-size:0.95rem; color:var(--accent);">12:00 PM</span>
+            <span class="br">]</span>
+          </div>
           <h3>On-Device Timetable OCR</h3>
-          <p>Scan timetables straight from images or PDFs. Accurately maps merged lab slots and distinguishes 11:00 AM&ndash;12:00 NOON from 12:00 NOON&ndash;1:00 PM.</p>
+          <p>Scan timetables from images or PDFs. Maps merged lab blocks and distinguishes 11:00 AM&ndash;12:00 NOON from 12:00 NOON&ndash;1:00 PM.</p>
         </article>
-        <article class="glass-card interactive-card reveal">
-          <div class="icon-box">&#129518;</div>
-          <h3>Stat Table &amp; What-If Engine</h3>
+
+        <article class="glass-card nothing-tile interactive-card reveal">
+          <div class="nt-top">
+            <span class="nt-id">04 WHAT-IF ENGINE</span>
+            <span class="nothing-live"><span class="n-dot"></span> +3 SKIP</span>
+          </div>
+          <div class="nt-graphic nt-spark" aria-hidden="true">
+            <span></span><span></span><span class="lit"></span><span></span><span class="lit"></span><span class="lit"></span><span></span><span class="lit"></span>
+          </div>
+          <h3>Stat Table &amp; Simulator</h3>
           <p>Inspect per-subject skip/recovery margins (+3 skip, -10 cls) and simulate future classes before bunking a lecture.</p>
         </article>
-        <article class="glass-card interactive-card reveal">
-          <div class="icon-box">&#9200;</div>
+
+        <article class="glass-card nothing-tile interactive-card reveal">
+          <div class="nt-top">
+            <span class="nt-id">05 ALARMS &amp; HAZE</span>
+            <span class="nothing-live"><span class="n-dot"></span> EXACT</span>
+          </div>
+          <div class="nt-graphic nt-wave-dots" aria-hidden="true">
+            <i></i><i></i><i class="hi"></i><i></i><i class="hi"></i><i class="hi"></i><i></i><i></i>
+          </div>
           <h3>Exact Class-End Alarms</h3>
           <p>Precision AlarmManager notifications fire right when each class concludes so you can mark Present or Absent in one tap.</p>
         </article>
-        <article class="glass-card interactive-card reveal">
-          <div class="icon-box">&#128260;</div>
+
+        <article class="glass-card nothing-tile interactive-card reveal">
+          <div class="nt-top">
+            <span class="nt-id">06 PRESETS &amp; OTA</span>
+            <span class="nothing-live"><span class="n-dot"></span> v1.74</span>
+          </div>
+          <div class="nt-graphic nt-brackets" aria-hidden="true">
+            <span class="dot-num" style="font-size:0.95rem; color:var(--text);">v1.74</span>
+            <span class="mono-tag">SIGNED APK</span>
+          </div>
           <h3>Presets &amp; In-App Updater</h3>
           <p>Apply community timetable presets via deep link, export JSON backups, and install signed GitHub Releases right inside Settings.</p>
         </article>
