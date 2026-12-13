@@ -11,7 +11,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
+import java.time.LocalTime
 import javax.inject.Inject
+import kotlin.math.abs
 
 @AndroidEntryPoint
 class WeeklyWidgetService : RemoteViewsService() {
@@ -24,10 +26,15 @@ class WeeklyWidgetService : RemoteViewsService() {
     }
 }
 
+private data class WeeklyCellData(
+    val label: String,
+    val isContinuation: Boolean
+)
+
 private data class WeeklySlotRow(
-    val startTime: String,
+    val startMinutes: Int,
     val displayTime: String,
-    val dayCells: Map<Int, String> // dayOfWeek (1..7) -> short subject label
+    val dayCells: Map<Int, WeeklyCellData>
 )
 
 private class WeeklyRemoteViewsFactory(
@@ -55,37 +62,78 @@ private class WeeklyRemoteViewsFactory(
             val entries = database.timetableDao().getAllEntries().filter { it.isActive }
             val subjectsMap = database.subjectDao().getAllSubjects().associateBy { it.id }
 
-            val uniqueTimes = entries.map { it.startTime }.distinct().sorted()
-            val byTimeAndDay = entries.groupBy { it.startTime }
+            data class ParsedEntry(
+                val dayOfWeek: Int,
+                val startMin: Int,
+                val endMin: Int,
+                val label: String
+            )
 
-            rows = uniqueTimes.map { time ->
-                val dayMap = mutableMapOf<Int, String>()
-                byTimeAndDay[time].orEmpty().forEach { entry ->
-                    val subj = subjectsMap[entry.subjectId]
-                    val label = (subj?.name ?: subj?.code ?: "CLS")
-                        .trim()
-                        .take(6)
-                    dayMap[entry.dayOfWeek] = label
+            val parsed = entries.mapNotNull { e ->
+                val sMin = toMinutes(e.startTime) ?: return@mapNotNull null
+                val eMin = toMinutes(e.endTime) ?: return@mapNotNull null
+                if (eMin <= sMin) return@mapNotNull null
+                val subj = subjectsMap[e.subjectId]
+                val label = (subj?.name ?: subj?.code ?: "CLS").trim().take(6)
+                ParsedEntry(e.dayOfWeek, sMin, eMin, label)
+            }
+
+            // Collect all distinct start times plus intermediate hourly ticks for 2h/3h continuous classes
+            val slotSet = parsed.map { it.startMin }.toMutableSet()
+            parsed.forEach { entry ->
+                val duration = entry.endMin - entry.startMin
+                if (duration >= 85) {
+                    var tick = entry.startMin + 60
+                    while (tick + 25 <= entry.endMin) {
+                        val hasNearby = slotSet.any { abs(it - tick) <= 20 }
+                        if (!hasNearby) {
+                            slotSet.add(tick)
+                        }
+                        tick += 60
+                    }
                 }
-                val compactTime = formatCompactTime(time)
-                WeeklySlotRow(startTime = time, displayTime = compactTime, dayCells = dayMap)
+            }
+
+            val sortedSlots = slotSet.sorted()
+            val byDay = parsed.groupBy { it.dayOfWeek }
+
+            rows = sortedSlots.map { slotMin ->
+                val dayMap = mutableMapOf<Int, WeeklyCellData>()
+                for (dow in 1..7) {
+                    val match = byDay[dow].orEmpty().firstOrNull { entry ->
+                        entry.startMin <= slotMin + 10 && entry.endMin >= slotMin + 20
+                    }
+                    if (match != null) {
+                        val isCont = match.startMin < slotMin - 10
+                        val text = if (isCont) "│${match.label.take(4)}" else match.label
+                        dayMap[dow] = WeeklyCellData(label = text, isContinuation = isCont)
+                    }
+                }
+                WeeklySlotRow(
+                    startMinutes = slotMin,
+                    displayTime = formatCompactMinutes(slotMin),
+                    dayCells = dayMap
+                )
             }
         }
     }
 
-    private fun formatCompactTime(hhmm: String): String {
-        return try {
-            val t = DateTimeUtils.parseTime(hhmm)
-            val hour12 = when {
-                t.hour == 0 -> 12
-                t.hour > 12 -> t.hour - 12
-                else -> t.hour
-            }
-            val ampm = if (t.hour >= 12) "P" else "A"
-            if (t.minute == 0) "${hour12}${ampm}" else String.format("%d:%02d", hour12, t.minute)
-        } catch (_: Exception) {
-            hhmm
+    private fun toMinutes(hhmm: String): Int? = try {
+        val t = DateTimeUtils.parseTime(hhmm)
+        t.hour * 60 + t.minute
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun formatCompactMinutes(totalMinutes: Int): String {
+        val t = LocalTime.of((totalMinutes / 60).coerceIn(0, 23), (totalMinutes % 60).coerceIn(0, 59))
+        val hour12 = when {
+            t.hour == 0 -> 12
+            t.hour > 12 -> t.hour - 12
+            else -> t.hour
         }
+        val ampm = if (t.hour >= 12) "P" else "A"
+        return if (t.minute == 0) "${hour12}${ampm}" else String.format("%d:%02d", hour12, t.minute)
     }
 
     override fun onDestroy() {
@@ -104,9 +152,9 @@ private class WeeklyRemoteViewsFactory(
 
         for (dow in 1..7) {
             val cellId = cellIds[dow - 1]
-            val subjectLabel = row.dayCells[dow]
-            if (subjectLabel != null) {
-                rv.setTextViewText(cellId, subjectLabel)
+            val cell = row.dayCells[dow]
+            if (cell != null) {
+                rv.setTextViewText(cellId, cell.label)
                 rv.setInt(
                     cellId,
                     "setBackgroundResource",
@@ -114,7 +162,11 @@ private class WeeklyRemoteViewsFactory(
                 )
                 rv.setTextColor(
                     cellId,
-                    if (dow == todayDow) palette.accentColor else palette.textPrimary
+                    when {
+                        dow == todayDow -> palette.accentColor
+                        cell.isContinuation -> palette.textSecondary
+                        else -> palette.textPrimary
+                    }
                 )
             } else {
                 rv.setTextViewText(cellId, "·")
@@ -129,5 +181,5 @@ private class WeeklyRemoteViewsFactory(
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount(): Int = 1
     override fun getItemId(position: Int): Long = position.toLong()
-    override fun hasStableIds(): Boolean = true
+    override fun hasStableIds(): Boolean = false
 }

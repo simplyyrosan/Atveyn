@@ -171,6 +171,9 @@ private class TodayRemoteViewsFactory(
 
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount(): Int = 1
-    override fun getItemId(position: Int): Long = items.getOrNull(position)?.sessionId ?: position.toLong()
-    override fun hasStableIds(): Boolean = true
+    override fun getItemId(position: Int): Long {
+        val item = items.getOrNull(position) ?: return position.toLong()
+        return item.sessionId * 10L + item.status.ordinal
+    }
+    override fun hasStableIds(): Boolean = false
 }
