@@ -13,8 +13,8 @@ android {
         applicationId = "com.atveyn.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 22
-        versionName = "1.77"
+        versionCode = 23
+        versionName = "1.78-alpha.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -71,6 +71,30 @@ android {
 
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.14"
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = true
+        }
+    }
+
+    applicationVariants.all {
+        val variant = this
+        variant.outputs
+            .map { it as com.android.build.gradle.internal.api.BaseVariantOutputImpl }
+            .forEach { output ->
+                val abiFilter = output.getFilter(com.android.build.OutputFile.ABI)
+                val archName = when (abiFilter) {
+                    "arm64-v8a" -> "arm64"
+                    null -> "universal"
+                    else -> abiFilter
+                }
+                output.outputFileName = "app-$archName-foss-${variant.buildType.name}.apk"
+            }
     }
 
     packaging {

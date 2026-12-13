@@ -147,14 +147,7 @@ private class WeeklyRemoteViewsFactory(
                                 (s.subjectId == match.subjectId && abs(s.startMin - match.startMin) <= 15)
                         }
                         val status = sessionMatch?.status
-                        val prefix = when {
-                            isCont && status == SessionStatus.PRESENT -> "│✓"
-                            isCont && status == SessionStatus.ABSENT -> "│✕"
-                            isCont -> "│"
-                            status == SessionStatus.PRESENT -> "✓"
-                            status == SessionStatus.ABSENT -> "✕"
-                            else -> ""
-                        }
+                        val prefix = if (isCont) "│" else ""
                         val maxLen = (6 - prefix.length).coerceAtLeast(3)
                         val text = "$prefix${match.label.take(maxLen)}"
                         dayMap[dow] = WeeklyCellData(

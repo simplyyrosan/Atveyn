@@ -79,17 +79,29 @@ class AppUpdateManager @Inject constructor(
             val htmlUrl = json.optString("html_url", "https://github.com/$owner/$repo/releases")
             val publishedAt = json.optString("published_at", "")
 
-            var downloadUrl: String? = null
+            var arm64Url: String? = null
+            var universalUrl: String? = null
+            var fallbackApkUrl: String? = null
             val assetsArray = json.optJSONArray("assets")
             if (assetsArray != null) {
                 for (i in 0 until assetsArray.length()) {
                     val asset = assetsArray.getJSONObject(i)
                     val assetName = asset.optString("name", "")
-                    if (assetName.endsWith(".apk", ignoreCase = true)) {
-                        downloadUrl = if (asset.has("browser_download_url")) asset.getString("browser_download_url") else null
-                        break
+                    if (assetName.endsWith(".apk", ignoreCase = true) && asset.has("browser_download_url")) {
+                        val urlStr = asset.getString("browser_download_url")
+                        when {
+                            assetName.contains("arm64", ignoreCase = true) -> arm64Url = urlStr
+                            assetName.contains("universal", ignoreCase = true) -> universalUrl = urlStr
+                            fallbackApkUrl == null -> fallbackApkUrl = urlStr
+                        }
                     }
                 }
+            }
+            val supportsArm64 = Build.SUPPORTED_ABIS.any { it.equals("arm64-v8a", ignoreCase = true) }
+            val downloadUrl = if (supportsArm64) {
+                arm64Url ?: universalUrl ?: fallbackApkUrl
+            } else {
+                universalUrl ?: fallbackApkUrl ?: arm64Url
             }
 
             Result.success(
