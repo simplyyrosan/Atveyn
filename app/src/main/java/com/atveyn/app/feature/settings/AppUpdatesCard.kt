@@ -552,9 +552,19 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.77",
+        version = "1.8",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Dot-Matrix Home Screen Widgets: Added Today's Classes quick-attendance widget (atomic one-tap Present/Absent buttons) and Google Calendar-style Weekly Timetable widget.",
+            "Whole-Week Present & Absent Grid: Weekly Timetable widget highlights Present and Absent classes across Monday-Sunday with multi-hour 2hr/3hr class spanning.",
+            "FOSS ABI Split Releases: Smaller app-arm64-foss-release.apk (~20 MB) and universal app-universal-foss-release.apk with automatic architecture selection in App Updates."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.77",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Today's Classes Widget Instant Sync: Rebuilt widget rows with atomic direct updates so tapping Present (✓) or Absent (✕) updates button colors, status dots, and the dot-matrix ring immediately.",
             "Whole-Week Present & Absent on Timetable Widget: The Google Calendar-style Weekly Timetable widget now color-codes Present (✓) and Absent (✕) classes across the entire Monday-Sunday week."

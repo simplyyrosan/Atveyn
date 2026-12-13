@@ -30,7 +30,7 @@
   </p>
 
   <p align="center">
-    <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk"><strong>🚀 Direct APK Download</strong></a> &nbsp;&bull;&nbsp;
+    <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/app-universal-foss-release.apk"><strong>🚀 Direct APK Download</strong></a> &nbsp;&bull;&nbsp;
     <a href="https://simplyyrosan.github.io/Atveyn/"><strong>🌐 Official Website</strong></a> &nbsp;&bull;&nbsp;
     <a href="https://simplyyrosan.github.io/Atveyn/#presets"><strong>📚 Timetable Presets</strong></a> &nbsp;&bull;&nbsp;
     <a href="https://github.com/simplyyrosan/Atveyn/releases/latest"><strong>📦 Releases &amp; Changelogs</strong></a>
@@ -82,7 +82,7 @@
 
 ## 📥 `03 //` Quick Installation
 
-1. 📱 Tap **[`Atveyn.apk`](https://github.com/simplyyrosan/Atveyn/releases/latest/download/Atveyn.apk)** or open the **[Latest Release](https://github.com/simplyyrosan/Atveyn/releases/latest)** on your Android phone.
+1. 📱 Tap **[`app-universal-foss-release.apk`](https://github.com/simplyyrosan/Atveyn/releases/latest/download/app-universal-foss-release.apk)** (or `app-arm64-foss-release.apk` on ARM64) from the **[Latest Release](https://github.com/simplyyrosan/Atveyn/releases/latest)** on your Android phone.
 2. 📦 Open the downloaded `.apk` file and allow installs from your browser or file manager if prompted.
 3. 📸 Launch **Atveyn** and **Scan your Timetable**, apply a **Community Preset**, or add your subjects manually.
 4. 🔄 Stay updated effortlessly via <kbd>Settings</kbd> → <kbd>App Updates</kbd> inside the app (complete with release changelogs).
