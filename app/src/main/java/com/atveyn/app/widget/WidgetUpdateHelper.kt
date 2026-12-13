@@ -15,22 +15,29 @@ object WidgetUpdateHelper {
     fun refreshAllWidgets(context: Context) {
         val appContext = context.applicationContext
         mainHandler.post {
-            val manager = AppWidgetManager.getInstance(appContext)
+            refreshTodayWidget(appContext)
+            refreshWeeklyWidget(appContext)
+        }
+    }
 
-            val todayComponent = ComponentName(appContext, TodayClassesWidgetProvider::class.java)
-            val todayIds = manager.getAppWidgetIds(todayComponent)
-            if (todayIds.isNotEmpty()) {
-                val intent = Intent(appContext, TodayClassesWidgetProvider::class.java).apply {
-                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, todayIds)
-                }
-                appContext.sendBroadcast(intent)
-                manager.notifyAppWidgetViewDataChanged(todayIds, R.id.widget_today_list)
-                mainHandler.postDelayed({
-                    manager.notifyAppWidgetViewDataChanged(todayIds, R.id.widget_today_list)
-                }, 180L)
+    fun refreshTodayWidget(context: Context) {
+        val appContext = context.applicationContext
+        val manager = AppWidgetManager.getInstance(appContext)
+        val todayComponent = ComponentName(appContext, TodayClassesWidgetProvider::class.java)
+        val todayIds = manager.getAppWidgetIds(todayComponent)
+        if (todayIds.isNotEmpty()) {
+            val intent = Intent(appContext, TodayClassesWidgetProvider::class.java).apply {
+                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, todayIds)
             }
+            appContext.sendBroadcast(intent)
+        }
+    }
 
+    fun refreshWeeklyWidget(context: Context) {
+        val appContext = context.applicationContext
+        mainHandler.post {
+            val manager = AppWidgetManager.getInstance(appContext)
             val weeklyComponent = ComponentName(appContext, WeeklyTimetableWidgetProvider::class.java)
             val weeklyIds = manager.getAppWidgetIds(weeklyComponent)
             if (weeklyIds.isNotEmpty()) {

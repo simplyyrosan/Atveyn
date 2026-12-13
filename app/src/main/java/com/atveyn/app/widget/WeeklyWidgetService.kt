@@ -6,12 +6,15 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.atveyn.app.R
 import com.atveyn.app.core.database.AtveynDatabase
+import com.atveyn.app.core.model.SessionStatus
 import com.atveyn.app.core.util.DateTimeUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -28,7 +31,8 @@ class WeeklyWidgetService : RemoteViewsService() {
 
 private data class WeeklyCellData(
     val label: String,
-    val isContinuation: Boolean
+    val isContinuation: Boolean,
+    val status: SessionStatus?
 )
 
 private data class WeeklySlotRow(
@@ -57,12 +61,45 @@ private class WeeklyRemoteViewsFactory(
         runBlocking(Dispatchers.IO) {
             val settings = database.appSettingsDao().getSettings()
             palette = WidgetThemeHelper.resolvePalette(context, settings?.themeMode)
-            todayDow = DateTimeUtils.dayOfWeekInt(LocalDate.now())
+            val today = LocalDate.now()
+            todayDow = DateTimeUtils.dayOfWeekInt(today)
+
+            val weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val weekEnd = weekStart.plusDays(6)
+            val weekSessions = database.classSessionDao().getSessionsBetweenDates(
+                DateTimeUtils.formatDate(weekStart),
+                DateTimeUtils.formatDate(weekEnd)
+            )
+
+            data class ParsedSession(
+                val dow: Int,
+                val subjectId: Long,
+                val timetableEntryId: Long?,
+                val startMin: Int,
+                val endMin: Int,
+                val status: SessionStatus
+            )
+
+            val parsedWeekSessions = weekSessions.mapNotNull { s ->
+                val d = runCatching { DateTimeUtils.parseDate(s.date) }.getOrNull() ?: return@mapNotNull null
+                val sMin = toMinutes(s.startTime) ?: return@mapNotNull null
+                val eMin = toMinutes(s.endTime) ?: return@mapNotNull null
+                ParsedSession(
+                    dow = DateTimeUtils.dayOfWeekInt(d),
+                    subjectId = s.subjectId,
+                    timetableEntryId = s.timetableEntryId,
+                    startMin = sMin,
+                    endMin = eMin,
+                    status = s.status
+                )
+            }
 
             val entries = database.timetableDao().getAllEntries().filter { it.isActive }
             val subjectsMap = database.subjectDao().getAllSubjects().associateBy { it.id }
 
             data class ParsedEntry(
+                val id: Long,
+                val subjectId: Long,
                 val dayOfWeek: Int,
                 val startMin: Int,
                 val endMin: Int,
@@ -75,10 +112,9 @@ private class WeeklyRemoteViewsFactory(
                 if (eMin <= sMin) return@mapNotNull null
                 val subj = subjectsMap[e.subjectId]
                 val label = (subj?.name ?: subj?.code ?: "CLS").trim().take(6)
-                ParsedEntry(e.dayOfWeek, sMin, eMin, label)
+                ParsedEntry(e.id, e.subjectId, e.dayOfWeek, sMin, eMin, label)
             }
 
-            // Collect all distinct start times plus intermediate hourly ticks for 2h/3h continuous classes
             val slotSet = parsed.map { it.startMin }.toMutableSet()
             parsed.forEach { entry ->
                 val duration = entry.endMin - entry.startMin
@@ -96,6 +132,7 @@ private class WeeklyRemoteViewsFactory(
 
             val sortedSlots = slotSet.sorted()
             val byDay = parsed.groupBy { it.dayOfWeek }
+            val sessionsByDay = parsedWeekSessions.groupBy { it.dow }
 
             rows = sortedSlots.map { slotMin ->
                 val dayMap = mutableMapOf<Int, WeeklyCellData>()
@@ -105,8 +142,26 @@ private class WeeklyRemoteViewsFactory(
                     }
                     if (match != null) {
                         val isCont = match.startMin < slotMin - 10
-                        val text = if (isCont) "│${match.label.take(4)}" else match.label
-                        dayMap[dow] = WeeklyCellData(label = text, isContinuation = isCont)
+                        val sessionMatch = sessionsByDay[dow].orEmpty().firstOrNull { s ->
+                            s.timetableEntryId == match.id ||
+                                (s.subjectId == match.subjectId && abs(s.startMin - match.startMin) <= 15)
+                        }
+                        val status = sessionMatch?.status
+                        val prefix = when {
+                            isCont && status == SessionStatus.PRESENT -> "│✓"
+                            isCont && status == SessionStatus.ABSENT -> "│✕"
+                            isCont -> "│"
+                            status == SessionStatus.PRESENT -> "✓"
+                            status == SessionStatus.ABSENT -> "✕"
+                            else -> ""
+                        }
+                        val maxLen = (6 - prefix.length).coerceAtLeast(3)
+                        val text = "$prefix${match.label.take(maxLen)}"
+                        dayMap[dow] = WeeklyCellData(
+                            label = text,
+                            isContinuation = isCont,
+                            status = status
+                        )
                     }
                 }
                 WeeklySlotRow(
@@ -155,19 +210,24 @@ private class WeeklyRemoteViewsFactory(
             val cell = row.dayCells[dow]
             if (cell != null) {
                 rv.setTextViewText(cellId, cell.label)
-                rv.setInt(
-                    cellId,
-                    "setBackgroundResource",
-                    if (palette.isDark) R.drawable.widget_cell_filled_dark else R.drawable.widget_cell_filled_light
-                )
-                rv.setTextColor(
-                    cellId,
-                    when {
+                val bgRes = when (cell.status) {
+                    SessionStatus.PRESENT -> if (palette.isDark) R.drawable.widget_cell_present_dark else R.drawable.widget_cell_present_light
+                    SessionStatus.ABSENT -> if (palette.isDark) R.drawable.widget_cell_absent_dark else R.drawable.widget_cell_absent_light
+                    else -> if (palette.isDark) R.drawable.widget_cell_filled_dark else R.drawable.widget_cell_filled_light
+                }
+                rv.setInt(cellId, "setBackgroundResource", bgRes)
+
+                val textColor = when (cell.status) {
+                    SessionStatus.PRESENT -> palette.presentColor
+                    SessionStatus.ABSENT -> palette.absentColor
+                    SessionStatus.CANCELLED -> palette.pendingColor
+                    else -> when {
                         dow == todayDow -> palette.accentColor
                         cell.isContinuation -> palette.textSecondary
                         else -> palette.textPrimary
                     }
-                )
+                }
+                rv.setTextColor(cellId, textColor)
             } else {
                 rv.setTextViewText(cellId, "·")
                 rv.setInt(cellId, "setBackgroundResource", R.drawable.widget_cell_empty)

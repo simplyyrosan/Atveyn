@@ -3,6 +3,7 @@
     android:id="@+id/item_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp"
     android:background="@drawable/widget_card_dark"
     android:gravity="center_vertical"
     android:orientation="horizontal"

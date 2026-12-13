@@ -6,14 +6,14 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.os.Handler
-import android.os.Looper
+import android.graphics.Color
 import android.view.View
 import android.widget.RemoteViews
 import com.atveyn.app.MainActivity
 import com.atveyn.app.R
 import com.atveyn.app.core.database.AtveynDatabase
+import com.atveyn.app.core.database.entity.ClassSessionEntity
+import com.atveyn.app.core.model.SessionSource
 import com.atveyn.app.core.model.SessionStatus
 import com.atveyn.app.core.util.AttendanceControlPreferences
 import com.atveyn.app.core.util.DateTimeUtils
@@ -52,6 +52,7 @@ class TodayClassesWidgetProvider : AppWidgetProvider() {
                         if (ids.isNotEmpty()) {
                             updateWidgets(context, manager, ids)
                         }
+                        WidgetUpdateHelper.refreshWeeklyWidget(context)
                     } catch (e: Exception) {
                         e.printStackTrace()
                     } finally {
@@ -60,7 +61,23 @@ class TodayClassesWidgetProvider : AppWidgetProvider() {
                 }
             }
             ACTION_REFRESH -> {
-                WidgetUpdateHelper.refreshAllWidgets(context)
+                val pendingResult = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val manager = AppWidgetManager.getInstance(context)
+                        val ids = manager.getAppWidgetIds(
+                            ComponentName(context, TodayClassesWidgetProvider::class.java)
+                        )
+                        if (ids.isNotEmpty()) {
+                            updateWidgets(context, manager, ids)
+                        }
+                        WidgetUpdateHelper.refreshWeeklyWidget(context)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    } finally {
+                        pendingResult.finish()
+                    }
+                }
             }
         }
     }
@@ -96,20 +113,24 @@ class TodayClassesWidgetProvider : AppWidgetProvider() {
             val entries = database.timetableDao().getEntriesForDay(dow)
             if (entries.isNotEmpty()) {
                 val toInsert = entries.map { entry ->
-                    com.atveyn.app.core.database.entity.ClassSessionEntity(
+                    ClassSessionEntity(
                         subjectId = entry.subjectId,
                         timetableEntryId = entry.id,
                         date = todayDate,
                         startTime = entry.startTime,
                         endTime = entry.endTime,
                         status = SessionStatus.PENDING,
-                        source = com.atveyn.app.core.model.SessionSource.SCHEDULED
+                        source = SessionSource.SCHEDULED
                     )
                 }
                 database.classSessionDao().insertAll(toInsert)
                 sessions = database.classSessionDao().getSessionsForDate(todayDate)
             }
         }
+
+        val sortedSessions = sessions.sortedBy { it.startTime }
+        val subjectsMap = database.subjectDao().getAllSubjects().associateBy { it.id }
+        val timetableMap = database.timetableDao().getAllEntries().associateBy { it.id }
         val allSessions = database.classSessionDao().getAllSessions()
         val isPaused = AttendanceControlPreferences.isAttendancePaused(context)
 
@@ -119,8 +140,8 @@ class TodayClassesWidgetProvider : AppWidgetProvider() {
         val totalPresent = allSessions.count { it.status == SessionStatus.PRESENT }
         val overallPct = if (totalConducted > 0) (totalPresent * 100.0 / totalConducted) else 100.0
 
-        val todayPresent = sessions.count { it.status == SessionStatus.PRESENT }
-        val todayTotal = sessions.size
+        val todayPresent = sortedSessions.count { it.status == SessionStatus.PRESENT }
+        val todayTotal = sortedSessions.size
 
         val dateLabel = LocalDate.now().format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US))
         val ringBitmap = WidgetThemeHelper.renderDotMatrixRing(
@@ -154,30 +175,95 @@ class TodayClassesWidgetProvider : AppWidgetProvider() {
             views.setImageViewBitmap(R.id.widget_today_ring, ringBitmap)
             views.setImageViewBitmap(R.id.widget_today_divider, dividerBitmap)
 
+            views.removeAllViews(R.id.widget_today_container)
+
             if (todayTotal == 0) {
                 views.setViewVisibility(R.id.widget_today_empty, View.VISIBLE)
-                views.setViewVisibility(R.id.widget_today_list, View.GONE)
+                views.setViewVisibility(R.id.widget_today_container, View.GONE)
             } else {
                 views.setViewVisibility(R.id.widget_today_empty, View.GONE)
-                views.setViewVisibility(R.id.widget_today_list, View.VISIBLE)
-            }
+                views.setViewVisibility(R.id.widget_today_container, View.VISIBLE)
 
-            val serviceIntent = Intent(context, TodayWidgetService::class.java).apply {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
-            }
-            views.setRemoteAdapter(R.id.widget_today_list, serviceIntent)
+                sortedSessions.take(8).forEach { s ->
+                    val subj = subjectsMap[s.subjectId]
+                    val tt = s.timetableEntryId?.let { timetableMap[it] }
+                    val timeRange = DateTimeUtils.formatTimeRange12h(s.startTime, s.endTime)
+                    val room = tt?.room.orEmpty()
+                    val subtitle = if (room.isNotBlank()) "$timeRange • $room" else timeRange
 
-            val actionTemplateIntent = Intent(context, TodayClassesWidgetProvider::class.java).apply {
-                action = ACTION_MARK_ATTENDANCE
+                    val itemRv = RemoteViews(context.packageName, R.layout.widget_today_item)
+                    itemRv.setInt(
+                        R.id.item_card,
+                        "setBackgroundResource",
+                        if (palette.isDark) R.drawable.widget_card_dark else R.drawable.widget_card_light
+                    )
+                    itemRv.setTextColor(R.id.item_subject, palette.textPrimary)
+                    itemRv.setTextColor(R.id.item_time, palette.textSecondary)
+                    itemRv.setTextViewText(R.id.item_subject, subj?.name ?: "Class")
+                    itemRv.setTextViewText(R.id.item_time, subtitle)
+
+                    val (statusText, statusColor, activeDots) = when (s.status) {
+                        SessionStatus.PRESENT -> Triple("PRESENT", palette.presentColor, 4)
+                        SessionStatus.ABSENT -> Triple("ABSENT", palette.absentColor, 2)
+                        SessionStatus.CANCELLED -> Triple("CANCELLED", palette.pendingColor, 1)
+                        SessionStatus.PENDING -> Triple("PENDING", palette.textSecondary, 3)
+                    }
+                    itemRv.setTextViewText(R.id.item_status_label, statusText)
+                    itemRv.setTextColor(R.id.item_status_label, statusColor)
+                    itemRv.setImageViewBitmap(
+                        R.id.item_status_dot,
+                        WidgetThemeHelper.renderStatusDots(statusColor, palette.trackColor, activeDots)
+                    )
+
+                    val isPresent = s.status == SessionStatus.PRESENT
+                    val presentFill = if (isPresent) palette.presentColor else Color.TRANSPARENT
+                    val presentText = if (isPresent) {
+                        if (palette.isDark) Color.parseColor("#08090C") else Color.WHITE
+                    } else {
+                        palette.presentColor
+                    }
+                    itemRv.setImageViewBitmap(
+                        R.id.btn_mark_present,
+                        WidgetThemeHelper.renderActionButton("✓", presentFill, palette.presentColor, presentText)
+                    )
+
+                    val isAbsent = s.status == SessionStatus.ABSENT
+                    val absentFill = if (isAbsent) palette.absentColor else Color.TRANSPARENT
+                    val absentText = if (isAbsent) Color.WHITE else palette.absentColor
+                    itemRv.setImageViewBitmap(
+                        R.id.btn_mark_absent,
+                        WidgetThemeHelper.renderActionButton("✕", absentFill, palette.absentColor, absentText)
+                    )
+
+                    val presentIntent = Intent(context, TodayClassesWidgetProvider::class.java).apply {
+                        action = ACTION_MARK_ATTENDANCE
+                        putExtra(EXTRA_SESSION_ID, s.id)
+                        putExtra(EXTRA_STATUS, SessionStatus.PRESENT.name)
+                    }
+                    val presentPending = PendingIntent.getBroadcast(
+                        context,
+                        (s.id * 4L + 1L).toInt(),
+                        presentIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+                    itemRv.setOnClickPendingIntent(R.id.btn_mark_present, presentPending)
+
+                    val absentIntent = Intent(context, TodayClassesWidgetProvider::class.java).apply {
+                        action = ACTION_MARK_ATTENDANCE
+                        putExtra(EXTRA_SESSION_ID, s.id)
+                        putExtra(EXTRA_STATUS, SessionStatus.ABSENT.name)
+                    }
+                    val absentPending = PendingIntent.getBroadcast(
+                        context,
+                        (s.id * 4L + 2L).toInt(),
+                        absentIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+                    itemRv.setOnClickPendingIntent(R.id.btn_mark_absent, absentPending)
+
+                    views.addView(R.id.widget_today_container, itemRv)
+                }
             }
-            val actionTemplatePendingIntent = PendingIntent.getBroadcast(
-                context,
-                appWidgetId,
-                actionTemplateIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-            )
-            views.setPendingIntentTemplate(R.id.widget_today_list, actionTemplatePendingIntent)
 
             val openAppIntent = Intent(context, MainActivity::class.java)
             val openAppPendingIntent = PendingIntent.getActivity(
@@ -200,10 +286,6 @@ class TodayClassesWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_today_refresh, refreshPendingIntent)
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
-        }
-
-        Handler(Looper.getMainLooper()).post {
-            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetIds, R.id.widget_today_list)
         }
     }
 

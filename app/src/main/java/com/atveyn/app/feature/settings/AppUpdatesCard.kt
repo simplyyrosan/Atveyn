@@ -552,9 +552,35 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.74",
+        version = "1.77",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Today's Classes Widget Instant Sync: Rebuilt widget rows with atomic direct updates so tapping Present (✓) or Absent (✕) updates button colors, status dots, and the dot-matrix ring immediately.",
+            "Whole-Week Present & Absent on Timetable Widget: The Google Calendar-style Weekly Timetable widget now color-codes Present (✓) and Absent (✕) classes across the entire Monday-Sunday week."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.76",
+        releaseDate = "Previous Release",
+        isLatest = false,
+        items = listOf(
+            "Multi-Hour Class Spanning: Continuous 2-hour and 3-hour classes/labs now span across every occupied time row in the Weekly Timetable widget.",
+            "Instant In-App Widget Refresh: Attendance, timetable, subject, holiday, and theme updates inside the app now refresh home screen widgets immediately."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.75",
+        releaseDate = "Previous Release",
+        isLatest = false,
+        items = listOf(
+            "Dot-Matrix Home Screen Widgets: Added Today's Classes quick-attendance widget and Google Calendar-style Weekly Timetable widget synced with Theme Studio."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.74",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Real-Time Backdrop Blur Navbar: Added Haze GPU backdrop blur (`24dp` frosted glass) to the floating pill navbar so content scrolling underneath blurs cleanly."
         )

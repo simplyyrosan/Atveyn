@@ -76,6 +76,7 @@
 | 📊 **Stat Table & What-If Simulator** | Per-subject safe-skip / recovery margins (`+3 skip`, `-10 cls`) plus an interactive **Attendance Simulator** to test skips before missing a class. |
 | 🗓️ **Timetable-Aware Calendar** | Monthly subject calendar with scheduled-day highlights, holiday exclusions, and per-day attendance status. |
 | 🔔 **Class-End Alarms & Auto-Updater** | Exact `AlarmManager` notifications at lecture end for one-tap **Present / Absent** marking, full **JSON Backup & Restore**, and built-in GitHub updates. |
+| 🧩 **Dot-Matrix Home Screen Widgets** | **Today's Classes** widget with one-tap Present/Absent buttons + **Weekly Timetable** Google Calendar-style grid showing whole-week Present/Absent status. |
 
 ---
 

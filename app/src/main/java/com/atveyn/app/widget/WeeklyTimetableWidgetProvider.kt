@@ -11,12 +11,15 @@ import android.widget.RemoteViews
 import com.atveyn.app.MainActivity
 import com.atveyn.app.R
 import com.atveyn.app.core.database.AtveynDatabase
+import com.atveyn.app.core.model.SessionStatus
 import com.atveyn.app.core.util.DateTimeUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -43,7 +46,16 @@ class WeeklyTimetableWidgetProvider : AppWidgetProvider() {
                 val settings = database.appSettingsDao().getSettings()
                 val palette = WidgetThemeHelper.resolvePalette(context, settings?.themeMode)
                 val activeEntries = database.timetableDao().getAllEntries().filter { it.isActive }
-                val todayDow = DateTimeUtils.dayOfWeekInt(LocalDate.now())
+                val today = LocalDate.now()
+                val todayDow = DateTimeUtils.dayOfWeekInt(today)
+                val weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                val weekEnd = weekStart.plusDays(6)
+                val weekSessions = database.classSessionDao().getSessionsBetweenDates(
+                    DateTimeUtils.formatDate(weekStart),
+                    DateTimeUtils.formatDate(weekEnd)
+                )
+                val weekPresent = weekSessions.count { it.status == SessionStatus.PRESENT }
+                val weekAbsent = weekSessions.count { it.status == SessionStatus.ABSENT }
                 val dividerBitmap = WidgetThemeHelper.renderDotDivider(palette.textSecondary)
 
                 val dayViews = listOf(
@@ -67,7 +79,7 @@ class WeeklyTimetableWidgetProvider : AppWidgetProvider() {
                     views.setTextColor(R.id.widget_weekly_kicker, palette.accentColor)
                     views.setTextColor(R.id.widget_weekly_count, palette.textSecondary)
                     views.setTextColor(R.id.widget_weekly_empty, palette.textSecondary)
-                    views.setTextViewText(R.id.widget_weekly_count, "${activeEntries.size} SLOTS")
+                    views.setTextViewText(R.id.widget_weekly_count, "${weekPresent}P • ${weekAbsent}A")
                     views.setImageViewBitmap(R.id.widget_weekly_divider, dividerBitmap)
 
                     dayViews.forEach { (pair, label) ->
