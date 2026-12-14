@@ -13,8 +13,12 @@ android {
         applicationId = "com.atveyn.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 25
-        versionName = "1.81-alpha.1"
+        versionCode = 26
+        versionName = "1.81-alpha.2"
+
+        val isAlphaDefault = versionName?.contains("alpha", ignoreCase = true) == true
+        manifestPlaceholders["appIcon"] = if (isAlphaDefault) "@mipmap/ic_launcher_alpha" else "@mipmap/ic_launcher"
+        manifestPlaceholders["appRoundIcon"] = if (isAlphaDefault) "@mipmap/ic_launcher_alpha_round" else "@mipmap/ic_launcher_round"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
