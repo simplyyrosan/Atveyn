@@ -552,9 +552,19 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.8",
+        version = "1.82",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Startup Release Update Popup: Automatically checks for new main releases on app launch with separated What's New & Bug Fixes, Update Now, Remind Me Later (24h snooze), and Skip.",
+            "Exact ABI In-App Updater: Universal installs always update to Universal; ARM64 installs always update to ARM64.",
+            "Website Download Chooser & Full Changelog: Pick Stable ARM64, Stable Universal, or Alpha Pre-release with full version-by-version history."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.8",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Dot-Matrix Home Screen Widgets: Added Today's Classes quick-attendance widget (atomic one-tap Present/Absent buttons) and Google Calendar-style Weekly Timetable widget.",
             "Whole-Week Present & Absent Grid: Weekly Timetable widget highlights Present and Absent classes across Monday-Sunday with multi-hour 2hr/3hr class spanning.",

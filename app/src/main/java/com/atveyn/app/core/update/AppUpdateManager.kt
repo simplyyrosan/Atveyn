@@ -308,8 +308,8 @@ object AppVersionComparator {
 
             val maxLen = maxOf(rTokens.size, cTokens.size)
             for (i in 0 until maxLen) {
-                val rStr = rTokens.getOrNull(i) ?: "0"
-                val cStr = cTokens.getOrNull(i) ?: "0"
+                val rStr = (rTokens.getOrNull(i) ?: "0").substringBefore("-")
+                val cStr = (cTokens.getOrNull(i) ?: "0").substringBefore("-")
 
                 val rInt = rStr.toIntOrNull()
                 val cInt = cStr.toIntOrNull()
