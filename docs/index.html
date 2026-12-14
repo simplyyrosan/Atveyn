@@ -37,7 +37,7 @@
   <link rel="apple-touch-icon" href="./atveyn-favicon.png" />
   <link rel="manifest" href="./site.webmanifest" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="https://simplyyrosan.github.io/Atveyn/sitemap.xml" />
-  <link rel="stylesheet" href="styles.css?v=174-2" />
+  <link rel="stylesheet" href="styles.css?v=181-1" />
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -122,8 +122,8 @@
         <a href="#preview">Quick Look</a>
         <a href="#presets">Presets</a>
         <a href="#features">Features</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#install">Install</a>
+        <a href="#install">Download</a>
+        <a href="#changelog">Changelog</a>
         <a href="#faq">FAQ</a>
         <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/app-universal-foss-release.apk" class="btn btn-primary btn-magnetic" style="padding: 8px 18px; font-size: 0.86rem;">Download APK</a>
       </nav>
@@ -708,28 +708,176 @@
       </div>
     </section>
 
-    <!-- How to Install -->
+    <!-- Choose Your Download & Install -->
     <section id="install" class="section">
       <div class="section-header reveal">
-        <h2>Install in 30 Seconds</h2>
-        <p>Direct signed APK download from GitHub Releases.</p>
+        <div class="telemetry-kicker">04 // DOWNLOADS</div>
+        <h2>Choose Your Version</h2>
+        <p>Pick the APK that fits your device &mdash; every build is signed, ad-free, and 100% offline-first.</p>
       </div>
       <div class="bento-grid">
-        <div class="glass-card interactive-card reveal">
-          <div class="icon-box">1</div>
-          <h3>Download APK</h3>
-          <p>Tap <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/app-universal-foss-release.apk"><strong>app-universal-foss-release.apk (v1.8)</strong></a> to download the latest signed release package.</p>
-        </div>
-        <div class="glass-card interactive-card reveal">
-          <div class="icon-box">2</div>
-          <h3>Allow &amp; Install</h3>
-          <p>Open the downloaded APK on Android 8.0+ and allow installation from your browser or file manager.</p>
-        </div>
-        <div class="glass-card interactive-card reveal">
-          <div class="icon-box">3</div>
-          <h3>Scan or Apply Preset</h3>
-          <p>Import your college timetable via OCR or apply a shared preset from this page in one tap.</p>
-        </div>
+        <article class="glass-card nothing-tile interactive-card reveal">
+          <div class="nt-top">
+            <span class="nt-id">STABLE &bull; ARM64</span>
+            <span class="nothing-live"><span class="n-dot"></span> RECOMMENDED</span>
+          </div>
+          <h3>ARM64 Build (~20 MB)</h3>
+          <p>Best for most modern Android phones (2018+). Smaller download, faster install, and automatic ARM64 in-app updates.</p>
+          <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/app-arm64-foss-release.apk" class="btn btn-primary btn-magnetic" style="margin-top: 16px; width: 100%;">
+            Download ARM64 (v1.8)
+          </a>
+        </article>
+
+        <article class="glass-card nothing-tile interactive-card reveal">
+          <div class="nt-top">
+            <span class="nt-id">STABLE &bull; UNIVERSAL</span>
+            <span class="nothing-live"><span class="n-dot"></span> ALL DEVICES</span>
+          </div>
+          <h3>Universal Build (~50 MB)</h3>
+          <p>Works on every Android phone, older 32-bit devices, tablets, and desktop emulators. Updates stay on Universal automatically.</p>
+          <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/app-universal-foss-release.apk" class="btn btn-glass btn-magnetic" style="margin-top: 16px; width: 100%;">
+            Download Universal (v1.8)
+          </a>
+        </article>
+
+        <article class="glass-card nothing-tile interactive-card reveal">
+          <div class="nt-top">
+            <span class="nt-id">PRE-RELEASE &bull; ALPHA</span>
+            <span class="nothing-live"><span class="n-dot" style="background: var(--amber); box-shadow: 0 0 8px var(--amber);"></span> TESTING</span>
+          </div>
+          <h3>Alpha Preview</h3>
+          <p id="alphaDownloadDesc">Early preview builds from the <code>alpha</code> branch for testing upcoming features before they ship to Stable.</p>
+          <a id="alphaDownloadBtn" href="https://github.com/simplyyrosan/Atveyn/releases" class="btn btn-glass btn-magnetic" style="margin-top: 16px; width: 100%; border-color: rgba(245, 158, 11, 0.35);">
+            View Alpha Releases
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Full Version-by-Version Changelog -->
+    <section id="changelog" class="section">
+      <div class="section-header reveal">
+        <div class="telemetry-kicker">05 // CHANGELOG</div>
+        <h2>Full Version History</h2>
+        <p>Every feature added and every bug fixed, tracked version by version.</p>
+      </div>
+
+      <div class="changelog-list">
+        <article class="glass-card nothing-tile changelog-card reveal">
+          <div class="cl-head">
+            <span class="cl-ver">v1.8</span>
+            <span class="mono-tag">LATEST STABLE</span>
+          </div>
+          <div class="cl-cols">
+            <div>
+              <h4 class="cl-sub added">&#10024; What&rsquo;s New</h4>
+              <ul>
+                <li>Dot-Matrix Home Screen Widgets: <strong>Today&rsquo;s Classes</strong> quick-attendance widget and Google Calendar-style <strong>Weekly Timetable</strong> widget.</li>
+                <li>Whole-week Present/Absent color coding on the Weekly Timetable widget with 2-hr &amp; 3-hr class spanning.</li>
+                <li>FOSS ABI split releases (<code>app-arm64-foss-release.apk</code> &amp; <code>app-universal-foss-release.apk</code>).</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="cl-sub fixed">&#128027; Bug Fixes</h4>
+              <ul>
+                <li>Rebuilt Today&rsquo;s Classes widget with atomic direct updates so Present/Absent clicks update button colors immediately.</li>
+                <li>Hooked Room repositories so in-app edits refresh home screen widgets without delay.</li>
+                <li>Removed cluttering <code>✓</code>/<code>✕</code> symbols from Weekly Timetable cells in favor of clean color coding.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card nothing-tile changelog-card reveal">
+          <div class="cl-head">
+            <span class="cl-ver">v1.74</span>
+            <span class="cl-tag-dim">STABLE</span>
+          </div>
+          <div class="cl-cols">
+            <div>
+              <h4 class="cl-sub added">&#10024; What&rsquo;s New</h4>
+              <ul>
+                <li>Real-time <strong>Haze GPU backdrop blur</strong> (`24dp` frosted glass) on the floating pill navigation bar.</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="cl-sub fixed">&#128027; Bug Fixes</h4>
+              <ul>
+                <li>Eliminated navbar bottom tint artifacts for a clean floating glass pill look.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card nothing-tile changelog-card reveal">
+          <div class="cl-head">
+            <span class="cl-ver">v1.73</span>
+            <span class="cl-tag-dim">STABLE</span>
+          </div>
+          <div class="cl-cols">
+            <div>
+              <h4 class="cl-sub added">&#10024; What&rsquo;s New</h4>
+              <ul>
+                <li><strong>Attendance Streak Counter</strong> (Sundays, holidays, and paused days keep your streak intact).</li>
+                <li><strong>Pause Attendance Mode</strong> toggle to temporarily freeze attendance counting and reminders.</li>
+                <li>Animated telemetry counters and breathing status indicators.</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="cl-sub fixed">&#128027; Bug Fixes</h4>
+              <ul>
+                <li>Improved home circle layout and spacing across compact screens.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card nothing-tile changelog-card reveal">
+          <div class="cl-head">
+            <span class="cl-ver">v1.70 &ndash; v1.72</span>
+            <span class="cl-tag-dim">STABLE</span>
+          </div>
+          <div class="cl-cols">
+            <div>
+              <h4 class="cl-sub added">&#10024; What&rsquo;s New</h4>
+              <ul>
+                <li><strong>Dot-Matrix Telemetry Redesign</strong> with Dark &amp; Light modes and <strong>Theme Studio</strong> custom accent palettes.</li>
+                <li>Subject Stat Table with per-subject safe-skip / recovery margins and improved calendar UI.</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="cl-sub fixed">&#128027; Bug Fixes</h4>
+              <ul>
+                <li>Unified theme accent colors across Present/Absent states, timetable weekday pills, and Settings.</li>
+                <li>Fixed timetable edit card spacing and text overflow clipping.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card nothing-tile changelog-card reveal">
+          <div class="cl-head">
+            <span class="cl-ver">v1.5 &ndash; v1.6</span>
+            <span class="cl-tag-dim">STABLE</span>
+          </div>
+          <div class="cl-cols">
+            <div>
+              <h4 class="cl-sub added">&#10024; What&rsquo;s New</h4>
+              <ul>
+                <li>Community <strong>Timetable Presets</strong> with deep-link import &amp; clean preset export.</li>
+                <li>In-app GitHub Releases auto-updater with full changelog viewer.</li>
+                <li>ML Kit Timetable OCR improvements for <code>12:00 NOON</code> and merged 2&ndash;3 hour lab blocks.</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="cl-sub fixed">&#128027; Bug Fixes</h4>
+              <ul>
+                <li>Fixed in-app APK installer FileProvider permissions and overall chart font clipping.</li>
+                <li>Fixed stats graph bar label overlap and adaptive app launcher icon alignment.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -825,6 +973,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=174-2"></script>
+  <script src="app.js?v=181-1"></script>
 </body>
 </html>

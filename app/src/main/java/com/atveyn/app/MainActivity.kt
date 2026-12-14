@@ -49,6 +49,7 @@ import com.atveyn.app.core.database.AtveynDatabase
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.BrandViolet
 import com.atveyn.app.core.designsystem.theme.ThemeMode
+import com.atveyn.app.core.designsystem.theme.contrastTextOn
 import com.atveyn.app.core.util.TimetablePreset
 import com.atveyn.app.core.util.TimetablePresetHelper
 import com.atveyn.app.domain.repository.AttendanceRepository
@@ -57,7 +58,13 @@ import com.atveyn.app.domain.repository.SubjectRepository
 import com.atveyn.app.domain.usecase.ReconcileScheduleUseCase
 import com.atveyn.app.feature.navigation.AtveynNavHost
 import com.atveyn.app.feature.navigation.NavRoutes
+import com.atveyn.app.core.update.AppUpdateManager
+import com.atveyn.app.core.update.UpdateInfo
+import com.atveyn.app.core.update.UpdatePromptPreferences
 import com.atveyn.app.widget.WidgetUpdateHelper
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.mutableFloatStateOf
+import java.io.File
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -80,10 +87,18 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var reconcileScheduleUseCase: ReconcileScheduleUseCase
 
+    @Inject
+    lateinit var appUpdateManager: AppUpdateManager
+
     private var pendingPresetUrl by mutableStateOf<String?>(null)
     private var isFetchingPreset by mutableStateOf(false)
     private var loadedPreset by mutableStateOf<TimetablePreset?>(null)
     private var presetLoadError by mutableStateOf<String?>(null)
+
+    private var startupUpdateInfo by mutableStateOf<UpdateInfo?>(null)
+    private var isDownloadingStartupUpdate by mutableStateOf(false)
+    private var startupDownloadProgress by mutableFloatStateOf(0f)
+    private var startupUpdateError by mutableStateOf<String?>(null)
 
     private val requestNotificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -121,6 +136,18 @@ class MainActivity : ComponentActivity() {
                 NavRoutes.ONBOARDING
             } else {
                 NavRoutes.HOME
+            }
+
+            LaunchedEffect(Unit) {
+                if (startupUpdateInfo == null) {
+                    appUpdateManager.checkForUpdate().onSuccess { info ->
+                        if (info.isUpdateAvailable &&
+                            UpdatePromptPreferences.shouldShowStartupPrompt(this@MainActivity, info.latestVersion)
+                        ) {
+                            startupUpdateInfo = info
+                        }
+                    }
+                }
             }
 
             LaunchedEffect(pendingPresetUrl) {
@@ -290,6 +317,129 @@ class MainActivity : ComponentActivity() {
                                     pendingPresetUrl = null
                                 }) {
                                     Text("Cancel")
+                                }
+                            }
+                        )
+                    }
+
+                    val updateDialogInfo = startupUpdateInfo
+                    if (updateDialogInfo != null) {
+                        val accent = AtveynTheme.palette.accent
+                        AlertDialog(
+                            onDismissRequest = {
+                                if (!isDownloadingStartupUpdate) {
+                                    UpdatePromptPreferences.remindLater(this@MainActivity, updateDialogInfo.latestVersion)
+                                    startupUpdateInfo = null
+                                }
+                            },
+                            title = {
+                                Column {
+                                    Text(
+                                        text = "NEW RELEASE • v${updateDialogInfo.latestVersion}",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = accent
+                                    )
+                                    Text(
+                                        text = "Atveyn Update Available",
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "Installed: v${updateDialogInfo.currentVersion}",
+                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            },
+                            text = {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = 280.dp)
+                                        .verticalScroll(rememberScrollState()),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = updateDialogInfo.releaseNotes.ifBlank {
+                                            "A new stable version of Atveyn is available with improvements and bug fixes."
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    if (isDownloadingStartupUpdate) {
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        LinearProgressIndicator(
+                                            progress = { startupDownloadProgress },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            color = accent
+                                        )
+                                        Text(
+                                            text = "Downloading update... ${(startupDownloadProgress * 100).toInt()}%",
+                                            fontSize = 11.sp,
+                                            color = accent
+                                        )
+                                    }
+                                    if (startupUpdateError != null) {
+                                        Text(
+                                            text = startupUpdateError!!,
+                                            fontSize = 11.sp,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
+                            },
+                            confirmButton = {
+                                Button(
+                                    enabled = !isDownloadingStartupUpdate && !updateDialogInfo.downloadUrl.isNullOrBlank(),
+                                    onClick = {
+                                        val url = updateDialogInfo.downloadUrl ?: return@Button
+                                        isDownloadingStartupUpdate = true
+                                        startupUpdateError = null
+                                        scope.launch {
+                                            val res = appUpdateManager.downloadApk(
+                                                downloadUrl = url,
+                                                version = updateDialogInfo.latestVersion
+                                            ) { p, _, _ ->
+                                                startupDownloadProgress = p
+                                            }
+                                            isDownloadingStartupUpdate = false
+                                            res.onSuccess { file: File ->
+                                                startupUpdateInfo = null
+                                                appUpdateManager.installApk(file)
+                                            }.onFailure { err ->
+                                                startupUpdateError = err.message ?: "Download failed."
+                                            }
+                                        }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = accent,
+                                        contentColor = contrastTextOn(accent)
+                                    ),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text("Update Now", fontWeight = FontWeight.Bold)
+                                }
+                            },
+                            dismissButton = {
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    TextButton(
+                                        enabled = !isDownloadingStartupUpdate,
+                                        onClick = {
+                                            UpdatePromptPreferences.skipVersion(this@MainActivity, updateDialogInfo.latestVersion)
+                                            startupUpdateInfo = null
+                                        }
+                                    ) {
+                                        Text("Skip")
+                                    }
+                                    TextButton(
+                                        enabled = !isDownloadingStartupUpdate,
+                                        onClick = {
+                                            UpdatePromptPreferences.remindLater(this@MainActivity, updateDialogInfo.latestVersion)
+                                            startupUpdateInfo = null
+                                        }
+                                    ) {
+                                        Text("Remind Me Later")
+                                    }
                                 }
                             }
                         )

@@ -381,7 +381,36 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // --------------------------------------------------------------------------
-  // 5. FAQ Accordion (Accessible)
+  // 5. Latest Alpha Pre-release Fetcher (Download Chooser)
+  // --------------------------------------------------------------------------
+  const alphaBtn = document.getElementById("alphaDownloadBtn");
+  const alphaDesc = document.getElementById("alphaDownloadDesc");
+  if (alphaBtn) {
+    fetch("https://api.github.com/repos/simplyyrosan/Atveyn/releases?per_page=10", {
+      headers: { Accept: "application/vnd.github+json" }
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((releases) => {
+        if (!Array.isArray(releases)) return;
+        const pre = releases.find((r) => r && r.prerelease && !r.draft);
+        if (!pre) return;
+        const apkAsset = (pre.assets || []).find((a) => (a.name || "").endsWith(".apk"));
+        if (apkAsset && apkAsset.browser_download_url) {
+          alphaBtn.href = apkAsset.browser_download_url;
+          alphaBtn.textContent = `Download ${pre.tag_name}`;
+        } else if (pre.html_url) {
+          alphaBtn.href = pre.html_url;
+          alphaBtn.textContent = `View ${pre.tag_name}`;
+        }
+        if (alphaDesc) {
+          alphaDesc.textContent = `Latest alpha test build (${pre.tag_name}) — single universal APK for testing upcoming features on phones & emulators.`;
+        }
+      })
+      .catch(() => {});
+  }
+
+  // --------------------------------------------------------------------------
+  // 6. FAQ Accordion (Accessible)
   // --------------------------------------------------------------------------
   document.querySelectorAll(".faq-q").forEach((btn) => {
     btn.addEventListener("click", () => {

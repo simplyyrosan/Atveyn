@@ -15,6 +15,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.zip.ZipFile
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -97,11 +98,11 @@ class AppUpdateManager @Inject constructor(
                     }
                 }
             }
-            val supportsArm64 = Build.SUPPORTED_ABIS.any { it.equals("arm64-v8a", ignoreCase = true) }
-            val downloadUrl = if (supportsArm64) {
-                arm64Url ?: universalUrl ?: fallbackApkUrl
-            } else {
+            val installedUniversal = isInstalledUniversalApk(context)
+            val downloadUrl = if (installedUniversal) {
                 universalUrl ?: fallbackApkUrl ?: arm64Url
+            } else {
+                arm64Url ?: universalUrl ?: fallbackApkUrl
             }
 
             Result.success(
@@ -258,6 +259,26 @@ class AppUpdateManager @Inject constructor(
     }
 
     companion object {
+        fun isInstalledUniversalApk(context: Context): Boolean {
+            return try {
+                ZipFile(context.applicationInfo.sourceDir).use { zip ->
+                    val entries = zip.entries()
+                    while (entries.hasMoreElements()) {
+                        val name = entries.nextElement().name
+                        if (name.startsWith("lib/armeabi-v7a/") ||
+                            name.startsWith("lib/x86_64/") ||
+                            name.startsWith("lib/x86/")
+                        ) {
+                            return true
+                        }
+                    }
+                    false
+                }
+            } catch (_: Exception) {
+                !Build.SUPPORTED_ABIS.any { it.equals("arm64-v8a", ignoreCase = true) }
+            }
+        }
+
         fun getAppVersionName(context: Context): String {
             return try {
                 val pInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
