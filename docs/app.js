@@ -877,33 +877,55 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!targetId) return;
 
   let userInteracted = false;
-  const markInteracted = () => { userInteracted = true; };
-  window.addEventListener("touchstart", markInteracted, { passive: true, once: true });
-  window.addEventListener("wheel", markInteracted, { passive: true, once: true });
+  let observer = null;
+  const stopSync = () => {
+    userInteracted = true;
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+  };
+
+  window.addEventListener("touchstart", stopSync, { passive: true, once: true });
+  window.addEventListener("wheel", stopSync, { passive: true, once: true });
+  window.addEventListener("pointerdown", stopSync, { passive: true, once: true });
 
   function jumpToTarget() {
     if (userInteracted) return;
     const el = document.getElementById(targetId);
     if (!el) return;
     document.querySelectorAll(".reveal").forEach((r) => r.classList.add("revealed"));
+    const prevScrollBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
     const headerOffset = 84;
     const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset);
-    window.scrollTo({ top, behavior: "auto" });
+    window.scrollTo(0, top);
+    document.documentElement.style.scrollBehavior = prevScrollBehavior;
+  }
+
+  function startObserver() {
+    jumpToTarget();
+    if (typeof ResizeObserver !== "undefined" && document.body && !observer && !userInteracted) {
+      observer = new ResizeObserver(() => jumpToTarget());
+      observer.observe(document.body);
+      setTimeout(() => {
+        if (observer) {
+          observer.disconnect();
+          observer = null;
+        }
+      }, 4500);
+    }
+    [100, 300, 700, 1400].forEach((ms) => setTimeout(jumpToTarget, ms));
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      jumpToTarget();
-      setTimeout(jumpToTarget, 250);
-      setTimeout(jumpToTarget, 700);
-    });
+    document.addEventListener("DOMContentLoaded", startObserver);
   } else {
-    jumpToTarget();
-    setTimeout(jumpToTarget, 250);
-    setTimeout(jumpToTarget, 700);
+    startObserver();
   }
-  window.addEventListener("load", () => {
+  window.addEventListener("load", jumpToTarget);
+  window.addEventListener("hashchange", () => {
+    userInteracted = false;
     jumpToTarget();
-    setTimeout(jumpToTarget, 150);
   });
 })();
