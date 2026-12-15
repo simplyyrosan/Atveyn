@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.atveyn.app.core.database.entity.AppSettingsEntity
 import com.atveyn.app.core.database.entity.ClassSessionEntity
+import com.atveyn.app.core.database.entity.HolidayEntity
 import com.atveyn.app.core.model.ClassScheduleItem
 import com.atveyn.app.core.model.OverallAttendanceSummary
 import com.atveyn.app.core.model.SessionStatus
@@ -37,7 +38,8 @@ data class DashboardUiState(
     val pendingSessions: List<ClassSessionEntity> = emptyList(),
     val settings: AppSettingsEntity? = null,
     val streak: StreakInfo = StreakInfo(),
-    val isAttendancePaused: Boolean = false
+    val isAttendancePaused: Boolean = false,
+    val todayHoliday: HolidayEntity? = null
 )
 
 @HiltViewModel
@@ -98,6 +100,9 @@ class DashboardViewModel @Inject constructor(
             pendingList.filter { DateTimeUtils.isPastTime(it.date, it.endTime) }
         }
 
+        val todayStr = DateTimeUtils.todayDate()
+        val todayHoliday = holidays.firstOrNull { it.date == todayStr }
+
         DashboardUiState(
             overallSummary = overall,
             subjectSummaries = subjectSummaries,
@@ -105,7 +110,8 @@ class DashboardViewModel @Inject constructor(
             pendingSessions = pastPending,
             settings = settings,
             streak = streak,
-            isAttendancePaused = isPaused
+            isAttendancePaused = isPaused,
+            todayHoliday = todayHoliday
         )
     }.stateIn(
         scope = viewModelScope,

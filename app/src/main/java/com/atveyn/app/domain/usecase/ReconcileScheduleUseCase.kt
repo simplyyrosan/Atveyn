@@ -43,6 +43,21 @@ class ReconcileScheduleUseCase @Inject constructor(
             val dayOfWeek = DateTimeUtils.dayOfWeekInt(date)
             val isHoliday = holidayRepository.isHoliday(dateStr)
 
+            if (isHoliday) {
+                // Holidays pause attendance: do not log or cancel classes; clear any unlogged pending scheduled sessions
+                val existingSessions = attendanceRepository.getSessionsForDateSync(dateStr)
+                for (session in existingSessions) {
+                    if (session.source == SessionSource.SCHEDULED &&
+                        (session.status == SessionStatus.PENDING ||
+                            (session.status == SessionStatus.CANCELLED && session.notes == "Holiday"))
+                    ) {
+                        alarmScheduler.cancelAlarm(session.id)
+                        attendanceRepository.deleteSession(session.id)
+                    }
+                }
+                continue
+            }
+
             val timetableEntries = timetableRepository.getEntriesForDaySync(dayOfWeek)
 
             // Remove any pending scheduled sessions that no longer belong to an active timetable entry
@@ -62,83 +77,62 @@ class ReconcileScheduleUseCase @Inject constructor(
                         startTime = entry.startTime
                     )
 
-                if (isHoliday) {
-                    if (existing == null) {
-                        attendanceRepository.saveSession(
-                            ClassSessionEntity(
-                                subjectId = entry.subjectId,
-                                timetableEntryId = entry.id,
-                                date = dateStr,
-                                startTime = entry.startTime,
-                                endTime = entry.endTime,
-                                status = SessionStatus.CANCELLED,
-                                source = SessionSource.SCHEDULED,
-                                notes = "Holiday"
-                            )
+                if (existing == null) {
+                    val newSessionId = attendanceRepository.saveSession(
+                        ClassSessionEntity(
+                            subjectId = entry.subjectId,
+                            timetableEntryId = entry.id,
+                            date = dateStr,
+                            startTime = entry.startTime,
+                            endTime = entry.endTime,
+                            status = SessionStatus.PENDING,
+                            source = SessionSource.SCHEDULED
                         )
-                        reconciledCount++
-                    } else if (existing.status == SessionStatus.PENDING) {
-                        attendanceRepository.updateStatus(existing.id, SessionStatus.CANCELLED)
-                        alarmScheduler.cancelAlarm(existing.id)
+                    )
+                    reconciledCount++
+
+                    // If today, schedule class-end alarm
+                    if (i == 0) {
+                        val createdSession = attendanceRepository.getSessionByIdSync(newSessionId)
+                        val subject = subjects[entry.subjectId]
+                        if (createdSession != null && subject != null) {
+                            alarmScheduler.scheduleClassEndAlarm(
+                                session = createdSession,
+                                subjectName = subject.name,
+                                subjectCode = subject.code
+                            )
+                        }
                     }
-                } else {
-                    if (existing == null) {
-                        val newSessionId = attendanceRepository.saveSession(
-                            ClassSessionEntity(
-                                subjectId = entry.subjectId,
-                                timetableEntryId = entry.id,
-                                date = dateStr,
-                                startTime = entry.startTime,
-                                endTime = entry.endTime,
-                                status = SessionStatus.PENDING,
-                                source = SessionSource.SCHEDULED
-                            )
+                } else if (existing.status == SessionStatus.PENDING) {
+                    // Entry was updated or time changed: update the session in place so no duplicate is created!
+                    val needsUpdate = existing.startTime != entry.startTime ||
+                            existing.endTime != entry.endTime ||
+                            existing.subjectId != entry.subjectId ||
+                            existing.timetableEntryId != entry.id
+
+                    val currentSession = if (needsUpdate) {
+                        val updated = existing.copy(
+                            subjectId = entry.subjectId,
+                            timetableEntryId = entry.id,
+                            startTime = entry.startTime,
+                            endTime = entry.endTime,
+                            updatedAt = System.currentTimeMillis()
                         )
-                        reconciledCount++
+                        attendanceRepository.updateSession(updated)
+                        updated
+                    } else {
+                        existing
+                    }
 
-                        // If today, schedule class-end alarm
-                        if (i == 0) {
-                            val createdSession = attendanceRepository.getSessionByIdSync(newSessionId)
-                            val subject = subjects[entry.subjectId]
-                            if (createdSession != null && subject != null) {
-                                alarmScheduler.scheduleClassEndAlarm(
-                                    session = createdSession,
-                                    subjectName = subject.name,
-                                    subjectCode = subject.code
-                                )
-                            }
-                        }
-                    } else if (existing.status == SessionStatus.PENDING) {
-                        // Entry was updated or time changed: update the session in place so no duplicate is created!
-                        val needsUpdate = existing.startTime != entry.startTime ||
-                                existing.endTime != entry.endTime ||
-                                existing.subjectId != entry.subjectId ||
-                                existing.timetableEntryId != entry.id
-
-                        val currentSession = if (needsUpdate) {
-                            val updated = existing.copy(
-                                subjectId = entry.subjectId,
-                                timetableEntryId = entry.id,
-                                startTime = entry.startTime,
-                                endTime = entry.endTime,
-                                updatedAt = System.currentTimeMillis()
+                    // Re-register alarm in case of time change or reboot for today
+                    if (i == 0) {
+                        val subject = subjects[entry.subjectId]
+                        if (subject != null) {
+                            alarmScheduler.scheduleClassEndAlarm(
+                                session = currentSession,
+                                subjectName = subject.name,
+                                subjectCode = subject.code
                             )
-                            attendanceRepository.updateSession(updated)
-                            updated
-                        } else {
-                            existing
-                        }
-
-                        // Re-register alarm in case of time change or reboot for today
-                        if (i == 0) {
-                            val subject = subjects[entry.subjectId]
-                            if (subject != null) {
-                                alarmScheduler.scheduleClassEndAlarm(
-                                    session = currentSession,
-                                    subjectName = subject.name,
-                                    subjectCode = subject.code
-                                )
-                            }
                         }
                     }
                 }

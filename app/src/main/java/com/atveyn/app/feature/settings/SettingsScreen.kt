@@ -51,7 +51,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -81,10 +83,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.text.style.TextOverflow
+import kotlin.math.roundToInt
 import com.atveyn.app.core.designsystem.components.GlassCard
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.AtveynThemePreset
@@ -116,6 +122,8 @@ fun SettingsScreen(
     val canExactAlarms = viewModel.canScheduleExactAlarms()
     val updateState by viewModel.updateState.collectAsState()
     val githubRepo by viewModel.githubRepo.collectAsState()
+    val cacheSizeBytes by viewModel.cacheSizeBytes.collectAsState()
+    val isClearingCache by viewModel.isClearingCache.collectAsState()
     val themeCustomization by ThemePreferences.state.collectAsState()
     val palette = AtveynTheme.palette
 
@@ -123,6 +131,7 @@ fun SettingsScreen(
     var showCustomColorDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
+        viewModel.refreshCacheSize()
         viewModel.message.collect { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         }
@@ -354,19 +363,37 @@ fun SettingsScreen(
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text("Default Target Threshold", fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
                             }
-                            Text(
-                                text = String.format(Locale.US, "%.0f%%", settings.defaultThreshold),
-                                fontFamily = JetBrainsMonoFamily,
-                                fontWeight = FontWeight.Bold,
-                                color = palette.accent
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = {
+                                        viewModel.setDefaultThreshold((settings.defaultThreshold - 1.0).coerceIn(0.0, 100.0))
+                                    },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(Icons.Default.Remove, contentDescription = "-1%", tint = palette.textSecondary, modifier = Modifier.size(16.dp))
+                                }
+                                Text(
+                                    text = String.format(Locale.US, "%.0f%%", settings.defaultThreshold),
+                                    fontFamily = JetBrainsMonoFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.accent,
+                                    modifier = Modifier.padding(horizontal = 6.dp)
+                                )
+                                IconButton(
+                                    onClick = {
+                                        viewModel.setDefaultThreshold((settings.defaultThreshold + 1.0).coerceIn(0.0, 100.0))
+                                    },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(Icons.Default.Add, contentDescription = "+1%", tint = palette.textSecondary, modifier = Modifier.size(16.dp))
+                                }
+                            }
                         }
 
                         Slider(
-                            value = settings.defaultThreshold.toFloat(),
-                            onValueChange = { viewModel.setDefaultThreshold(it.toDouble()) },
-                            valueRange = 50f..100f,
-                            steps = 9,
+                            value = settings.defaultThreshold.toFloat().coerceIn(0f, 100f),
+                            onValueChange = { viewModel.setDefaultThreshold(it.roundToInt().toDouble()) },
+                            valueRange = 0f..100f,
                             colors = SliderDefaults.colors(
                                 thumbColor = palette.accentFill,
                                 activeTrackColor = palette.accentFill,
@@ -374,7 +401,7 @@ fun SettingsScreen(
                             )
                         )
                         Text(
-                            text = "New subjects default to this threshold. You can also customize individual thresholds per subject.",
+                            text = "Default target (0% - 100%) for new subjects. Tap any subject's Target badge to set a custom individual threshold.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -629,17 +656,69 @@ fun SettingsScreen(
 
                             OutlinedButton(
                                 onClick = {
-                                    context.startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse("https://simplyyrosan.github.io/Atveyn/#presets")
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://simplyyrosan.github.io/Atveyn/?tab=presets#presets")
+                                            ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
                                         )
-                                    )
+                                    }
                                 },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Text("Explore Presets", fontSize = 12.5.sp)
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                        HorizontalDivider(color = palette.border)
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Cache & Storage Optimization",
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = palette.textPrimary,
+                                    fontSize = 14.sp
+                                )
+                                val cacheMb = cacheSizeBytes / (1024.0 * 1024.0)
+                                Text(
+                                    text = String.format(
+                                        Locale.US,
+                                        "Cached temp files & old installers: %.2f MB",
+                                        cacheMb
+                                    ),
+                                    fontFamily = JetBrainsMonoFamily,
+                                    fontSize = 11.sp,
+                                    color = palette.textSecondary
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            OutlinedButton(
+                                enabled = !isClearingCache,
+                                onClick = { viewModel.clearAppCache() },
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.CleaningServices,
+                                    contentDescription = null,
+                                    tint = palette.accent,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = if (isClearingCache) "Cleaning..." else "Clear Cache",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = palette.accent
+                                )
                             }
                         }
                     }

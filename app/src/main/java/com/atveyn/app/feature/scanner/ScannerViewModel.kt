@@ -9,6 +9,7 @@ import com.atveyn.app.core.database.entity.SubjectEntity
 import com.atveyn.app.core.database.entity.TimetableEntryEntity
 import com.atveyn.app.core.designsystem.theme.SubjectPalette
 import com.atveyn.app.core.util.ImageUtils
+import com.atveyn.app.domain.repository.SettingsRepository
 import com.atveyn.app.domain.repository.SubjectRepository
 import com.atveyn.app.domain.repository.TimetableRepository
 import com.atveyn.app.domain.usecase.ReconcileScheduleUseCase
@@ -22,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -29,7 +31,10 @@ import javax.inject.Inject
 sealed interface ScannerUiState {
     object Idle : ScannerUiState
     object Processing : ScannerUiState
-    data class Review(val entries: List<ParsedTimetableEntry>) : ScannerUiState
+    data class Review(
+        val entries: List<ParsedTimetableEntry>,
+        val errorMessage: String? = null
+    ) : ScannerUiState
     data class Error(val message: String) : ScannerUiState
     object Saved : ScannerUiState
 }
@@ -39,6 +44,7 @@ class ScannerViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val subjectRepository: SubjectRepository,
     private val timetableRepository: TimetableRepository,
+    private val settingsRepository: SettingsRepository,
     private val reconcileScheduleUseCase: ReconcileScheduleUseCase
 ) : ViewModel() {
 
@@ -152,13 +158,27 @@ class ScannerViewModel @Inject constructor(
 
     fun addEntry() {
         val current = _entries.value.toMutableList()
+        val last = current.lastOrNull()
+        val nextDay = last?.dayOfWeek ?: 1
+        val lastEndMin = last?.let { TimeNormalizer.timeToMinutes(it.endTime) }
+        val nextStart = if (lastEndMin != null && lastEndMin + 60 <= 23 * 60) {
+            String.format(java.util.Locale.US, "%02d:%02d", lastEndMin / 60, lastEndMin % 60)
+        } else {
+            "09:00"
+        }
+        val nextEndMin = (TimeNormalizer.timeToMinutes(nextStart) ?: (9 * 60)) + 60
+        val nextEnd = if (nextEndMin < 24 * 60) {
+            String.format(java.util.Locale.US, "%02d:%02d", nextEndMin / 60, nextEndMin % 60)
+        } else {
+            "23:59"
+        }
         current.add(
             ParsedTimetableEntry(
-                dayOfWeek = 1,
+                dayOfWeek = nextDay,
                 subjectName = "",
                 subjectCode = "",
-                startTime = "10:00",
-                endTime = "11:00",
+                startTime = nextStart,
+                endTime = nextEnd,
                 room = ""
             )
         )
@@ -178,19 +198,26 @@ class ScannerViewModel @Inject constructor(
     fun saveTimetable() {
         val itemsToSave = _entries.value.filter { it.subjectName.isNotBlank() }
         if (itemsToSave.isEmpty()) {
-            _uiState.value = ScannerUiState.Error("Please enter at least one valid subject name.")
+            _uiState.value = ScannerUiState.Review(
+                entries = _entries.value,
+                errorMessage = "Please enter at least one subject name before saving."
+            )
             return
         }
 
         val report = TimetableValidator.validateEntries(itemsToSave)
         if (!report.isValid) {
             val firstError = report.errors.firstOrNull()?.message ?: "Invalid timetable entries detected."
-            _uiState.value = ScannerUiState.Error("Cannot save: $firstError")
+            _uiState.value = ScannerUiState.Review(
+                entries = _entries.value,
+                errorMessage = "Cannot save: $firstError"
+            )
             return
         }
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                val defaultTarget = settingsRepository.getSettingsSync().defaultThreshold
                 val existingSubjects = subjectRepository.getAllSubjectsSync().toMutableList()
                 val subjectMap = mutableMapOf<String, Long>()
 
@@ -218,9 +245,9 @@ class ScannerViewModel @Inject constructor(
 
                         val newSubject = SubjectEntity(
                             name = item.subjectName.trim(),
-                            code = item.subjectCode.trim().ifEmpty { item.subjectName.take(4).uppercase() },
+                            code = item.subjectCode.trim().ifEmpty { item.subjectName.trim().take(4).uppercase() },
                             colorHex = colorHex,
-                            targetAttendancePercentage = 75.0
+                            targetAttendancePercentage = defaultTarget
                         )
                         subjectId = subjectRepository.saveSubject(newSubject)
                         if (nName.isNotEmpty()) subjectMap[nName] = subjectId
@@ -244,7 +271,10 @@ class ScannerViewModel @Inject constructor(
 
                 _uiState.value = ScannerUiState.Saved
             } catch (e: Exception) {
-                _uiState.value = ScannerUiState.Error("Failed to save timetable: ${e.localizedMessage}")
+                _uiState.value = ScannerUiState.Review(
+                    entries = _entries.value,
+                    errorMessage = "Failed to save timetable: ${e.localizedMessage}"
+                )
             }
         }
     }

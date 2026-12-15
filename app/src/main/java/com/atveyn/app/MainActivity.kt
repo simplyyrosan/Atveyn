@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.compose.rememberNavController
 import com.atveyn.app.core.database.AtveynDatabase
+import com.atveyn.app.core.designsystem.components.FormattedReleaseNotes
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.BrandViolet
 import com.atveyn.app.core.designsystem.theme.ThemeMode
@@ -132,13 +134,20 @@ class MainActivity : ComponentActivity() {
                 else -> ThemeMode.SYSTEM
             }
 
-            val startDestination = if (settings != null && !settings!!.hasCompletedOnboarding) {
-                NavRoutes.ONBOARDING
-            } else {
-                NavRoutes.HOME
+            var lockedStartDestination by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(settings) {
+                val loaded = settings ?: return@LaunchedEffect
+                if (lockedStartDestination == null) {
+                    lockedStartDestination = if (!loaded.hasCompletedOnboarding) {
+                        NavRoutes.ONBOARDING
+                    } else {
+                        NavRoutes.HOME
+                    }
+                }
             }
 
             LaunchedEffect(Unit) {
+                appUpdateManager.cleanupOldUpdates()
                 if (startupUpdateInfo == null) {
                     appUpdateManager.checkForUpdate().onSuccess { info ->
                         if (info.isUpdateAvailable &&
@@ -167,17 +176,20 @@ class MainActivity : ComponentActivity() {
             AtveynTheme(themeMode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
-                    AtveynNavHost(
-                        navController = navController,
-                        startDestination = startDestination,
-                        onCompleteOnboarding = {
-                            scope.launch {
-                                settingsRepository.setOnboardingCompleted(true)
-                            }
-                        },
-                        subjectRepository = subjectRepository,
-                        attendanceRepository = attendanceRepository
-                    )
+                    val resolvedStart = lockedStartDestination
+                    if (resolvedStart != null) {
+                        AtveynNavHost(
+                            navController = navController,
+                            startDestination = resolvedStart,
+                            onCompleteOnboarding = {
+                                scope.launch {
+                                    settingsRepository.setOnboardingCompleted(true)
+                                }
+                            },
+                            subjectRepository = subjectRepository,
+                            attendanceRepository = attendanceRepository
+                        )
+                    }
 
                     // Loading Dialog for Preset Deep Link
                     if (isFetchingPreset) {
@@ -305,7 +317,10 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = BrandViolet),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = AtveynTheme.palette.accentFill,
+                                        contentColor = AtveynTheme.palette.onAccentFill
+                                    ),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text("Apply Preset", color = Color.White, fontWeight = FontWeight.Bold)
@@ -324,7 +339,8 @@ class MainActivity : ComponentActivity() {
 
                     val updateDialogInfo = startupUpdateInfo
                     if (updateDialogInfo != null) {
-                        val accent = AtveynTheme.palette.accent
+                        val palette = AtveynTheme.palette
+                        val accent = palette.accent
                         AlertDialog(
                             onDismissRequest = {
                                 if (!isDownloadingStartupUpdate) {
@@ -332,6 +348,7 @@ class MainActivity : ComponentActivity() {
                                     startupUpdateInfo = null
                                 }
                             },
+                            containerColor = palette.surface,
                             title = {
                                 Column {
                                     Text(
@@ -342,12 +359,13 @@ class MainActivity : ComponentActivity() {
                                     )
                                     Text(
                                         text = "Atveyn Update Available",
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        color = palette.textPrimary
                                     )
                                     Text(
                                         text = "Installed: v${updateDialogInfo.currentVersion}",
                                         fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = palette.textSecondary
                                     )
                                 }
                             },
@@ -359,12 +377,10 @@ class MainActivity : ComponentActivity() {
                                         .verticalScroll(rememberScrollState()),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(
-                                        text = updateDialogInfo.releaseNotes.ifBlank {
+                                    FormattedReleaseNotes(
+                                        markdown = updateDialogInfo.releaseNotes.ifBlank {
                                             "A new stable version of Atveyn is available with improvements and bug fixes."
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
                                     )
                                     if (isDownloadingStartupUpdate) {
                                         Spacer(modifier = Modifier.height(6.dp))
@@ -412,8 +428,8 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = accent,
-                                        contentColor = contrastTextOn(accent)
+                                        containerColor = palette.accentFill,
+                                        contentColor = palette.onAccentFill
                                     ),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {

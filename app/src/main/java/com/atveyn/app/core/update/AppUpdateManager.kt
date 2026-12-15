@@ -131,6 +131,12 @@ class AppUpdateManager @Inject constructor(
             val safeVersion = version.replace(Regex("[^a-zA-Z0-9._-]"), "")
             val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
             val targetFile = File(updatesDir, "Atveyn-$safeVersion.apk")
+            // Prune any previously downloaded APK installers to prevent storage bloat
+            updatesDir.listFiles()?.forEach { old ->
+                if (old.name != targetFile.name) {
+                    old.delete()
+                }
+            }
 
             var currentUrl = downloadUrl
             var connection: HttpURLConnection
@@ -256,6 +262,34 @@ class AppUpdateManager @Inject constructor(
 
     fun isNewerVersion(remoteVersion: String, currentVersion: String): Boolean {
         return AppVersionComparator.isNewerVersion(remoteVersion, currentVersion)
+    }
+
+    /**
+     * Cleans up old downloaded update APKs and stale scanner/PDF temp files (> 24h)
+     * so long-term storage stays minimal.
+     */
+    fun cleanupOldUpdates() {
+        try {
+            val currentVer = getAppVersionName(context).trim()
+            val updatesDir = File(context.cacheDir, "updates")
+            if (updatesDir.exists()) {
+                updatesDir.listFiles()?.forEach { file ->
+                    val fileVer = file.name.removePrefix("Atveyn-").removeSuffix(".apk")
+                    if (file.isFile && (fileVer.equals(currentVer, ignoreCase = true) || !isNewerVersion(fileVer, currentVer))) {
+                        file.delete()
+                    }
+                }
+            }
+            val cutoffMs = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+            context.cacheDir.listFiles()?.forEach { file ->
+                if (file.isFile &&
+                    (file.name.startsWith("scan_") || file.name.startsWith("temp_render_")) &&
+                    file.lastModified() < cutoffMs
+                ) {
+                    file.delete()
+                }
+            }
+        } catch (_: Exception) {}
     }
 
     companion object {

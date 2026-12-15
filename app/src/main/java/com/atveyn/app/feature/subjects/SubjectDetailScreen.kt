@@ -78,7 +78,7 @@ import com.atveyn.app.core.designsystem.components.ClockTimePickerDialog
 import com.atveyn.app.core.designsystem.components.GlassCard
 import com.atveyn.app.core.designsystem.components.SessionStatusBadge
 import com.atveyn.app.core.designsystem.components.StatusBadge
-import com.atveyn.app.core.designsystem.theme.Indigo500
+import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.StatusAmber
 import com.atveyn.app.core.designsystem.theme.StatusCancelled
 import com.atveyn.app.core.designsystem.theme.StatusGreen
@@ -107,7 +107,10 @@ fun SubjectDetailScreen(
     val sessions by attendanceRepository.getSessionsForSubject(subjectId).collectAsState(initial = emptyList())
     val scheduledDays by viewModel.getScheduledDaysForSubject(subjectId).collectAsState(initial = emptySet())
 
+    val defaultThreshold by viewModel.defaultThreshold.collectAsState()
+    val palette = AtveynTheme.palette
     var showEditDialog by remember { mutableStateOf(false) }
+    var showThresholdDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showAddPastClassDialog by remember { mutableStateOf(false) }
     var prefillDateForAddDialog by remember { mutableStateOf(DateTimeUtils.todayDate()) }
@@ -174,7 +177,8 @@ fun SubjectDetailScreen(
                             text = currentSubject.name,
                             fontWeight = FontWeight.Bold,
                             fontSize = 19.sp,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         if (currentSubject.code.isNotBlank() && currentSubject.code != currentSubject.name) {
                             Text(
@@ -466,11 +470,22 @@ fun SubjectDetailScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Text(
-                                    text = "Target: ${String.format(Locale.US, "%.0f%%", currentSubject.targetAttendancePercentage)}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(palette.accentSoft)
+                                        .border(1.dp, palette.accentBorder, RoundedCornerShape(8.dp))
+                                        .clickable { showThresholdDialog = true }
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    Text(
+                                        text = "Target: ${String.format(Locale.US, "%.0f%%", currentSubject.targetAttendancePercentage)} • Edit",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = palette.accent
+                                    )
+                                }
                             }
 
                             StatusBadge(status = status)
@@ -524,7 +539,7 @@ fun SubjectDetailScreen(
                                     MonthlyStatChip(
                                         label = "Conducted",
                                         count = conducted,
-                                        color = Indigo500
+                                        color = palette.accent
                                     )
                                 }
                             }
@@ -670,7 +685,7 @@ fun SubjectDetailScreen(
                                 MonthlyStatChip(
                                     label = "Conducted",
                                     count = monthConducted,
-                                    color = Indigo500
+                                    color = palette.accent
                                 )
                             }
 
@@ -776,9 +791,23 @@ fun SubjectDetailScreen(
         )
     }
 
+    if (showThresholdDialog) {
+        SubjectThresholdDialog(
+            subjectName = currentSubject.name,
+            currentThreshold = currentSubject.targetAttendancePercentage,
+            defaultThreshold = defaultThreshold,
+            onDismiss = { showThresholdDialog = false },
+            onConfirm = { newThreshold ->
+                viewModel.updateSubjectThreshold(currentSubject.id, newThreshold)
+                showThresholdDialog = false
+            }
+        )
+    }
+
     if (showEditDialog) {
         AddEditSubjectDialog(
             editingSubject = currentSubject,
+            defaultThreshold = defaultThreshold,
             onDismiss = { showEditDialog = false },
             onConfirm = { name, code, color, threshold ->
                 viewModel.updateSubject(
@@ -1289,6 +1318,7 @@ fun AddPastClassDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, String, String, SessionStatus) -> Unit
 ) {
+    val palette = AtveynTheme.palette
     var date by remember { mutableStateOf(initialDate) }
     var startTime by remember { mutableStateOf("09:00") }
     var endTime by remember { mutableStateOf("10:00") }
@@ -1334,7 +1364,7 @@ fun AddPastClassDialog(
                                     Icons.Default.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Indigo500
+                                    tint = palette.accent
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -1366,7 +1396,7 @@ fun AddPastClassDialog(
                                     Icons.Default.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Indigo500
+                                    tint = palette.accent
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -1386,14 +1416,14 @@ fun AddPastClassDialog(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (isSelected) Indigo500 else MaterialTheme.colorScheme.surfaceVariant)
+                                .background(if (isSelected) palette.accentFill else MaterialTheme.colorScheme.surfaceVariant)
                                 .clickable { status = s }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
                             Text(
                                 text = s.name,
                                 fontSize = 12.sp,
-                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
+                                color = if (isSelected) palette.onAccentFill else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -1403,9 +1433,9 @@ fun AddPastClassDialog(
         confirmButton = {
             Button(
                 onClick = { onConfirm(date.trim(), startTime.trim(), endTime.trim(), status) },
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo500)
+                colors = ButtonDefaults.buttonColors(containerColor = palette.accentFill)
             ) {
-                Text("Log Class")
+                Text("Log Class", color = palette.onAccentFill)
             }
         },
         dismissButton = {

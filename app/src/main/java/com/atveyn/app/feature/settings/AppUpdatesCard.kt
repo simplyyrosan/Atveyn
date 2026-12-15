@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.atveyn.app.core.designsystem.components.FormattedReleaseNotes
 import com.atveyn.app.core.designsystem.components.GlassCard
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
@@ -258,11 +259,8 @@ fun AppUpdatesCard(
 
                         if (info.releaseNotes.isNotBlank()) {
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = info.releaseNotes.trim(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 6
+                            FormattedReleaseNotes(
+                                markdown = info.releaseNotes.trim()
                             )
                         }
 

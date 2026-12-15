@@ -1,5 +1,7 @@
 package com.atveyn.app.feature.navigation
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -7,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -64,18 +67,35 @@ fun AtveynNavHost(
                 .haze(state = hazeState)
         ) {
             composable(NavRoutes.ONBOARDING) {
+                val context = LocalContext.current
                 OnboardingScreen(
                     onComplete = { startWithScan ->
                         onCompleteOnboarding(startWithScan)
                         if (startWithScan) {
-                            navController.navigate(NavRoutes.HOME) {
+                            navController.navigate(NavRoutes.SCANNER) {
                                 popUpTo(NavRoutes.ONBOARDING) { inclusive = true }
+                                launchSingleTop = true
                             }
-                            navController.navigate(NavRoutes.SCANNER)
                         } else {
                             navController.navigate(NavRoutes.HOME) {
                                 popUpTo(NavRoutes.ONBOARDING) { inclusive = true }
+                                launchSingleTop = true
                             }
+                        }
+                    },
+                    onOpenPresets = {
+                        onCompleteOnboarding(false)
+                        navController.navigate(NavRoutes.HOME) {
+                            popUpTo(NavRoutes.ONBOARDING) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://simplyyrosan.github.io/Atveyn/?tab=presets#presets")
+                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
                         }
                     }
                 )
@@ -135,10 +155,16 @@ fun AtveynNavHost(
                 val viewModel: ScannerViewModel = hiltViewModel()
                 ScannerScreen(
                     viewModel = viewModel,
-                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateBack = {
+                        if (!navController.popBackStack()) {
+                            navController.navigate(NavRoutes.HOME) {
+                                launchSingleTop = true
+                            }
+                        }
+                    },
                     onTimetableSaved = {
                         navController.navigate(NavRoutes.HOME) {
-                            popUpTo(navController.graph.findStartDestination().id) {
+                            popUpTo(NavRoutes.HOME) {
                                 inclusive = false
                             }
                             launchSingleTop = true
