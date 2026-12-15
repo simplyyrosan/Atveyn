@@ -2335,3 +2335,74 @@ footer {
     display: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Website Section Tabs (Desktop & Mobile)
+   -------------------------------------------------------------------------- */
+.site-tabs-wrap {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(8, 9, 12, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.site-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.site-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.site-tab {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted, #9aa3b2);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.site-tab:hover {
+  color: #ffffff;
+  border-color: rgba(181, 243, 109, 0.35);
+}
+
+.site-tab.active {
+  background: rgba(181, 243, 109, 0.14);
+  color: #B5F36D;
+  border-color: rgba(181, 243, 109, 0.45);
+}
+
+body.tabs-ready [data-tab] {
+  display: none;
+}
+
+body.tabs-ready [data-tab].tab-active {
+  display: block;
+  animation: tabFadeIn 0.24s ease-out;
+}
+
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

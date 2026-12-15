@@ -37,7 +37,7 @@
   <link rel="apple-touch-icon" href="./atveyn-favicon.png" />
   <link rel="manifest" href="./site.webmanifest" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="https://simplyyrosan.github.io/Atveyn/sitemap.xml" />
-  <link rel="stylesheet" href="styles.css?v=181-1" />
+  <link rel="stylesheet" href="styles.css?v=182-tabs" />
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -119,20 +119,32 @@
         <span>Atveyn</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#preview">Quick Look</a>
-        <a href="#presets">Presets</a>
-        <a href="#features">Features</a>
-        <a href="#install">Download</a>
-        <a href="#changelog">Changelog</a>
-        <a href="#faq">FAQ</a>
+        <a href="#overview" data-tab-target="overview">Overview</a>
+        <a href="#preview" data-tab-target="preview">Quick Look</a>
+        <a href="#presets" data-tab-target="presets">Presets</a>
+        <a href="#features" data-tab-target="features">Features</a>
+        <a href="#install" data-tab-target="install">Download</a>
+        <a href="#changelog" data-tab-target="changelog">Changelog</a>
+        <a href="#faq" data-tab-target="faq">FAQ</a>
         <a href="https://github.com/simplyyrosan/Atveyn/releases/latest/download/app-universal-foss-release.apk" class="btn btn-primary btn-magnetic" style="padding: 8px 18px; font-size: 0.86rem;">Download APK</a>
       </nav>
+    </div>
+    <div class="site-tabs-wrap">
+      <div class="container site-tabs" role="tablist" aria-label="Website Sections">
+        <button type="button" class="site-tab active" role="tab" data-tab-target="overview" aria-selected="true">Overview</button>
+        <button type="button" class="site-tab" role="tab" data-tab-target="preview" aria-selected="false">Quick Look</button>
+        <button type="button" class="site-tab" role="tab" data-tab-target="presets" aria-selected="false">Presets</button>
+        <button type="button" class="site-tab" role="tab" data-tab-target="features" aria-selected="false">Features</button>
+        <button type="button" class="site-tab" role="tab" data-tab-target="install" aria-selected="false">Download</button>
+        <button type="button" class="site-tab" role="tab" data-tab-target="changelog" aria-selected="false">Changelog</button>
+        <button type="button" class="site-tab" role="tab" data-tab-target="faq" aria-selected="false">FAQ</button>
+      </div>
     </div>
   </header>
 
   <main id="top" class="container">
     <!-- Hero Section -->
-    <section class="hero">
+    <section id="overview" class="hero tab-active" data-tab="overview">
       <div class="hero-grid">
         <div>
           <div class="status-pill">
@@ -280,7 +292,7 @@
     </section>
 
     <!-- Quick Look Showcase (Nothing Dot-Matrix + Real App Screenshots) -->
-    <section id="preview" class="section">
+    <section id="preview" class="section" data-tab="preview">
       <div class="section-header reveal">
         <div class="telemetry-kicker">01 // FEATURE SHOWCASE</div>
         <h2>Dot-Matrix Telemetry, Live on Device</h2>
@@ -573,7 +585,7 @@
     </section>
 
     <!-- Community Timetable Presets Library -->
-    <section id="presets" class="section">
+    <section id="presets" class="section" data-tab="presets">
       <div class="section-header reveal">
         <h2>Timetable Presets</h2>
         <p>Community-curated schedules stored in <code>simplyyrosan/atveyn-preset</code>. Preview weekly classes or apply directly in the app &mdash; subjects &amp; timings only.</p>
@@ -592,7 +604,7 @@
     </section>
 
     <!-- Nothing-Style Dot-Matrix System Modules -->
-    <section id="features" class="section">
+    <section id="features" class="section" data-tab="features">
       <div class="section-header reveal">
         <div class="telemetry-kicker">03 // SYSTEM MODULES</div>
         <h2>Built Like Telemetry Hardware</h2>
@@ -684,7 +696,7 @@
     </section>
 
     <!-- Privacy-First Architecture Section -->
-    <section id="privacy" class="section">
+    <section id="privacy" class="section tab-active" data-tab="overview">
       <div class="section-header reveal">
         <h2>Offline-First &amp; Private by Design</h2>
         <p>Your academic schedule belongs on your phone &mdash; never on an ad network or third-party server.</p>
@@ -709,7 +721,7 @@
     </section>
 
     <!-- Choose Your Download & Install -->
-    <section id="install" class="section">
+    <section id="install" class="section" data-tab="install">
       <div class="section-header reveal">
         <div class="telemetry-kicker">04 // DOWNLOADS</div>
         <h2>Choose Your Version</h2>
@@ -755,7 +767,7 @@
     </section>
 
     <!-- Full Version-by-Version Changelog -->
-    <section id="changelog" class="section">
+    <section id="changelog" class="section" data-tab="changelog">
       <div class="section-header reveal">
         <div class="telemetry-kicker">05 // CHANGELOG</div>
         <h2>Full Version History</h2>
@@ -906,7 +918,7 @@
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="section">
+    <section id="faq" class="section" data-tab="faq">
       <div class="section-header reveal">
         <h2>Frequently Asked Questions</h2>
       </div>
@@ -997,6 +1009,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=181-1"></script>
+  <script src="app.js?v=182-tabs"></script>
 </body>
 </html>
