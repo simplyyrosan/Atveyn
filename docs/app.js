@@ -870,106 +870,14 @@ document.addEventListener("DOMContentLoaded", () => {
   loadPresets();
 })();
 
-// --------------------------------------------------------------------------
-// 6. Website Section Tabs & Deep-Link Routing (?tab=presets / #presets)
-// --------------------------------------------------------------------------
-(function initWebsiteTabs() {
-  const TAB_ALIASES = {
-    "": "overview",
-    top: "overview",
-    hero: "overview",
-    overview: "overview",
-    privacy: "overview",
-    preview: "preview",
-    presets: "presets",
-    features: "features",
-    install: "install",
-    download: "install",
-    changelog: "changelog",
-    faq: "faq"
-  };
-
-  function resolveTabId(raw) {
-    const clean = String(raw || "").replace(/^#/, "").trim().toLowerCase();
-    return TAB_ALIASES[clean] || null;
+// Ensure deep links like ?tab=presets#presets scroll accurately without layout shift
+window.addEventListener("load", () => {
+  const params = new URLSearchParams(window.location.search);
+  const targetId = params.get("tab") || window.location.hash.replace(/^#/, "");
+  if (!targetId) return;
+  const el = document.getElementById(targetId);
+  if (el) {
+    document.querySelectorAll(".reveal").forEach((r) => r.classList.add("revealed"));
+    setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
   }
-
-  function runTabInit() {
-    const sections = document.querySelectorAll("[data-tab]");
-    const tabBtns = document.querySelectorAll(".site-tab[data-tab-target]");
-    const navLinks = document.querySelectorAll(".nav-links a[data-tab-target]");
-    if (!sections.length || !tabBtns.length) return;
-
-    document.body.classList.add("tabs-ready");
-
-    function switchTab(rawTarget, updateUrl = true, scrollToTop = true) {
-      const tabId = resolveTabId(rawTarget) || "overview";
-
-      sections.forEach((sec) => {
-        const isActive = sec.getAttribute("data-tab") === tabId;
-        sec.classList.toggle("tab-active", isActive);
-        if (isActive) {
-          sec.querySelectorAll(".reveal").forEach((el) => el.classList.add("revealed"));
-        }
-      });
-
-      tabBtns.forEach((btn) => {
-        const active = btn.getAttribute("data-tab-target") === tabId;
-        btn.classList.toggle("active", active);
-        btn.setAttribute("aria-selected", String(active));
-        if (active) {
-          btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-        }
-      });
-
-      navLinks.forEach((link) => {
-        link.classList.toggle("active", link.getAttribute("data-tab-target") === tabId);
-      });
-
-      if (updateUrl) {
-        const nextHash = `#${tabId}`;
-        if (window.location.hash !== nextHash) {
-          history.replaceState(null, "", nextHash);
-        }
-      }
-
-      if (scrollToTop) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }
-
-    tabBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        switchTab(btn.getAttribute("data-tab-target"), true, true);
-      });
-    });
-
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-      anchor.addEventListener("click", (e) => {
-        const href = anchor.getAttribute("href");
-        const mapped = resolveTabId(href);
-        if (mapped) {
-          e.preventDefault();
-          switchTab(mapped, true, true);
-        }
-      });
-    });
-
-    const params = new URLSearchParams(window.location.search);
-    const initialTab = resolveTabId(params.get("tab")) || resolveTabId(window.location.hash) || "overview";
-    switchTab(initialTab, false, false);
-
-    window.addEventListener("hashchange", () => {
-      const hashTab = resolveTabId(window.location.hash);
-      if (hashTab) {
-        switchTab(hashTab, false, true);
-      }
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runTabInit);
-  } else {
-    runTabInit();
-  }
-})();
+});
