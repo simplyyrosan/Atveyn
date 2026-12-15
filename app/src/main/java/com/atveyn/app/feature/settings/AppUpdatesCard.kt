@@ -550,9 +550,21 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.82",
+        version = "1.83",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Guided Onboarding & Animated Ring: Rebuilt 4-page onboarding with stationary card container, HomeScreen-style animated concentric dot-matrix ring, Light/Dark emblem polish, and working Scan OCR & Open Presets links.",
+            "Holiday Calendar & Pause Mode: Rebuilt Holidays with full theme support, interactive monthly calendar, DatePicker/DateRangePicker dialogs, HomeScreen Holiday banner, and true attendance pausing (no cancelled/logged holiday classes).",
+            "0%–100% Per-Subject Targets: Expanded target slider to 0%–100% and added 1-tap per-subject target editing in Subjects & Subject Detail.",
+            "Storage & Cache Optimizer: Added automatic cleanup of stale update APKs and temp PDF renders, SQLite WAL compaction, and Clear Cache in Settings.",
+            "Fixed: Long subject name layout truncation, Scanner/Manual Entry theme & UX, and Markdown formatting in update popups."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.82",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Startup Release Update Popup: Automatically checks for new main releases on app launch with separated What's New & Bug Fixes, Update Now, Remind Me Later (24h snooze), and Skip.",
             "Exact ABI In-App Updater: Universal installs always update to Universal; ARM64 installs always update to ARM64.",
