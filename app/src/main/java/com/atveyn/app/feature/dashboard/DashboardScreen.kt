@@ -565,15 +565,74 @@ fun DashboardScreen(
                         }
                     }
                     Text(
-                        text = if (uiState.isAttendancePaused) "Paused" else "Reminders on",
+                        text = when {
+                            uiState.todayHoliday != null -> "Holiday • Paused"
+                            uiState.isAttendancePaused -> "Paused"
+                            else -> "Reminders on"
+                        },
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (uiState.isAttendancePaused) palette.accent else palette.textSecondary,
+                        color = if (uiState.todayHoliday != null || uiState.isAttendancePaused) palette.accent else palette.textSecondary,
                         maxLines = 1
                     )
                 }
             }
 
-            if (uiState.todayClasses.isEmpty()) {
+            if (uiState.todayHoliday != null) {
+                item {
+                    val holiday = uiState.todayHoliday!!
+                    GlassCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, palette.accentBorder, RoundedCornerShape(18.dp)),
+                        backgroundColor = palette.accentSoft
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onNavigateToHolidays() }
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(palette.accentFill.copy(alpha = 0.18f))
+                                    .border(1.dp, palette.accentBorder, RoundedCornerShape(12.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.DateRange,
+                                    contentDescription = "Holiday",
+                                    tint = palette.accent,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "HOLIDAY • ${holiday.name.ifBlank { "Day Off" }.uppercase()}",
+                                    fontFamily = JetBrainsMonoFamily,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.accent,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(3.dp))
+                                Text(
+                                    text = "Attendance is paused today. Scheduled classes are not logged.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.textSecondary,
+                                    lineHeight = 16.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (uiState.todayClasses.isEmpty() && uiState.todayHoliday == null) {
                 item {
                     GlassCard(modifier = Modifier.fillMaxWidth()) {
                         Column(

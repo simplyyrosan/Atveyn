@@ -93,7 +93,7 @@ fun AtveynNavHost(
                             context.startActivity(
                                 Intent(
                                     Intent.ACTION_VIEW,
-                                    Uri.parse("https://simplyyrosan.github.io/Atveyn/#presets")
+                                    Uri.parse("https://simplyyrosan.github.io/Atveyn/?tab=presets#presets")
                                 ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             )
                         }

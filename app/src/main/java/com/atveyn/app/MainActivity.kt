@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.compose.rememberNavController
 import com.atveyn.app.core.database.AtveynDatabase
+import com.atveyn.app.core.designsystem.components.FormattedReleaseNotes
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.BrandViolet
 import com.atveyn.app.core.designsystem.theme.ThemeMode
@@ -338,7 +339,8 @@ class MainActivity : ComponentActivity() {
 
                     val updateDialogInfo = startupUpdateInfo
                     if (updateDialogInfo != null) {
-                        val accent = AtveynTheme.palette.accent
+                        val palette = AtveynTheme.palette
+                        val accent = palette.accent
                         AlertDialog(
                             onDismissRequest = {
                                 if (!isDownloadingStartupUpdate) {
@@ -346,6 +348,7 @@ class MainActivity : ComponentActivity() {
                                     startupUpdateInfo = null
                                 }
                             },
+                            containerColor = palette.surface,
                             title = {
                                 Column {
                                     Text(
@@ -356,12 +359,13 @@ class MainActivity : ComponentActivity() {
                                     )
                                     Text(
                                         text = "Atveyn Update Available",
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        color = palette.textPrimary
                                     )
                                     Text(
                                         text = "Installed: v${updateDialogInfo.currentVersion}",
                                         fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = palette.textSecondary
                                     )
                                 }
                             },
@@ -373,12 +377,10 @@ class MainActivity : ComponentActivity() {
                                         .verticalScroll(rememberScrollState()),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(
-                                        text = updateDialogInfo.releaseNotes.ifBlank {
+                                    FormattedReleaseNotes(
+                                        markdown = updateDialogInfo.releaseNotes.ifBlank {
                                             "A new stable version of Atveyn is available with improvements and bug fixes."
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
                                     )
                                     if (isDownloadingStartupUpdate) {
                                         Spacer(modifier = Modifier.height(6.dp))
@@ -426,8 +428,8 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = accent,
-                                        contentColor = contrastTextOn(accent)
+                                        containerColor = palette.accentFill,
+                                        contentColor = palette.onAccentFill
                                     ),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {

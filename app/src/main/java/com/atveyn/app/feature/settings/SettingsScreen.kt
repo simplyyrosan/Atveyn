@@ -656,12 +656,14 @@ fun SettingsScreen(
 
                             OutlinedButton(
                                 onClick = {
-                                    context.startActivity(
-                                        Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse("https://simplyyrosan.github.io/Atveyn/#presets")
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://simplyyrosan.github.io/Atveyn/?tab=presets#presets")
+                                            ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
                                         )
-                                    )
+                                    }
                                 },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp)
