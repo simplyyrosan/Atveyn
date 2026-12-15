@@ -39,6 +39,10 @@ html {
   overflow-x: clip;
 }
 
+section[id] {
+  scroll-margin-top: 84px;
+}
+
 body {
   font-family: var(--font-body);
   background-color: var(--bg);

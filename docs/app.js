@@ -870,14 +870,40 @@ document.addEventListener("DOMContentLoaded", () => {
   loadPresets();
 })();
 
-// Ensure deep links like ?tab=presets#presets scroll accurately without layout shift
-window.addEventListener("load", () => {
+// Ensure deep links like ?tab=presets#presets land directly on the target section on phone & desktop
+(function initDeepLinkScroll() {
   const params = new URLSearchParams(window.location.search);
   const targetId = params.get("tab") || window.location.hash.replace(/^#/, "");
   if (!targetId) return;
-  const el = document.getElementById(targetId);
-  if (el) {
+
+  let userInteracted = false;
+  const markInteracted = () => { userInteracted = true; };
+  window.addEventListener("touchstart", markInteracted, { passive: true, once: true });
+  window.addEventListener("wheel", markInteracted, { passive: true, once: true });
+
+  function jumpToTarget() {
+    if (userInteracted) return;
+    const el = document.getElementById(targetId);
+    if (!el) return;
     document.querySelectorAll(".reveal").forEach((r) => r.classList.add("revealed"));
-    setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    const headerOffset = 84;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset);
+    window.scrollTo({ top, behavior: "auto" });
   }
-});
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      jumpToTarget();
+      setTimeout(jumpToTarget, 250);
+      setTimeout(jumpToTarget, 700);
+    });
+  } else {
+    jumpToTarget();
+    setTimeout(jumpToTarget, 250);
+    setTimeout(jumpToTarget, 700);
+  }
+  window.addEventListener("load", () => {
+    jumpToTarget();
+    setTimeout(jumpToTarget, 150);
+  });
+})();
