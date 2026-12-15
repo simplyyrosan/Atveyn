@@ -1,7 +1,13 @@
 package com.atveyn.app.feature.onboarding
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -41,9 +47,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +72,8 @@ import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
 import kotlinx.coroutines.launch
 import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sin
 
 private data class OnboardingStep(
@@ -186,199 +197,246 @@ fun OnboardingScreen(
             }
         }
 
-        // Smooth HorizontalPager Walkthrough
-        HorizontalPager(
-            state = pagerState,
+        // Stationary GlassCard container — dot-matrix ring animates & only inner content slides
+        Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
-            beyondBoundsPageCount = 1
-        ) { pageIdx ->
-            val item = pages[pageIdx]
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = 8.dp),
-                verticalArrangement = Arrangement.Center
-            ) {
-                GlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 22.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            var ringRevealed by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { ringRevealed = true }
+
+            val targetRingFraction = if (ringRevealed) {
+                (currentPage + 1).toFloat() / pages.size.toFloat()
+            } else {
+                0f
+            }
+            val animatedRingFraction by animateFloatAsState(
+                targetValue = targetRingFraction,
+                animationSpec = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+                label = "onboarding_dot_ring_progress"
+            )
+
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Concentric Dot-Matrix Ring (HomeScreen loading animation) + Emblem
+                    Box(
+                        modifier = Modifier.size(112.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        // Dot-Matrix Ring + High-Contrast Logo / Icon Emblem
-                        Box(
-                            modifier = Modifier.size(104.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val trackColor = palette.textPrimary.copy(alpha = 0.14f)
-                            val dotFillColor = palette.accentFill
-                            Canvas(modifier = Modifier.fillMaxSize()) {
-                                val cx = size.width / 2f
-                                val cy = size.height / 2f
-                                val outerR = size.minDimension * 0.45f
-                                val totalDots = 24
-                                val litDots = ((pageIdx + 1) * totalDots) / pages.size
-                                for (i in 0 until totalDots) {
-                                    val angle = Math.toRadians((i.toDouble() / totalDots) * 360.0 - 90.0)
-                                    val x = cx + (cos(angle) * outerR).toFloat()
-                                    val y = cy + (sin(angle) * outerR).toFloat()
-                                    drawCircle(
-                                        color = if (i < litDots) dotFillColor else trackColor,
-                                        radius = 2.3.dp.toPx(),
-                                        center = Offset(x, y)
-                                    )
-                                }
+                        val trackColor = if (palette.isDark) Color(0xFF232734) else Color(0xFFDDE3EC)
+                        val dotFillColor = palette.accentFill
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val cx = size.width / 2f
+                            val cy = size.height / 2f
+                            val outerR = (size.minDimension / 2f) - 4.dp.toPx()
+                            val innerR = outerR - 8.dp.toPx()
+
+                            val outerDots = 36
+                            val innerDots = 24
+                            val activeOuterCount = (animatedRingFraction * outerDots).roundToInt()
+                            val activeInnerCount = (animatedRingFraction * innerDots).roundToInt()
+
+                            val outerDotR = 2.2.dp.toPx()
+                            val innerDotR = 1.6.dp.toPx()
+
+                            for (i in 0 until outerDots) {
+                                val angle = Math.toRadians(-90.0 + (360.0 / outerDots) * i)
+                                val x = cx + (cos(angle) * outerR).toFloat()
+                                val y = cy + (sin(angle) * outerR).toFloat()
+                                drawCircle(
+                                    color = if (i < activeOuterCount) dotFillColor else trackColor,
+                                    radius = outerDotR,
+                                    center = Offset(x, y)
+                                )
                             }
 
-                            // Clean surface emblem with subtle drop shadow & themed outline in Light mode
-                            val emblemBg = if (palette.isDark) palette.surfaceHighlight else Color.White
-                            val emblemBorder = if (palette.isDark) palette.accentBorder else palette.accent.copy(alpha = 0.55f)
-                            val logoTint = if (palette.isDark) palette.accentFill else palette.accent
-                            Box(
-                                modifier = Modifier
-                                    .size(72.dp)
-                                    .then(
-                                        if (!palette.isDark) {
-                                            Modifier.shadow(
-                                                elevation = 10.dp,
-                                                shape = CircleShape,
-                                                ambientColor = palette.accent.copy(alpha = 0.25f),
-                                                spotColor = palette.accent.copy(alpha = 0.22f)
-                                            )
-                                        } else Modifier
-                                    )
-                                    .clip(CircleShape)
-                                    .background(emblemBg)
-                                    .border(1.5.dp, emblemBorder, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (item.icon == null) {
+                            for (i in 0 until innerDots) {
+                                val angle = Math.toRadians(-90.0 + (360.0 / innerDots) * i)
+                                val x = cx + (cos(angle) * innerR).toFloat()
+                                val y = cy + (sin(angle) * innerR).toFloat()
+                                drawCircle(
+                                    color = if (i < activeInnerCount) dotFillColor.copy(alpha = 0.65f) else trackColor.copy(alpha = 0.55f),
+                                    radius = innerDotR,
+                                    center = Offset(x, y)
+                                )
+                            }
+                        }
+
+                        // Clean surface emblem with subtle drop shadow & themed outline in Light mode
+                        val emblemBg = if (palette.isDark) palette.surfaceHighlight else Color.White
+                        val emblemBorder = if (palette.isDark) palette.accentBorder else palette.accent.copy(alpha = 0.55f)
+                        val logoTint = if (palette.isDark) palette.accentFill else palette.accent
+                        Box(
+                            modifier = Modifier
+                                .size(70.dp)
+                                .then(
+                                    if (!palette.isDark) {
+                                        Modifier.shadow(
+                                            elevation = 10.dp,
+                                            shape = CircleShape,
+                                            ambientColor = palette.accent.copy(alpha = 0.25f),
+                                            spotColor = palette.accent.copy(alpha = 0.22f)
+                                        )
+                                    } else Modifier
+                                )
+                                .clip(CircleShape)
+                                .background(emblemBg)
+                                .border(1.5.dp, emblemBorder, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AnimatedContent(
+                                targetState = pages[currentPage],
+                                transitionSpec = {
+                                    fadeIn(tween(220)) togetherWith fadeOut(tween(180))
+                                },
+                                label = "onboarding_emblem"
+                            ) { activeItem ->
+                                if (activeItem.icon == null) {
                                     Image(
                                         painter = painterResource(id = R.drawable.ic_atveyn_logo),
                                         contentDescription = "Atveyn Logo",
                                         colorFilter = ColorFilter.tint(logoTint),
-                                        modifier = Modifier.size(40.dp)
+                                        modifier = Modifier.size(38.dp)
                                     )
                                 } else {
                                     Icon(
-                                        imageVector = item.icon,
+                                        imageVector = activeItem.icon,
                                         contentDescription = null,
                                         tint = logoTint,
-                                        modifier = Modifier.size(32.dp)
+                                        modifier = Modifier.size(30.dp)
                                     )
                                 }
                             }
                         }
+                    }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
 
-                        Text(
-                            text = item.title,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            color = palette.textPrimary
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Text(
-                            text = item.subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = palette.textSecondary,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 18.sp
-                        )
-
-                        Spacer(modifier = Modifier.height(18.dp))
-
-                        // Guided "How It Works" Step List
+                    // Slide only the inner card content
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxWidth(),
+                        beyondBoundsPageCount = 1
+                    ) { pageIdx ->
+                        val item = pages[pageIdx]
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            item.steps.forEach { step ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(palette.surfaceHighlight)
-                                        .border(1.dp, palette.border, RoundedCornerShape(14.dp))
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.Top
-                                ) {
-                                    Box(
+                            Text(
+                                text = item.title,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                color = palette.textPrimary
+                            )
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Text(
+                                text = item.subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.textSecondary,
+                                textAlign = TextAlign.Center,
+                                lineHeight = 18.sp
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            // Guided "How It Works" Step List
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                item.steps.forEach { step ->
+                                    Row(
                                         modifier = Modifier
-                                            .size(24.dp)
-                                            .clip(CircleShape)
-                                            .background(palette.accentSoft)
-                                            .border(1.dp, palette.accentBorder, CircleShape),
-                                        contentAlignment = Alignment.Center
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(palette.surfaceHighlight)
+                                            .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.Top
                                     ) {
-                                        Text(
-                                            text = step.number,
-                                            fontFamily = JetBrainsMonoFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 10.sp,
-                                            color = palette.accent
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = step.title,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = palette.textPrimary
-                                        )
-                                        Text(
-                                            text = step.detail,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            fontSize = 11.5.sp,
-                                            lineHeight = 16.sp,
-                                            color = palette.textSecondary
-                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .size(24.dp)
+                                                .clip(CircleShape)
+                                                .background(palette.accentSoft)
+                                                .border(1.dp, palette.accentBorder, CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = step.number,
+                                                fontFamily = JetBrainsMonoFamily,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 10.sp,
+                                                color = palette.accent
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = step.title,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                color = palette.textPrimary
+                                            )
+                                            Text(
+                                                text = step.detail,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                fontSize = 11.5.sp,
+                                                lineHeight = 16.sp,
+                                                color = palette.textSecondary
+                                            )
+                                        }
                                     }
                                 }
                             }
-                        }
 
-                        if (item.showQuickSetupActions) {
-                            Spacer(modifier = Modifier.height(14.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Button(
-                                    onClick = { onComplete(true) },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(44.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = palette.accentFill,
-                                        contentColor = palette.onAccentFill
-                                    )
+                            if (item.showQuickSetupActions) {
+                                Spacer(modifier = Modifier.height(14.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Scan OCR", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                }
+                                    Button(
+                                        onClick = { onComplete(true) },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(44.dp),
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = palette.accentFill,
+                                            contentColor = palette.onAccentFill
+                                        )
+                                    ) {
+                                        Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("Scan OCR", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    }
 
-                                OutlinedButton(
-                                    onClick = onOpenPresets,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(44.dp),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp), tint = palette.accent)
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Open Presets", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                                    OutlinedButton(
+                                        onClick = onOpenPresets,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(44.dp),
+                                        shape = RoundedCornerShape(12.dp)
+                                    ) {
+                                        Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp), tint = palette.accent)
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Text("Open Presets", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                                    }
                                 }
                             }
                         }
