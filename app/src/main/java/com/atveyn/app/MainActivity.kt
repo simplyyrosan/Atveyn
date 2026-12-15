@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -132,13 +133,20 @@ class MainActivity : ComponentActivity() {
                 else -> ThemeMode.SYSTEM
             }
 
-            val startDestination = if (settings != null && !settings!!.hasCompletedOnboarding) {
-                NavRoutes.ONBOARDING
-            } else {
-                NavRoutes.HOME
+            var lockedStartDestination by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(settings) {
+                val loaded = settings ?: return@LaunchedEffect
+                if (lockedStartDestination == null) {
+                    lockedStartDestination = if (!loaded.hasCompletedOnboarding) {
+                        NavRoutes.ONBOARDING
+                    } else {
+                        NavRoutes.HOME
+                    }
+                }
             }
 
             LaunchedEffect(Unit) {
+                appUpdateManager.cleanupOldUpdates()
                 if (startupUpdateInfo == null) {
                     appUpdateManager.checkForUpdate().onSuccess { info ->
                         if (info.isUpdateAvailable &&
@@ -167,17 +175,20 @@ class MainActivity : ComponentActivity() {
             AtveynTheme(themeMode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
-                    AtveynNavHost(
-                        navController = navController,
-                        startDestination = startDestination,
-                        onCompleteOnboarding = {
-                            scope.launch {
-                                settingsRepository.setOnboardingCompleted(true)
-                            }
-                        },
-                        subjectRepository = subjectRepository,
-                        attendanceRepository = attendanceRepository
-                    )
+                    val resolvedStart = lockedStartDestination
+                    if (resolvedStart != null) {
+                        AtveynNavHost(
+                            navController = navController,
+                            startDestination = resolvedStart,
+                            onCompleteOnboarding = {
+                                scope.launch {
+                                    settingsRepository.setOnboardingCompleted(true)
+                                }
+                            },
+                            subjectRepository = subjectRepository,
+                            attendanceRepository = attendanceRepository
+                        )
+                    }
 
                     // Loading Dialog for Preset Deep Link
                     if (isFetchingPreset) {

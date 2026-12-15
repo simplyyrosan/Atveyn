@@ -78,6 +78,7 @@ import com.atveyn.app.core.designsystem.components.ClockTimePickerDialog
 import com.atveyn.app.core.designsystem.components.GlassCard
 import com.atveyn.app.core.designsystem.components.SessionStatusBadge
 import com.atveyn.app.core.designsystem.components.StatusBadge
+import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.Indigo500
 import com.atveyn.app.core.designsystem.theme.StatusAmber
 import com.atveyn.app.core.designsystem.theme.StatusCancelled
@@ -107,7 +108,10 @@ fun SubjectDetailScreen(
     val sessions by attendanceRepository.getSessionsForSubject(subjectId).collectAsState(initial = emptyList())
     val scheduledDays by viewModel.getScheduledDaysForSubject(subjectId).collectAsState(initial = emptySet())
 
+    val defaultThreshold by viewModel.defaultThreshold.collectAsState()
+    val palette = AtveynTheme.palette
     var showEditDialog by remember { mutableStateOf(false) }
+    var showThresholdDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showAddPastClassDialog by remember { mutableStateOf(false) }
     var prefillDateForAddDialog by remember { mutableStateOf(DateTimeUtils.todayDate()) }
@@ -466,11 +470,22 @@ fun SubjectDetailScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Text(
-                                    text = "Target: ${String.format(Locale.US, "%.0f%%", currentSubject.targetAttendancePercentage)}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(palette.accentSoft)
+                                        .border(1.dp, palette.accentBorder, RoundedCornerShape(8.dp))
+                                        .clickable { showThresholdDialog = true }
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    Text(
+                                        text = "Target: ${String.format(Locale.US, "%.0f%%", currentSubject.targetAttendancePercentage)} • Edit",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = palette.accent
+                                    )
+                                }
                             }
 
                             StatusBadge(status = status)
@@ -776,9 +791,23 @@ fun SubjectDetailScreen(
         )
     }
 
+    if (showThresholdDialog) {
+        SubjectThresholdDialog(
+            subjectName = currentSubject.name,
+            currentThreshold = currentSubject.targetAttendancePercentage,
+            defaultThreshold = defaultThreshold,
+            onDismiss = { showThresholdDialog = false },
+            onConfirm = { newThreshold ->
+                viewModel.updateSubjectThreshold(currentSubject.id, newThreshold)
+                showThresholdDialog = false
+            }
+        )
+    }
+
     if (showEditDialog) {
         AddEditSubjectDialog(
             editingSubject = currentSubject,
+            defaultThreshold = defaultThreshold,
             onDismiss = { showEditDialog = false },
             onConfirm = { name, code, color, threshold ->
                 viewModel.updateSubject(

@@ -8,6 +8,7 @@ import com.atveyn.app.core.model.SessionSource
 import com.atveyn.app.core.model.SessionStatus
 import com.atveyn.app.core.model.SubjectAttendanceSummary
 import com.atveyn.app.domain.repository.AttendanceRepository
+import com.atveyn.app.domain.repository.SettingsRepository
 import com.atveyn.app.domain.repository.SubjectRepository
 import com.atveyn.app.domain.repository.TimetableRepository
 import com.atveyn.app.domain.usecase.CalculateAttendanceUseCase
@@ -36,9 +37,18 @@ class SubjectsViewModel @Inject constructor(
     private val subjectRepository: SubjectRepository,
     private val attendanceRepository: AttendanceRepository,
     private val timetableRepository: TimetableRepository,
+    private val settingsRepository: SettingsRepository,
     private val calculateAttendanceUseCase: CalculateAttendanceUseCase,
     private val reconcileScheduleUseCase: ReconcileScheduleUseCase
 ) : ViewModel() {
+
+    val defaultThreshold: StateFlow<Double> = settingsRepository.getSettings()
+        .map { it.defaultThreshold }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 75.0
+        )
 
     private val _showArchived = MutableStateFlow(false)
     val showArchived: StateFlow<Boolean> = _showArchived.asStateFlow()
@@ -104,6 +114,16 @@ class SubjectsViewModel @Inject constructor(
     fun updateSubject(subject: SubjectEntity) {
         viewModelScope.launch {
             subjectRepository.updateSubject(subject)
+            reconcileScheduleUseCase.invoke()
+        }
+    }
+
+    fun updateSubjectThreshold(subjectId: Long, newThreshold: Double) {
+        viewModelScope.launch {
+            val subject = subjectRepository.getSubjectByIdSync(subjectId) ?: return@launch
+            subjectRepository.updateSubject(
+                subject.copy(targetAttendancePercentage = newThreshold.coerceIn(0.0, 100.0))
+            )
             reconcileScheduleUseCase.invoke()
         }
     }

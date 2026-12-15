@@ -15,10 +15,11 @@ object PdfRendererHelper {
         val bitmaps = mutableListOf<Bitmap>()
         var parcelFileDescriptor: ParcelFileDescriptor? = null
         var pdfRenderer: PdfRenderer? = null
+        var tempFile: File? = null
 
         try {
             // Copy uri stream to a cache file
-            val tempFile = File(context.cacheDir, "temp_render_${System.currentTimeMillis()}.pdf")
+            tempFile = File(context.cacheDir, "temp_render_${System.currentTimeMillis()}.pdf")
             context.contentResolver.openInputStream(pdfUri)?.use { input ->
                 FileOutputStream(tempFile).use { output ->
                     input.copyTo(output)
@@ -43,7 +44,6 @@ object PdfRendererHelper {
                 page.close()
                 bitmaps.add(bitmap)
             }
-            tempFile.delete()
         } catch (e: Exception) {
             e.printStackTrace()
         } finally {
@@ -53,6 +53,9 @@ object PdfRendererHelper {
             } catch (e: Exception) {
                 // Ignore
             }
+            try {
+                tempFile?.delete()
+            } catch (_: Exception) {}
         }
         return bitmaps
     }

@@ -3,6 +3,7 @@ package com.atveyn.app.feature.subjects
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,9 +76,11 @@ fun SubjectsScreen(
     onNavigateToSubjectDetail: (Long) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val defaultThreshold by viewModel.defaultThreshold.collectAsState()
     val palette = AtveynTheme.palette
     var showAddDialog by remember { mutableStateOf(false) }
     var editingSubjectSummary by remember { mutableStateOf<SubjectAttendanceSummary?>(null) }
+    var thresholdSubjectSummary by remember { mutableStateOf<SubjectAttendanceSummary?>(null) }
 
     Scaffold(
         topBar = {
@@ -185,7 +188,8 @@ fun SubjectsScreen(
                     SubjectCard(
                         summary = summary,
                         onClick = { onNavigateToSubjectDetail(summary.subjectId) },
-                        onEdit = { editingSubjectSummary = summary }
+                        onEdit = { editingSubjectSummary = summary },
+                        onEditThreshold = { thresholdSubjectSummary = summary }
                     )
                 }
             }
@@ -194,10 +198,25 @@ fun SubjectsScreen(
 
     if (showAddDialog) {
         AddEditSubjectDialog(
+            defaultThreshold = defaultThreshold,
             onDismiss = { showAddDialog = false },
             onConfirm = { name, code, color, threshold ->
                 viewModel.addSubject(name, code, color, threshold)
                 showAddDialog = false
+            }
+        )
+    }
+
+    val thresholdTarget = thresholdSubjectSummary
+    if (thresholdTarget != null) {
+        SubjectThresholdDialog(
+            subjectName = thresholdTarget.subjectName,
+            currentThreshold = thresholdTarget.targetThreshold,
+            defaultThreshold = defaultThreshold,
+            onDismiss = { thresholdSubjectSummary = null },
+            onConfirm = { newThreshold ->
+                viewModel.updateSubjectThreshold(thresholdTarget.subjectId, newThreshold)
+                thresholdSubjectSummary = null
             }
         )
     }
@@ -212,6 +231,7 @@ fun SubjectsScreen(
                 colorHex = editing.colorHex,
                 targetAttendancePercentage = editing.targetThreshold
             ),
+            defaultThreshold = defaultThreshold,
             onDismiss = { editingSubjectSummary = null },
             onConfirm = { name, code, color, threshold ->
                 viewModel.updateSubject(
@@ -233,7 +253,8 @@ fun SubjectsScreen(
 fun SubjectCard(
     summary: SubjectAttendanceSummary,
     onClick: () -> Unit,
-    onEdit: (() -> Unit)? = null
+    onEdit: (() -> Unit)? = null,
+    onEditThreshold: (() -> Unit)? = null
 ) {
     val palette = AtveynTheme.palette
     val subjectColor = palette.accent
@@ -336,12 +357,21 @@ fun SubjectCard(
                     color = progressColor,
                     letterSpacing = (-0.5).sp
                 )
-                Text(
-                    text = "Target: ${String.format(Locale.US, "%.0f%%", summary.targetThreshold)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(palette.accentSoft)
+                        .border(1.dp, palette.accentBorder, RoundedCornerShape(8.dp))
+                        .then(if (onEditThreshold != null) Modifier.clickable { onEditThreshold() } else Modifier)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = "Target: ${String.format(Locale.US, "%.0f%%", summary.targetThreshold)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.accent,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))

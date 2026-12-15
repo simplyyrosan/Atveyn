@@ -16,6 +16,7 @@ import com.atveyn.app.core.update.UpdateInfo
 import com.atveyn.app.core.update.UpdateState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,7 +26,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -53,6 +56,75 @@ class SettingsViewModel @Inject constructor(
 
     private val _message = MutableSharedFlow<String>()
     val message: SharedFlow<String> = _message.asSharedFlow()
+
+    private val _cacheSizeBytes = MutableStateFlow(0L)
+    val cacheSizeBytes: StateFlow<Long> = _cacheSizeBytes.asStateFlow()
+
+    private val _isClearingCache = MutableStateFlow(false)
+    val isClearingCache: StateFlow<Boolean> = _isClearingCache.asStateFlow()
+
+    init {
+        refreshCacheSize()
+    }
+
+    fun refreshCacheSize() {
+        viewModelScope.launch {
+            val size = withContext(Dispatchers.IO) {
+                folderSize(context.cacheDir) + folderSize(context.externalCacheDir)
+            }
+            _cacheSizeBytes.value = size
+        }
+    }
+
+    fun clearAppCache() {
+        viewModelScope.launch {
+            _isClearingCache.value = true
+            val freedBytes = withContext(Dispatchers.IO) {
+                val before = folderSize(context.cacheDir) + folderSize(context.externalCacheDir)
+                deleteDirContents(context.cacheDir)
+                deleteDirContents(context.externalCacheDir)
+                // Remove duplicate records and compact SQLite WAL journal
+                runCatching {
+                    database.classSessionDao().removeDuplicateSessions()
+                    database.timetableDao().removeDuplicateEntries()
+                    database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+                }
+                val after = folderSize(context.cacheDir) + folderSize(context.externalCacheDir)
+                (before - after).coerceAtLeast(0L)
+            }
+            _cacheSizeBytes.value = withContext(Dispatchers.IO) {
+                folderSize(context.cacheDir) + folderSize(context.externalCacheDir)
+            }
+            _isClearingCache.value = false
+            val freedMb = freedBytes / (1024.0 * 1024.0)
+            _message.emit(
+                if (freedBytes > 1024) {
+                    String.format(Locale.US, "Cleared %.2f MB cache & compacted database!", freedMb)
+                } else {
+                    "Cache is already clean & database compacted!"
+                }
+            )
+        }
+    }
+
+    private fun folderSize(dir: File?): Long {
+        if (dir == null || !dir.exists()) return 0L
+        var total = 0L
+        dir.listFiles()?.forEach { file ->
+            total += if (file.isDirectory) folderSize(file) else file.length()
+        }
+        return total
+    }
+
+    private fun deleteDirContents(dir: File?) {
+        if (dir == null || !dir.exists()) return
+        dir.listFiles()?.forEach { child ->
+            if (child.isDirectory) {
+                deleteDirContents(child)
+            }
+            child.delete()
+        }
+    }
 
     fun canScheduleExactAlarms(): Boolean = alarmScheduler.canScheduleExact()
 

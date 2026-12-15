@@ -1,14 +1,9 @@
 package com.atveyn.app.feature.onboarding
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,8 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,8 +21,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CloudDownload
@@ -45,9 +42,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,74 +60,98 @@ import com.atveyn.app.R
 import com.atveyn.app.core.designsystem.components.GlassCard
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import com.atveyn.app.core.designsystem.theme.JetBrainsMonoFamily
-import com.atveyn.app.core.designsystem.theme.contrastTextOn
+import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.sin
+
+private data class OnboardingStep(
+    val number: String,
+    val title: String,
+    val detail: String
+)
 
 private data class OnboardingPageData(
     val kicker: String,
     val title: String,
     val subtitle: String,
     val icon: ImageVector?,
-    val highlights: List<String>
+    val steps: List<OnboardingStep>,
+    val showQuickSetupActions: Boolean = false
 )
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OnboardingScreen(
-    onComplete: (startWithScan: Boolean) -> Unit
+    onComplete: (startWithScan: Boolean) -> Unit,
+    onOpenPresets: () -> Unit = {}
 ) {
     val palette = AtveynTheme.palette
-    val accent = palette.accent
-    val onAccent = contrastTextOn(accent)
+    val scope = rememberCoroutineScope()
 
     val pages = remember {
         listOf(
             OnboardingPageData(
-                kicker = "OFFLINE TELEMETRY",
-                title = "Own Your Attendance",
-                subtitle = "A precision dot-matrix attendance HUD built for college students — 100% offline, zero login, zero ads, and complete privacy.",
+                kicker = "WELCOME",
+                title = "Track Attendance Smarter",
+                subtitle = "100% offline-first college attendance telemetry. Zero login, zero ads, and complete privacy.",
                 icon = null,
-                highlights = listOf("Offline SQLite", "Safe Bunk Margin", "Zero Ads")
+                steps = listOf(
+                    OnboardingStep("01", "Load Timetable Once", "Scan an image/PDF, pick a community preset, or add classes manually."),
+                    OnboardingStep("02", "Log in One Tap", "Mark Present or Absent from reminders, dashboard, or home screen widgets."),
+                    OnboardingStep("03", "Know Safe Bunks", "See exact skip & recovery margins and simulate future classes.")
+                )
             ),
             OnboardingPageData(
-                kicker = "OCR & PRESETS",
-                title = "Scan or Apply Presets",
-                subtitle = "Scan your college timetable via on-device ML Kit OCR (noon & merged lab aware), or import a shared Community Preset in one tap from the website.",
+                kicker = "TIMETABLE & PRESETS",
+                title = "3 Ways to Set Up",
+                subtitle = "Get your weekly classes loaded in under 30 seconds — choose whichever fits best.",
                 icon = Icons.Default.CloudDownload,
-                highlights = listOf("ML Kit OCR", "1-Tap Presets", "JSON Backup")
+                steps = listOf(
+                    OnboardingStep("01", "OCR Timetable Scanner", "Reads college grids, merged 2-3hr labs, and 11 AM - 12 NOON vs 12 PM slots."),
+                    OnboardingStep("02", "Community Presets", "Browse shared college timetables online and import subjects & timings in 1 tap."),
+                    OnboardingStep("03", "Manual or JSON Restore", "Add individual classes anytime or restore a full JSON backup in Settings.")
+                ),
+                showQuickSetupActions = true
             ),
             OnboardingPageData(
-                kicker = "STREAK & WHAT-IF",
-                title = "Streak, Pause & Simulator",
-                subtitle = "Build daily class streaks that stay intact on Sundays and holidays, toggle Pause Mode anytime, and test future skips with the What-If Engine.",
+                kicker = "DAILY TRACKING",
+                title = "Never Miss a Count",
+                subtitle = "Stay above your target without manual spreadsheet math.",
                 icon = Icons.Default.LocalFireDepartment,
-                highlights = listOf("Holiday-Safe Streak", "Pause Mode", "Class-End Alarms")
+                steps = listOf(
+                    OnboardingStep("01", "Class-End Notifications", "Optional AlarmManager alerts let you mark attendance from your notification shade."),
+                    OnboardingStep("02", "Holiday Calendar", "Pick single days or ranges on the Holiday calendar — cancelled days won't hurt your %."),
+                    OnboardingStep("03", "Streak & Pause Mode", "Sundays & holidays never break your streak; toggle Pause during exams or breaks.")
+                )
             ),
             OnboardingPageData(
                 kicker = "WIDGETS & THEMES",
                 title = "Widgets & Theme Studio",
-                subtitle = "Mark Present or Absent straight from the Today's Classes widget, track your week on the Weekly Timetable widget, and customize Dark or Light themes.",
+                subtitle = "Check today's classes from your home screen and customize every color.",
                 icon = Icons.Default.Widgets,
-                highlights = listOf("Today Widget", "Week Grid Widget", "Theme Studio")
+                steps = listOf(
+                    OnboardingStep("01", "Today & Weekly Widgets", "Mark Present/Absent on Today's widget or view the whole week on the Calendar grid."),
+                    OnboardingStep("02", "Custom Subject Targets", "Set a global target (0-100%) or override thresholds per individual subject."),
+                    OnboardingStep("03", "Dark & Light Theme Studio", "Pick Kalo Lime, Pulse Rose, or any custom accent across the entire app.")
+                )
             )
         )
     }
 
-    var currentPage by remember { mutableIntStateOf(0) }
-    val page = pages[currentPage]
+    val pagerState = rememberPagerState(pageCount = { pages.size })
+    val currentPage = pagerState.currentPage
+    val activePage = pages[currentPage]
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(palette.bg)
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 22.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Top Telemetry Bar with Skip Button
+        // Top Header with Step Tag & Skip Button
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -140,17 +160,17 @@ fun OnboardingScreen(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(999.dp))
-                    .background(accent.copy(alpha = 0.14f))
-                    .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(999.dp))
+                    .background(palette.accentSoft)
+                    .border(1.dp, palette.accentBorder, RoundedCornerShape(999.dp))
                     .padding(horizontal = 12.dp, vertical = 5.dp)
             ) {
                 Text(
-                    text = "0${currentPage + 1}/0${pages.size} // ${page.kicker}",
+                    text = "0${currentPage + 1}/0${pages.size} // ${activePage.kicker}",
                     fontFamily = JetBrainsMonoFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 10.sp,
                     letterSpacing = 0.8.sp,
-                    color = accent
+                    color = palette.accent
                 )
             }
 
@@ -160,131 +180,194 @@ fun OnboardingScreen(
                     fontFamily = JetBrainsMonoFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
             }
         }
 
-        // Animated Feature Showcase Card
-        AnimatedContent(
-            targetState = currentPage,
-            transitionSpec = {
-                val dir = if (targetState > initialState) 1 else -1
-                (slideInHorizontally(tween(280)) { it / 4 * dir } + fadeIn(tween(240)))
-                    .togetherWith(slideOutHorizontally(tween(220)) { -it / 4 * dir } + fadeOut(tween(180)))
-            },
-            label = "OnboardingPage"
+        // Smooth HorizontalPager Walkthrough
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            beyondBoundsPageCount = 1
         ) { pageIdx ->
             val item = pages[pageIdx]
-            GlassCard(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 12.dp)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.Center
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 28.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    // Dot-Matrix Ring + High-Contrast Emblem
-                    Box(
-                        modifier = Modifier.size(124.dp),
-                        contentAlignment = Alignment.Center
+                GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 22.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val cx = size.width / 2f
-                            val cy = size.height / 2f
-                            val outerR = size.minDimension * 0.46f
-                            val totalDots = 24
-                            val litDots = ((pageIdx + 1) * totalDots) / pages.size
-                            for (i in 0 until totalDots) {
-                                val angle = Math.toRadians((i.toDouble() / totalDots) * 360.0 - 90.0)
-                                val x = cx + (cos(angle) * outerR).toFloat()
-                                val y = cy + (sin(angle) * outerR).toFloat()
-                                drawCircle(
-                                    color = if (i < litDots) accent else trackColor,
-                                    radius = 2.6.dp.toPx(),
-                                    center = Offset(x, y)
-                                )
-                            }
-                        }
-
-                        // Always dark-obsidian badge with accent border so the logo & icon pop in both Light & Dark modes
+                        // Dot-Matrix Ring + High-Contrast Logo / Icon Emblem
                         Box(
-                            modifier = Modifier
-                                .size(84.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF14161D))
-                                .border(1.5.dp, accent.copy(alpha = 0.65f), CircleShape),
+                            modifier = Modifier.size(104.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (item.icon == null) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_atveyn_logo),
-                                    contentDescription = "Atveyn Logo",
-                                    colorFilter = ColorFilter.tint(accent),
-                                    modifier = Modifier.size(48.dp)
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = item.icon,
-                                    contentDescription = null,
-                                    tint = accent,
-                                    modifier = Modifier.size(40.dp)
-                                )
+                            val trackColor = palette.textPrimary.copy(alpha = 0.14f)
+                            val dotFillColor = palette.accentFill
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                val cx = size.width / 2f
+                                val cy = size.height / 2f
+                                val outerR = size.minDimension * 0.45f
+                                val totalDots = 24
+                                val litDots = ((pageIdx + 1) * totalDots) / pages.size
+                                for (i in 0 until totalDots) {
+                                    val angle = Math.toRadians((i.toDouble() / totalDots) * 360.0 - 90.0)
+                                    val x = cx + (cos(angle) * outerR).toFloat()
+                                    val y = cy + (sin(angle) * outerR).toFloat()
+                                    drawCircle(
+                                        color = if (i < litDots) dotFillColor else trackColor,
+                                        radius = 2.3.dp.toPx(),
+                                        center = Offset(x, y)
+                                    )
+                                }
                             }
-                        }
-                    }
 
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = item.subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 21.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(22.dp))
-
-                    // Feature Highlight Chips
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        item.highlights.forEach { chip ->
+                            // Crisp dark emblem with accent border works cleanly in BOTH Light & Dark modes
+                            val emblemBg = if (palette.isDark) Color(0xFF14161D) else Color(0xFF10131A)
+                            val logoTint = if (palette.isDark) palette.accentFill else Color.White
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(accent.copy(alpha = 0.12f))
-                                    .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(999.dp))
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                                    .size(72.dp)
+                                    .clip(CircleShape)
+                                    .background(emblemBg)
+                                    .border(1.5.dp, palette.accentFill.copy(alpha = 0.7f), CircleShape),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    text = chip,
-                                    fontFamily = JetBrainsMonoFamily,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (MaterialTheme.colorScheme.background.red > 0.5f) {
-                                        MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        accent
+                                if (item.icon == null) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.ic_atveyn_logo),
+                                        contentDescription = "Atveyn Logo",
+                                        colorFilter = ColorFilter.tint(logoTint),
+                                        modifier = Modifier.size(42.dp)
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = item.icon,
+                                        contentDescription = null,
+                                        tint = if (palette.isDark) palette.accentFill else Color.White,
+                                        modifier = Modifier.size(34.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Text(
+                            text = item.title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            color = palette.textPrimary
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Text(
+                            text = item.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.textSecondary,
+                            textAlign = TextAlign.Center,
+                            lineHeight = 18.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(18.dp))
+
+                        // Guided "How It Works" Step List
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            item.steps.forEach { step ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(palette.surfaceHighlight)
+                                        .border(1.dp, palette.border, RoundedCornerShape(14.dp))
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .clip(CircleShape)
+                                            .background(palette.accentSoft)
+                                            .border(1.dp, palette.accentBorder, CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = step.number,
+                                            fontFamily = JetBrainsMonoFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 10.sp,
+                                            color = palette.accent
+                                        )
                                     }
-                                )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = step.title,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = palette.textPrimary
+                                        )
+                                        Text(
+                                            text = step.detail,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontSize = 11.5.sp,
+                                            lineHeight = 16.sp,
+                                            color = palette.textSecondary
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (item.showQuickSetupActions) {
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Button(
+                                    onClick = { onComplete(true) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(44.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = palette.accentFill,
+                                        contentColor = palette.onAccentFill
+                                    )
+                                ) {
+                                    Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Scan OCR", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+
+                                OutlinedButton(
+                                    onClick = onOpenPresets,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(44.dp),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp), tint = palette.accent)
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Open Presets", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                                }
                             }
                         }
                     }
@@ -292,7 +375,7 @@ fun OnboardingScreen(
             }
         }
 
-        // Bottom Controls: Dot-Matrix Progress + Navigation Actions
+        // Bottom Progress Pills & Navigation Buttons
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -305,7 +388,7 @@ fun OnboardingScreen(
                     val isSelected = i == currentPage
                     val pillWidth by animateDpAsState(
                         targetValue = if (isSelected) 26.dp else 7.dp,
-                        animationSpec = tween(220),
+                        animationSpec = tween(200),
                         label = "OnboardingDot"
                     )
                     Box(
@@ -314,15 +397,17 @@ fun OnboardingScreen(
                             .width(pillWidth)
                             .clip(RoundedCornerShape(4.dp))
                             .background(
-                                if (isSelected) accent
-                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+                                if (isSelected) palette.accentFill
+                                else palette.textPrimary.copy(alpha = 0.2f)
                             )
-                            .clickable { currentPage = i }
+                            .clickable {
+                                scope.launch { pagerState.animateScrollToPage(i) }
+                            }
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (currentPage < pages.size - 1) {
                 Row(
@@ -331,62 +416,74 @@ fun OnboardingScreen(
                 ) {
                     if (currentPage > 0) {
                         OutlinedButton(
-                            onClick = { currentPage-- },
+                            onClick = { scope.launch { pagerState.animateScrollToPage(currentPage - 1) } },
                             modifier = Modifier
                                 .weight(1f)
-                                .height(52.dp),
-                            shape = RoundedCornerShape(16.dp)
+                                .height(50.dp),
+                            shape = RoundedCornerShape(14.dp)
                         ) {
-                            Text("Back", fontWeight = FontWeight.Medium)
+                            Text("Back", fontWeight = FontWeight.Medium, color = palette.textPrimary)
                         }
                     }
                     Button(
-                        onClick = { currentPage++ },
+                        onClick = { scope.launch { pagerState.animateScrollToPage(currentPage + 1) } },
                         modifier = Modifier
                             .weight(if (currentPage > 0) 2f else 1f)
-                            .height(52.dp),
-                        shape = RoundedCornerShape(16.dp),
+                            .height(50.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = accent,
-                            contentColor = onAccent
+                            containerColor = palette.accentFill,
+                            contentColor = palette.onAccentFill
                         )
                     ) {
                         Text("Continue", fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
-                Button(
-                    onClick = { onComplete(true) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = accent,
-                        contentColor = onAccent
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Scan Timetable Now", fontWeight = FontWeight.Bold)
+                    Button(
+                        onClick = { onComplete(true) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = palette.accentFill,
+                            contentColor = palette.onAccentFill
+                        )
+                    ) {
+                        Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Scan Timetable", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                    OutlinedButton(
+                        onClick = onOpenPresets,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp), tint = palette.accent)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Open Presets", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedButton(
+                TextButton(
                     onClick = { onComplete(false) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(16.dp)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.Palette, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Enter App / Use Preset Later", fontWeight = FontWeight.Medium)
+                    Icon(Icons.Default.Palette, contentDescription = null, modifier = Modifier.size(15.dp), tint = palette.accent)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Go to Dashboard", fontWeight = FontWeight.SemiBold, color = palette.accent)
                 }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
