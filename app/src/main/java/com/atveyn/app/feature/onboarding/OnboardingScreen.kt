@@ -47,6 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -233,15 +234,26 @@ fun OnboardingScreen(
                                 }
                             }
 
-                            // Crisp dark emblem with accent border works cleanly in BOTH Light & Dark modes
-                            val emblemBg = if (palette.isDark) Color(0xFF14161D) else Color(0xFF10131A)
-                            val logoTint = if (palette.isDark) palette.accentFill else Color.White
+                            // Clean surface emblem with subtle drop shadow & themed outline in Light mode
+                            val emblemBg = if (palette.isDark) palette.surfaceHighlight else Color.White
+                            val emblemBorder = if (palette.isDark) palette.accentBorder else palette.accent.copy(alpha = 0.55f)
+                            val logoTint = if (palette.isDark) palette.accentFill else palette.accent
                             Box(
                                 modifier = Modifier
                                     .size(72.dp)
+                                    .then(
+                                        if (!palette.isDark) {
+                                            Modifier.shadow(
+                                                elevation = 10.dp,
+                                                shape = CircleShape,
+                                                ambientColor = palette.accent.copy(alpha = 0.25f),
+                                                spotColor = palette.accent.copy(alpha = 0.22f)
+                                            )
+                                        } else Modifier
+                                    )
                                     .clip(CircleShape)
                                     .background(emblemBg)
-                                    .border(1.5.dp, palette.accentFill.copy(alpha = 0.7f), CircleShape),
+                                    .border(1.5.dp, emblemBorder, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (item.icon == null) {
@@ -249,14 +261,14 @@ fun OnboardingScreen(
                                         painter = painterResource(id = R.drawable.ic_atveyn_logo),
                                         contentDescription = "Atveyn Logo",
                                         colorFilter = ColorFilter.tint(logoTint),
-                                        modifier = Modifier.size(42.dp)
+                                        modifier = Modifier.size(40.dp)
                                     )
                                 } else {
                                     Icon(
                                         imageVector = item.icon,
                                         contentDescription = null,
-                                        tint = if (palette.isDark) palette.accentFill else Color.White,
-                                        modifier = Modifier.size(34.dp)
+                                        tint = logoTint,
+                                        modifier = Modifier.size(32.dp)
                                     )
                                 }
                             }

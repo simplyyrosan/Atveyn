@@ -57,9 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.atveyn.app.core.designsystem.components.GlassCard
-import com.atveyn.app.core.designsystem.theme.Cyan500
-import com.atveyn.app.core.designsystem.theme.Indigo500
-import com.atveyn.app.core.designsystem.theme.StatusRed
+import com.atveyn.app.core.designsystem.theme.AtveynTheme
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,6 +68,7 @@ fun ScannerScreen(
     onTimetableSaved: () -> Unit
 ) {
     val context = LocalContext.current
+    val palette = AtveynTheme.palette
     val uiState by viewModel.uiState.collectAsState()
     val entries by viewModel.entries.collectAsState()
 
@@ -107,7 +106,8 @@ fun ScannerScreen(
                 title = {
                     Text(
                         text = if (uiState is ScannerUiState.Review) "Review Timetable" else "Import Timetable",
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.textPrimary
                     )
                 },
                 navigationIcon = {
@@ -118,7 +118,11 @@ fun ScannerScreen(
                             onNavigateBack()
                         }
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = palette.textPrimary
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -126,7 +130,7 @@ fun ScannerScreen(
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = palette.bg
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -141,7 +145,7 @@ fun ScannerScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         CircularProgressIndicator(
-                            color = Indigo500,
+                            color = palette.accent,
                             strokeWidth = 3.dp,
                             modifier = Modifier.size(52.dp)
                         )
@@ -149,19 +153,21 @@ fun ScannerScreen(
                         Text(
                             text = "Analyzing Timetable...",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            color = palette.textPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Extracting days, time slots and subjects with ML Kit",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = palette.textSecondary
                         )
                     }
                 }
                 is ScannerUiState.Review -> {
                     TimetableReviewScreen(
                         entries = entries,
+                        externalError = state.errorMessage,
                         onUpdateEntry = { idx, item -> viewModel.updateEntry(idx, item) },
                         onAddEntry = { viewModel.addEntry() },
                         onRemoveEntry = { idx -> viewModel.removeEntry(idx) },
@@ -181,12 +187,13 @@ fun ScannerScreen(
                             GlassCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(bottom = 16.dp),
-                                backgroundColor = StatusRed.copy(alpha = 0.15f)
+                                    .padding(bottom = 16.dp)
+                                    .border(1.dp, palette.statusAbsent.copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
+                                backgroundColor = palette.statusAbsent.copy(alpha = 0.14f)
                             ) {
                                 Text(
                                     text = state.message,
-                                    color = StatusRed,
+                                    color = palette.statusAbsent,
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.padding(16.dp)
                                 )
@@ -197,13 +204,14 @@ fun ScannerScreen(
                             text = "Add Your Weekly Schedule",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            color = palette.textPrimary
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Upload an image, PDF or snap a photo of your college timetable. You will always review extracted classes before saving.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = palette.textSecondary,
                             textAlign = TextAlign.Center
                         )
 
@@ -213,7 +221,7 @@ fun ScannerScreen(
                             title = "Upload Image",
                             subtitle = "JPG or PNG photo of your timetable",
                             icon = Icons.Default.Image,
-                            iconTint = Indigo500,
+                            iconTint = palette.accent,
                             onClick = { imagePickerLauncher.launch("image/*") }
                         )
 
@@ -223,7 +231,7 @@ fun ScannerScreen(
                             title = "Upload PDF",
                             subtitle = "Digital PDF timetable from your portal",
                             icon = Icons.Default.Description,
-                            iconTint = Cyan500,
+                            iconTint = palette.accentLight,
                             onClick = { pdfPickerLauncher.launch("application/pdf") }
                         )
 
@@ -233,7 +241,7 @@ fun ScannerScreen(
                             title = "Take Photo",
                             subtitle = "Capture notice board or printed sheet",
                             icon = Icons.Default.CameraAlt,
-                            iconTint = Color(0xFF10B981),
+                            iconTint = palette.statusPresent,
                             onClick = {
                                 try {
                                     val photoFile = File(context.cacheDir, "scan_${System.currentTimeMillis()}.jpg")
@@ -257,7 +265,7 @@ fun ScannerScreen(
                             title = "Enter Manually",
                             subtitle = "Build your timetable slot by slot",
                             icon = Icons.Default.EditNote,
-                            iconTint = Color(0xFFF59E0B),
+                            iconTint = palette.statusWarning,
                             onClick = { viewModel.startManualEntry() }
                         )
                     }

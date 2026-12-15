@@ -79,7 +79,6 @@ import com.atveyn.app.core.designsystem.components.GlassCard
 import com.atveyn.app.core.designsystem.components.SessionStatusBadge
 import com.atveyn.app.core.designsystem.components.StatusBadge
 import com.atveyn.app.core.designsystem.theme.AtveynTheme
-import com.atveyn.app.core.designsystem.theme.Indigo500
 import com.atveyn.app.core.designsystem.theme.StatusAmber
 import com.atveyn.app.core.designsystem.theme.StatusCancelled
 import com.atveyn.app.core.designsystem.theme.StatusGreen
@@ -178,7 +177,8 @@ fun SubjectDetailScreen(
                             text = currentSubject.name,
                             fontWeight = FontWeight.Bold,
                             fontSize = 19.sp,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         if (currentSubject.code.isNotBlank() && currentSubject.code != currentSubject.name) {
                             Text(
@@ -539,7 +539,7 @@ fun SubjectDetailScreen(
                                     MonthlyStatChip(
                                         label = "Conducted",
                                         count = conducted,
-                                        color = Indigo500
+                                        color = palette.accent
                                     )
                                 }
                             }
@@ -685,7 +685,7 @@ fun SubjectDetailScreen(
                                 MonthlyStatChip(
                                     label = "Conducted",
                                     count = monthConducted,
-                                    color = Indigo500
+                                    color = palette.accent
                                 )
                             }
 
@@ -1318,6 +1318,7 @@ fun AddPastClassDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, String, String, SessionStatus) -> Unit
 ) {
+    val palette = AtveynTheme.palette
     var date by remember { mutableStateOf(initialDate) }
     var startTime by remember { mutableStateOf("09:00") }
     var endTime by remember { mutableStateOf("10:00") }
@@ -1363,7 +1364,7 @@ fun AddPastClassDialog(
                                     Icons.Default.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Indigo500
+                                    tint = palette.accent
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -1395,7 +1396,7 @@ fun AddPastClassDialog(
                                     Icons.Default.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = Indigo500
+                                    tint = palette.accent
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -1415,14 +1416,14 @@ fun AddPastClassDialog(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (isSelected) Indigo500 else MaterialTheme.colorScheme.surfaceVariant)
+                                .background(if (isSelected) palette.accentFill else MaterialTheme.colorScheme.surfaceVariant)
                                 .clickable { status = s }
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
                             Text(
                                 text = s.name,
                                 fontSize = 12.sp,
-                                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
+                                color = if (isSelected) palette.onAccentFill else MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -1432,9 +1433,9 @@ fun AddPastClassDialog(
         confirmButton = {
             Button(
                 onClick = { onConfirm(date.trim(), startTime.trim(), endTime.trim(), status) },
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo500)
+                colors = ButtonDefaults.buttonColors(containerColor = palette.accentFill)
             ) {
-                Text("Log Class")
+                Text("Log Class", color = palette.onAccentFill)
             }
         },
         dismissButton = {

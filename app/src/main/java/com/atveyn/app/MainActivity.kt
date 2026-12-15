@@ -316,7 +316,10 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = BrandViolet),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = AtveynTheme.palette.accentFill,
+                                        contentColor = AtveynTheme.palette.onAccentFill
+                                    ),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text("Apply Preset", color = Color.White, fontWeight = FontWeight.Bold)
