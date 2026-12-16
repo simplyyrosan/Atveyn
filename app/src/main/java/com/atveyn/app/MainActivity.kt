@@ -148,7 +148,7 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(Unit) {
                 appUpdateManager.cleanupOldUpdates()
-                if (BuildConfig.ENABLE_SELF_UPDATE && startupUpdateInfo == null) {
+                if (startupUpdateInfo == null) {
                     appUpdateManager.checkForUpdate().onSuccess { info ->
                         if (info.isUpdateAvailable &&
                             UpdatePromptPreferences.shouldShowStartupPrompt(this@MainActivity, info.latestVersion)

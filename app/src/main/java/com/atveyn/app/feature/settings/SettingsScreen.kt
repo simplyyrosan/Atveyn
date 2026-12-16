@@ -729,22 +729,20 @@ fun SettingsScreen(
                 }
             }
 
-            // App Updates (GitHub self-updater only when ENABLE_SELF_UPDATE is true)
-            if (com.atveyn.app.BuildConfig.ENABLE_SELF_UPDATE) {
-                item {
-                    SettingsSectionHeader("App Updates")
-                }
-                item {
-                    AppUpdatesCard(
-                        updateState = updateState,
-                        githubRepo = githubRepo,
-                        onCheckForUpdates = { viewModel.checkForUpdates() },
-                        onDownloadUpdate = { viewModel.downloadUpdate(it) },
-                        onInstallUpdate = { viewModel.installUpdate(it) },
-                        onRepoChange = { viewModel.setGithubRepo(it) },
-                        onResetState = { viewModel.resetUpdateState() }
-                    )
-                }
+            // App Updates
+            item {
+                SettingsSectionHeader("App Updates")
+            }
+            item {
+                AppUpdatesCard(
+                    updateState = updateState,
+                    githubRepo = githubRepo,
+                    onCheckForUpdates = { viewModel.checkForUpdates() },
+                    onDownloadUpdate = { viewModel.downloadUpdate(it) },
+                    onInstallUpdate = { viewModel.installUpdate(it) },
+                    onRepoChange = { viewModel.setGithubRepo(it) },
+                    onResetState = { viewModel.resetUpdateState() }
+                )
             }
 
             // Danger Zone

@@ -1,1 +1,0 @@
-Offline-first college attendance tracker, timetable manager & home widgets

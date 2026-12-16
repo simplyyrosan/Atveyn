@@ -1,3 +1,0 @@
-- Added 100% FOSS F-Droid flavor (omitting proprietary ML Kit & self-updater)
-- Added MIT License, Third-Party Licenses notice, and in-app Open Source Licenses viewer
-- Includes all v1.83 features: Guided Onboarding, Holiday Calendar & Pause Mode, 0%-100% per-subject targets, and Storage Optimizer

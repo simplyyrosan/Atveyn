@@ -554,7 +554,6 @@ val defaultChangelogList = listOf(
         releaseDate = "Current Release",
         isLatest = true,
         items = listOf(
-            "100% FOSS F-Droid Flavor & Fastlane Metadata: Separated proprietary ML Kit & self-updater into the GitHub flavor while preparing full F-Droid submission metadata.",
             "Open Source Licenses & Legal: Added MIT LICENSE, THIRD_PARTY_LICENSES.md, and an in-app Open Source Licenses viewer in Settings."
         )
     ),

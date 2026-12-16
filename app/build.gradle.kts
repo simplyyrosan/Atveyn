@@ -79,20 +79,6 @@ android {
 
     val isAlphaVersion = defaultConfig.versionName?.contains("alpha", ignoreCase = true) == true
 
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("github") {
-            dimension = "distribution"
-            buildConfigField("boolean", "ENABLE_SELF_UPDATE", "true")
-            buildConfigField("boolean", "ENABLE_OCR", "true")
-        }
-        create("fdroid") {
-            dimension = "distribution"
-            buildConfigField("boolean", "ENABLE_SELF_UPDATE", "false")
-            buildConfigField("boolean", "ENABLE_OCR", "false")
-        }
-    }
-
     splits {
         abi {
             isEnable = !isAlphaVersion
@@ -175,8 +161,8 @@ dependencies {
     implementation("androidx.hilt:hilt-work:1.2.0")
     ksp("androidx.hilt:hilt-compiler:1.2.0")
 
-    // ML Kit Text Recognition (GitHub flavor only; omitted in 100% FOSS F-Droid flavor)
-    "githubImplementation"("com.google.mlkit:text-recognition:16.0.1")
+    // ML Kit Text Recognition
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 
     // Testing
     implementation("androidx.exifinterface:exifinterface:1.3.7")
