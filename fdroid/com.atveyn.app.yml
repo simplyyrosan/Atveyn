@@ -1,0 +1,28 @@
+Categories:
+  - Time
+License: MIT
+AuthorName: Omm Prakash Rout
+AuthorWebSite: https://github.com/simplyyrosan
+SourceCode: https://github.com/simplyyrosan/Atveyn
+IssueTracker: https://github.com/simplyyrosan/Atveyn/issues
+Changelog: https://github.com/simplyyrosan/Atveyn/releases
+
+AutoName: Atveyn
+
+RepoType: git
+Repo: https://github.com/simplyyrosan/Atveyn.git
+
+Builds:
+  - versionName: '1.83'
+    versionCode: 33
+    commit: v1.83
+    subdir: app
+    gradle:
+      - fdroid
+    scandelete:
+      - app/keystore
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: '1.83'
+CurrentVersionCode: 33

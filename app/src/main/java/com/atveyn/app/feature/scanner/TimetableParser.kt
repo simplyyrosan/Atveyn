@@ -1,7 +1,6 @@
 package com.atveyn.app.feature.scanner
 
 import android.graphics.Rect
-import com.google.mlkit.vision.text.Text
 import java.util.Locale
 import java.util.UUID
 import java.util.regex.Pattern
@@ -147,29 +146,7 @@ object TimetableParser {
         return Pair(cleanSubj.trim(), cellRoom.trim())
     }
 
-    fun parseFromMlKitText(mlKitText: Text): List<ParsedTimetableEntry> {
-        val items = mutableListOf<TextItemWithBox>()
-        val rawLines = mutableListOf<String>()
-
-        for (block in mlKitText.textBlocks) {
-            for (line in block.lines) {
-                val box = line.boundingBox
-                if (box != null && line.text.isNotBlank()) {
-                    items.add(
-                        TextItemWithBox(
-                            text = line.text.trim(),
-                            rect = box,
-                            left = box.left.toFloat(),
-                            top = box.top.toFloat(),
-                            right = box.right.toFloat(),
-                            bottom = box.bottom.toFloat()
-                        )
-                    )
-                }
-                rawLines.add(line.text)
-            }
-        }
-
+    fun parseFromOcrResult(items: List<TextItemWithBox>, rawLines: List<String>): List<ParsedTimetableEntry> {
         // Try 2D Grid parser first
         val gridResult = parseFromGridItems(items)
         if (gridResult.isNotEmpty()) {

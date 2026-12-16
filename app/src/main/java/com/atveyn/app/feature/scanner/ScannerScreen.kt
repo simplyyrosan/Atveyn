@@ -209,7 +209,11 @@ fun ScannerScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Upload an image, PDF or snap a photo of your college timetable. You will always review extracted classes before saving.",
+                            text = if (viewModel.isOcrAvailable) {
+                                "Upload an image, PDF or snap a photo of your college timetable. You will always review extracted classes before saving."
+                            } else {
+                                "Build your weekly timetable slot by slot, or import a shared Timetable Preset from Settings."
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = palette.textSecondary,
                             textAlign = TextAlign.Center
@@ -217,49 +221,65 @@ fun ScannerScreen(
 
                         Spacer(modifier = Modifier.height(32.dp))
 
-                        ImportOptionCard(
-                            title = "Upload Image",
-                            subtitle = "JPG or PNG photo of your timetable",
-                            icon = Icons.Default.Image,
-                            iconTint = palette.accent,
-                            onClick = { imagePickerLauncher.launch("image/*") }
-                        )
+                        if (viewModel.isOcrAvailable) {
+                            ImportOptionCard(
+                                title = "Upload Image",
+                                subtitle = "JPG or PNG photo of your timetable",
+                                icon = Icons.Default.Image,
+                                iconTint = palette.accent,
+                                onClick = { imagePickerLauncher.launch("image/*") }
+                            )
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(16.dp))
 
-                        ImportOptionCard(
-                            title = "Upload PDF",
-                            subtitle = "Digital PDF timetable from your portal",
-                            icon = Icons.Default.Description,
-                            iconTint = palette.accentLight,
-                            onClick = { pdfPickerLauncher.launch("application/pdf") }
-                        )
+                            ImportOptionCard(
+                                title = "Upload PDF",
+                                subtitle = "Digital PDF timetable from your portal",
+                                icon = Icons.Default.Description,
+                                iconTint = palette.accentLight,
+                                onClick = { pdfPickerLauncher.launch("application/pdf") }
+                            )
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(16.dp))
 
-                        ImportOptionCard(
-                            title = "Take Photo",
-                            subtitle = "Capture notice board or printed sheet",
-                            icon = Icons.Default.CameraAlt,
-                            iconTint = palette.statusPresent,
-                            onClick = {
-                                try {
-                                    val photoFile = File(context.cacheDir, "scan_${System.currentTimeMillis()}.jpg")
-                                    val uri = FileProvider.getUriForFile(
-                                        context,
-                                        "${context.packageName}.fileprovider",
-                                        photoFile
-                                    )
-                                    cameraImageUri = uri
-                                    cameraLauncher.launch(uri)
-                                } catch (e: Exception) {
-                                    // Fallback to image picker if camera file provider error
-                                    imagePickerLauncher.launch("image/*")
+                            ImportOptionCard(
+                                title = "Take Photo",
+                                subtitle = "Capture notice board or printed sheet",
+                                icon = Icons.Default.CameraAlt,
+                                iconTint = palette.statusPresent,
+                                onClick = {
+                                    try {
+                                        val photoFile = File(context.cacheDir, "scan_${System.currentTimeMillis()}.jpg")
+                                        val uri = FileProvider.getUriForFile(
+                                            context,
+                                            "${context.packageName}.fileprovider",
+                                            photoFile
+                                        )
+                                        cameraImageUri = uri
+                                        cameraLauncher.launch(uri)
+                                    } catch (e: Exception) {
+                                        // Fallback to image picker if camera file provider error
+                                        imagePickerLauncher.launch("image/*")
+                                    }
                                 }
-                            }
-                        )
+                            )
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(16.dp))
+                        } else {
+                            GlassCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 16.dp),
+                                backgroundColor = palette.accentSoft
+                            ) {
+                                Text(
+                                    text = "FOSS F-Droid Build: Proprietary Google ML Kit OCR is excluded. Enter your slots manually or import a Timetable Preset.",
+                                    color = palette.accent,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.padding(14.dp)
+                                )
+                            }
+                        }
 
                         ImportOptionCard(
                             title = "Enter Manually",

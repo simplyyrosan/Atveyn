@@ -1,22 +1,16 @@
 package com.atveyn.app.feature.scanner
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.atveyn.app.core.database.entity.SubjectEntity
 import com.atveyn.app.core.database.entity.TimetableEntryEntity
 import com.atveyn.app.core.designsystem.theme.SubjectPalette
-import com.atveyn.app.core.util.ImageUtils
 import com.atveyn.app.domain.repository.SettingsRepository
 import com.atveyn.app.domain.repository.SubjectRepository
 import com.atveyn.app.domain.repository.TimetableRepository
 import com.atveyn.app.domain.usecase.ReconcileScheduleUseCase
-import com.google.android.gms.tasks.Tasks
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +48,10 @@ class ScannerViewModel @Inject constructor(
     private val _entries = MutableStateFlow<List<ParsedTimetableEntry>>(emptyList())
     val entries: StateFlow<List<ParsedTimetableEntry>> = _entries.asStateFlow()
 
-    private val textRecognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+    private val ocrRecognizer: OcrRecognizer = OcrRecognizerProvider.create()
+
+    val isOcrAvailable: Boolean
+        get() = ocrRecognizer.isAvailable
 
     fun startManualEntry() {
         val initialList = listOf(
@@ -73,31 +70,33 @@ class ScannerViewModel @Inject constructor(
 
     fun processImageUri(uri: Uri) {
         viewModelScope.launch {
+            if (!ocrRecognizer.isAvailable) {
+                val res = ocrRecognizer.recognizeUri(context, uri)
+                _uiState.value = ScannerUiState.Error(
+                    res.unsupportedMessage ?: "OCR is unavailable in this build. Please enter classes manually."
+                )
+                return@launch
+            }
             _uiState.value = ScannerUiState.Processing
             try {
-                val image = withContext(Dispatchers.IO) {
-                    try {
-                        InputImage.fromFilePath(context, uri)
-                    } catch (e: Exception) {
-                        val bitmap = ImageUtils.decodeAndNormalizeBitmap(context, uri, maxDimension = 1800)
-                        if (bitmap != null) InputImage.fromBitmap(bitmap, 0) else null
-                    }
+                val result = withContext(Dispatchers.IO) {
+                    ocrRecognizer.recognizeUri(context, uri)
                 }
 
-                if (image == null) {
-                    _uiState.value = ScannerUiState.Error("Failed to decode image safely. You can enter classes manually.")
+                if (!result.isSupported) {
+                    _uiState.value = ScannerUiState.Error(
+                        result.unsupportedMessage ?: "Failed to decode image safely. You can enter classes manually."
+                    )
                     return@launch
                 }
 
-                val result = withContext(Dispatchers.IO) { Tasks.await(textRecognizer.process(image)) }
-                val parsed = TimetableParser.parseFromMlKitText(result)
+                val parsed = TimetableParser.parseFromOcrResult(result.items, result.rawLines)
 
                 if (parsed.isEmpty()) {
-                    val rawText = result.text
                     val fallback = listOf(
                         ParsedTimetableEntry(
                             dayOfWeek = 1,
-                            subjectName = rawText.lines().firstOrNull { l -> l.isNotBlank() } ?: "Subject 1",
+                            subjectName = result.rawLines.firstOrNull { l -> l.isNotBlank() } ?: "Subject 1",
                             startTime = "09:00",
                             endTime = "10:00"
                         )
@@ -116,6 +115,13 @@ class ScannerViewModel @Inject constructor(
 
     fun processPdfUri(uri: Uri) {
         viewModelScope.launch {
+            if (!ocrRecognizer.isAvailable) {
+                val res = ocrRecognizer.recognizeUri(context, uri)
+                _uiState.value = ScannerUiState.Error(
+                    res.unsupportedMessage ?: "PDF OCR is unavailable in this build. Please enter classes manually."
+                )
+                return@launch
+            }
             _uiState.value = ScannerUiState.Processing
             try {
                 val bitmaps = withContext(Dispatchers.IO) {
@@ -129,9 +135,8 @@ class ScannerViewModel @Inject constructor(
 
                 val allParsed = mutableListOf<ParsedTimetableEntry>()
                 for (bitmap in bitmaps) {
-                    val image = InputImage.fromBitmap(bitmap, 0)
-                    val result = withContext(Dispatchers.IO) { Tasks.await(textRecognizer.process(image)) }
-                    val parsed = TimetableParser.parseFromMlKitText(result)
+                    val result = withContext(Dispatchers.IO) { ocrRecognizer.recognizeBitmap(bitmap) }
+                    val parsed = TimetableParser.parseFromOcrResult(result.items, result.rawLines)
                     allParsed.addAll(parsed)
                 }
 
@@ -286,6 +291,6 @@ class ScannerViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
-        textRecognizer.close()
+        ocrRecognizer.close()
     }
 }
