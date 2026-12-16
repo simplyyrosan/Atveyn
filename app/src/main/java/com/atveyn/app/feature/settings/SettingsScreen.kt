@@ -21,12 +21,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -129,6 +132,7 @@ fun SettingsScreen(
 
     var showClearDataConfirm by remember { mutableStateOf(false) }
     var showCustomColorDialog by remember { mutableStateOf(false) }
+    var showLicensesDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.refreshCacheSize()
@@ -725,20 +729,22 @@ fun SettingsScreen(
                 }
             }
 
-            // App Updates
-            item {
-                SettingsSectionHeader("App Updates")
-            }
-            item {
-                AppUpdatesCard(
-                    updateState = updateState,
-                    githubRepo = githubRepo,
-                    onCheckForUpdates = { viewModel.checkForUpdates() },
-                    onDownloadUpdate = { viewModel.downloadUpdate(it) },
-                    onInstallUpdate = { viewModel.installUpdate(it) },
-                    onRepoChange = { viewModel.setGithubRepo(it) },
-                    onResetState = { viewModel.resetUpdateState() }
-                )
+            // App Updates (GitHub self-updater only when ENABLE_SELF_UPDATE is true)
+            if (com.atveyn.app.BuildConfig.ENABLE_SELF_UPDATE) {
+                item {
+                    SettingsSectionHeader("App Updates")
+                }
+                item {
+                    AppUpdatesCard(
+                        updateState = updateState,
+                        githubRepo = githubRepo,
+                        onCheckForUpdates = { viewModel.checkForUpdates() },
+                        onDownloadUpdate = { viewModel.downloadUpdate(it) },
+                        onInstallUpdate = { viewModel.installUpdate(it) },
+                        onRepoChange = { viewModel.setGithubRepo(it) },
+                        onResetState = { viewModel.resetUpdateState() }
+                    )
+                }
             }
 
             // Danger Zone
@@ -871,6 +877,40 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+
+                        HorizontalDivider(color = palette.border)
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { showLicensesDialog = true }
+                                .padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Open Source Licenses & Legal",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 13.5.sp,
+                                    color = palette.textPrimary
+                                )
+                                Text(
+                                    text = "MIT License • AndroidX, Compose, Room, Hilt, Haze & ML Kit",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.textSecondary,
+                                    fontSize = 11.5.sp
+                                )
+                            }
+                            Text(
+                                text = "View",
+                                fontFamily = JetBrainsMonoFamily,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = palette.accent
+                            )
+                        }
                     }
                 }
             }
@@ -936,6 +976,84 @@ fun SettingsScreen(
             onConfirm = { pickedHex ->
                 ThemePreferences.setCustomColor(context, pickedHex)
                 showCustomColorDialog = false
+            }
+        )
+    }
+
+    if (showLicensesDialog) {
+        AlertDialog(
+            onDismissRequest = { showLicensesDialog = false },
+            containerColor = palette.surface,
+            title = {
+                Text(
+                    text = "Open Source Licenses",
+                    fontWeight = FontWeight.Bold,
+                    color = palette.textPrimary
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 340.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Atveyn — MIT License\nCopyright © 2026 Omm Prakash Rout (simplyyrosan)",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.accent
+                    )
+                    Text(
+                        text = "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary,
+                        fontSize = 11.5.sp
+                    )
+                    HorizontalDivider(color = palette.border)
+                    Text(
+                        text = "Third-Party Dependencies",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.textPrimary
+                    )
+                    val libs = listOf(
+                        "AndroidX Core, Lifecycle, Activity, Navigation, DataStore, WorkManager, ExifInterface" to "Apache License 2.0",
+                        "Jetpack Compose & Material 3" to "Apache License 2.0",
+                        "AndroidX Room" to "Apache License 2.0",
+                        "Dagger Hilt" to "Apache License 2.0",
+                        "Haze (dev.chrisbanes.haze)" to "Apache License 2.0",
+                        "Core Library Desugaring" to "GPL v2 w/ Classpath Exception",
+                        "Google ML Kit Text Recognition" to "Google APIs Terms of Service"
+                    )
+                    libs.forEach { (name, license) ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(palette.surfaceHighlight)
+                                .padding(horizontal = 10.dp, vertical = 7.dp)
+                        ) {
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = palette.textPrimary
+                            )
+                            Text(
+                                text = license,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.accent
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLicensesDialog = false }) {
+                    Text("Close", color = palette.accent, fontWeight = FontWeight.Bold)
+                }
             }
         )
     }

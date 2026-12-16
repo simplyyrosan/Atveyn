@@ -1,0 +1,13 @@
+Atveyn is a 100% offline-first, ad-free, open-source college attendance tracker and timetable manager built with Kotlin, Jetpack Compose, and Material 3.
+
+Key Features:
+- Offline-First Privacy: All subjects, timetables, sessions, and holidays are stored locally in an on-device Room SQLite database. No account, no cloud sync, no tracking.
+- Attendance Overview & Safe Bunk Calculator: See your overall and per-subject attendance percentages, safe classes you can miss, or consecutive classes needed to reach your custom 0%-100% target.
+- Weekly Timetable & Manual Builder: Manage recurring Monday-Sunday schedules, edit slots, detect overlapping classes, and import/export timetable presets.
+- Interactive Holiday Calendar: Mark single or multi-day holidays on a monthly calendar. Holidays automatically pause attendance without logging or cancelling classes.
+- Attendance Streak & Pause Mode: Track consecutive attended days (Sundays and holidays never break your streak) and temporarily pause counting & reminders anytime.
+- Dot-Matrix Home Screen Widgets: Includes Today's Classes quick-attendance widget and a weekly Timetable grid widget.
+- Theme Studio: Customize Dark & Light modes with Kalo Lime, Pulse Rose, Cyber Cyan, Violet, or any custom accent color.
+- JSON Backup & Restore: Export and restore your full attendance backup locally at any time.
+
+Note: The F-Droid FOSS flavor excludes proprietary Google ML Kit OCR and the in-app GitHub APK updater (updates are delivered directly through F-Droid).

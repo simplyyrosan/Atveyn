@@ -1,0 +1,6 @@
+- Guided 4-page Onboarding overhaul with animated dot-matrix ring
+- Interactive Holiday Calendar with full theme support and true attendance pausing
+- HomeScreen Holiday banner when today is a holiday
+- 0%-100% custom per-subject and global attendance targets
+- Storage & Cache Optimizer with Clear Cache in Settings
+- Long subject name truncation & layout fixes across Timetable and Subjects
