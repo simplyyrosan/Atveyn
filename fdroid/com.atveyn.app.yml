@@ -13,9 +13,9 @@ RepoType: git
 Repo: https://github.com/simplyyrosan/Atveyn.git
 
 Builds:
-  - versionName: '1.83'
-    versionCode: 33
-    commit: v1.83
+  - versionName: '1.84'
+    versionCode: 34
+    commit: v1.84
     subdir: app
     gradle:
       - fdroid
@@ -24,5 +24,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: '1.83'
-CurrentVersionCode: 33
+CurrentVersion: '1.84'
+CurrentVersionCode: 34

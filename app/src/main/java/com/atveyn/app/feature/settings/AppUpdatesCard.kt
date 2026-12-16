@@ -550,9 +550,18 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.83",
+        version = "1.84",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "100% FOSS F-Droid Flavor & Fastlane Metadata: Separated proprietary ML Kit & self-updater into the GitHub flavor while preparing full F-Droid submission metadata.",
+            "Open Source Licenses & Legal: Added MIT LICENSE, THIRD_PARTY_LICENSES.md, and an in-app Open Source Licenses viewer in Settings."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.83",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Guided Onboarding & Animated Ring: Rebuilt 4-page onboarding with stationary card container, HomeScreen-style animated concentric dot-matrix ring, Light/Dark emblem polish, and working Scan OCR & Open Presets links.",
             "Holiday Calendar & Pause Mode: Rebuilt Holidays with full theme support, interactive monthly calendar, DatePicker/DateRangePicker dialogs, HomeScreen Holiday banner, and true attendance pausing (no cancelled/logged holiday classes).",
