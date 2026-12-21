@@ -13,8 +13,8 @@ android {
         applicationId = "com.atveyn.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 34
-        versionName = "1.84"
+        versionCode = 35
+        versionName = "1.85-alpha.1"
 
         val isAlphaDefault = versionName?.contains("alpha", ignoreCase = true) == true
         manifestPlaceholders["appIcon"] = if (isAlphaDefault) "@mipmap/ic_launcher_alpha" else "@mipmap/ic_launcher"
