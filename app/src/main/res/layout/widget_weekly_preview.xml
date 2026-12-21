@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_dark"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.08"
+            android:text="02 WEEKLY TIMETABLE"
+            android:textColor="#B5F36D"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:fontFamily="monospace"
+            android:text="WEEK GRID"
+            android:textColor="#98A2B3"
+            android:textSize="9.5sp" />
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="@null"
+            android:padding="2dp"
+            android:src="@android:drawable/stat_notify_sync"
+            android:tint="#98A2B3" />
+    </LinearLayout>
+
+    <!-- Dotted Divider -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:contentDescription="@null"
+        android:layerType="software"
+        android:src="@drawable/widget_preview_divider" />
+
+    <!-- Day Header Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="5dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView android:layout_width="38dp" android:layout_height="wrap_content" android:fontFamily="monospace" android:gravity="center" android:text="TIME" android:textColor="#667085" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:gravity="center" android:text="MON" android:textColor="#B5F36D" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:gravity="center" android:text="TUE" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:gravity="center" android:text="WED" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:gravity="center" android:text="THU" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:gravity="center" android:text="FRI" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:gravity="center" android:text="SAT" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:gravity="center" android:text="SUN" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 09:00 Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginBottom="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView android:layout_width="38dp" android:layout_height="match_parent" android:fontFamily="monospace" android:gravity="center" android:text="09:00" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_present_dark" android:fontFamily="monospace" android:gravity="center" android:text="DSA" android:textColor="#B5F36D" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="OS" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_present_dark" android:fontFamily="monospace" android:gravity="center" android:text="DSA" android:textColor="#B5F36D" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="DBMS" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+    </LinearLayout>
+
+    <!-- 10:00 Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginBottom="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView android:layout_width="38dp" android:layout_height="match_parent" android:fontFamily="monospace" android:gravity="center" android:text="10:00" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_absent_dark" android:fontFamily="monospace" android:gravity="center" android:text="OS" android:textColor="#FB7185" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_present_dark" android:fontFamily="monospace" android:gravity="center" android:text="DBMS" android:textColor="#B5F36D" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="CN" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="DSA" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="OS" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="LAB" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+    </LinearLayout>
+
+    <!-- 11:00 Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginBottom="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView android:layout_width="38dp" android:layout_height="match_parent" android:fontFamily="monospace" android:gravity="center" android:text="11:00" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_present_dark" android:fontFamily="monospace" android:gravity="center" android:text="DBMS" android:textColor="#B5F36D" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_present_dark" android:fontFamily="monospace" android:gravity="center" android:text="OS" android:textColor="#B5F36D" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="DBMS" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="CN" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="LAB" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+    </LinearLayout>
+
+    <!-- 12:00 Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginBottom="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView android:layout_width="38dp" android:layout_height="match_parent" android:fontFamily="monospace" android:gravity="center" android:text="12:00" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="CN" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="OS" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="DSA" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+    </LinearLayout>
+
+    <!-- 02:00 Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView android:layout_width="38dp" android:layout_height="match_parent" android:fontFamily="monospace" android:gravity="center" android:text="02:00" android:textColor="#98A2B3" android:textSize="8.5sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_present_dark" android:fontFamily="monospace" android:gravity="center" android:text="LAB" android:textColor="#B5F36D" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_present_dark" android:fontFamily="monospace" android:gravity="center" android:text="LAB" android:textColor="#B5F36D" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_absent_dark" android:fontFamily="monospace" android:gravity="center" android:text="DBMS" android:textColor="#FB7185" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_filled_dark" android:fontFamily="monospace" android:gravity="center" android:text="CN" android:textColor="#E2E8F0" android:textSize="8sp" android:textStyle="bold" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="2dp" android:layout_weight="1" android:background="@drawable/widget_cell_empty" android:fontFamily="monospace" android:gravity="center" android:text="·" android:textColor="#667085" android:textSize="8sp" />
+    </LinearLayout>
+</LinearLayout>

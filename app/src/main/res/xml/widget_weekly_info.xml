@@ -2,6 +2,8 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_weekly_description"
     android:initialLayout="@layout/widget_weekly_timetable"
+    android:previewImage="@drawable/widget_weekly_preview_img"
+    android:previewLayout="@layout/widget_weekly_preview"
     android:minWidth="280dp"
     android:minHeight="180dp"
     android:minResizeWidth="220dp"
