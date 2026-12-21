@@ -2,6 +2,7 @@ package com.atveyn.app.widget
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.atveyn.app.R
@@ -30,8 +31,9 @@ class WeeklyWidgetService : RemoteViewsService() {
 }
 
 private data class WeeklyCellData(
+    val entryId: Long,
     val label: String,
-    val isContinuation: Boolean,
+    val span: WidgetThemeHelper.CalendarSpan,
     val status: SessionStatus?
 )
 
@@ -134,33 +136,54 @@ private class WeeklyRemoteViewsFactory(
             val byDay = parsed.groupBy { it.dayOfWeek }
             val sessionsByDay = parsedWeekSessions.groupBy { it.dow }
 
-            rows = sortedSlots.map { slotMin ->
-                val dayMap = mutableMapOf<Int, WeeklyCellData>()
+            // First pass: resolve which entry occupies each (slotIndex, dayOfWeek)
+            val rawGrid = sortedSlots.map { slotMin ->
+                val dayMap = mutableMapOf<Int, Pair<ParsedEntry, SessionStatus?>>()
                 for (dow in 1..7) {
                     val match = byDay[dow].orEmpty().firstOrNull { entry ->
                         entry.startMin <= slotMin + 10 && entry.endMin >= slotMin + 20
                     }
                     if (match != null) {
-                        val isCont = match.startMin < slotMin - 10
                         val sessionMatch = sessionsByDay[dow].orEmpty().firstOrNull { s ->
                             s.timetableEntryId == match.id ||
                                 (s.subjectId == match.subjectId && abs(s.startMin - match.startMin) <= 15)
                         }
-                        val status = sessionMatch?.status
-                        val prefix = if (isCont) "│" else ""
-                        val maxLen = (6 - prefix.length).coerceAtLeast(3)
-                        val text = "$prefix${match.label.take(maxLen)}"
-                        dayMap[dow] = WeeklyCellData(
-                            label = text,
-                            isContinuation = isCont,
-                            status = status
-                        )
+                        dayMap[dow] = match to sessionMatch?.status
                     }
                 }
+                dayMap
+            }
+
+            // Second pass: assign connected Google Calendar / Tasks span positions
+            rows = sortedSlots.mapIndexed { idx, slotMin ->
+                val curDayMap = rawGrid[idx]
+                val prevDayMap = if (idx > 0) rawGrid[idx - 1] else emptyMap()
+                val nextDayMap = if (idx < rawGrid.lastIndex) rawGrid[idx + 1] else emptyMap()
+
+                val dayCells = mutableMapOf<Int, WeeklyCellData>()
+                for (dow in 1..7) {
+                    val pair = curDayMap[dow] ?: continue
+                    val (entry, status) = pair
+                    val samePrev = prevDayMap[dow]?.first?.id == entry.id
+                    val sameNext = nextDayMap[dow]?.first?.id == entry.id
+                    val span = when {
+                        samePrev && sameNext -> WidgetThemeHelper.CalendarSpan.MIDDLE
+                        samePrev -> WidgetThemeHelper.CalendarSpan.BOTTOM
+                        sameNext -> WidgetThemeHelper.CalendarSpan.TOP
+                        else -> WidgetThemeHelper.CalendarSpan.SINGLE
+                    }
+                    dayCells[dow] = WeeklyCellData(
+                        entryId = entry.id,
+                        label = entry.label.take(5).uppercase(),
+                        span = span,
+                        status = status
+                    )
+                }
+
                 WeeklySlotRow(
                     startMinutes = slotMin,
                     displayTime = formatCompactMinutes(slotMin),
-                    dayCells = dayMap
+                    dayCells = dayCells
                 )
             }
         }
@@ -198,38 +221,70 @@ private class WeeklyRemoteViewsFactory(
         rv.setTextViewText(R.id.week_slot_time, row.displayTime)
         rv.setTextColor(R.id.week_slot_time, palette.textSecondary)
 
+        val gridLineColor = if (palette.isDark) Color.argb(30, 255, 255, 255) else Color.argb(28, 15, 23, 42)
+
         for (dow in 1..7) {
             val cellId = cellIds[dow - 1]
             val cell = row.dayCells[dow]
             if (cell != null) {
-                rv.setTextViewText(cellId, cell.label)
-                val bgRes = when (cell.status) {
-                    SessionStatus.PRESENT -> if (palette.isDark) R.drawable.widget_cell_present_dark else R.drawable.widget_cell_present_light
-                    SessionStatus.ABSENT -> if (palette.isDark) R.drawable.widget_cell_absent_dark else R.drawable.widget_cell_absent_light
-                    else -> if (palette.isDark) R.drawable.widget_cell_filled_dark else R.drawable.widget_cell_filled_light
-                }
-                rv.setInt(cellId, "setBackgroundResource", bgRes)
-
-                val textColor = when (cell.status) {
-                    SessionStatus.PRESENT -> palette.presentColor
-                    SessionStatus.ABSENT -> palette.absentColor
-                    SessionStatus.CANCELLED -> palette.pendingColor
-                    else -> when {
-                        dow == todayDow -> palette.accentColor
-                        cell.isContinuation -> palette.textSecondary
-                        else -> palette.textPrimary
+                val isToday = dow == todayDow
+                val (stripeColor, fillColor, textColor) = when (cell.status) {
+                    SessionStatus.PRESENT -> Triple(
+                        palette.presentColor,
+                        tintFill(palette.presentColor, if (palette.isDark) 44 else 32),
+                        palette.presentColor
+                    )
+                    SessionStatus.ABSENT -> Triple(
+                        palette.absentColor,
+                        tintFill(palette.absentColor, if (palette.isDark) 48 else 32),
+                        palette.absentColor
+                    )
+                    SessionStatus.CANCELLED -> Triple(
+                        palette.pendingColor,
+                        tintFill(palette.pendingColor, if (palette.isDark) 34 else 26),
+                        palette.pendingColor
+                    )
+                    else -> {
+                        Triple(
+                            if (isToday) palette.accentColor else tintFill(palette.accentColor, if (palette.isDark) 165 else 155),
+                            if (isToday) {
+                                tintFill(palette.accentColor, if (palette.isDark) 36 else 28)
+                            } else {
+                                if (palette.isDark) Color.parseColor("#181C26") else Color.parseColor("#EEF2F6")
+                            },
+                            if (isToday) palette.accentColor else palette.textPrimary
+                        )
                     }
                 }
-                rv.setTextColor(cellId, textColor)
+                val bmp = WidgetThemeHelper.renderCalendarCell(
+                    label = cell.label,
+                    span = cell.span,
+                    accentColor = stripeColor,
+                    fillColor = fillColor,
+                    textColor = textColor,
+                    gridLineColor = gridLineColor,
+                    isDark = palette.isDark
+                )
+                rv.setImageViewBitmap(cellId, bmp)
             } else {
-                rv.setTextViewText(cellId, "·")
-                rv.setInt(cellId, "setBackgroundResource", R.drawable.widget_cell_empty)
-                rv.setTextColor(cellId, palette.pendingColor)
+                val bmp = WidgetThemeHelper.renderCalendarCell(
+                    label = "",
+                    span = WidgetThemeHelper.CalendarSpan.EMPTY,
+                    accentColor = Color.TRANSPARENT,
+                    fillColor = Color.TRANSPARENT,
+                    textColor = palette.pendingColor,
+                    gridLineColor = gridLineColor,
+                    isDark = palette.isDark
+                )
+                rv.setImageViewBitmap(cellId, bmp)
             }
         }
 
         return rv
     }
+
+    private fun tintFill(color: Int, alpha: Int): Int =
+        Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
     override fun getLoadingView(): RemoteViews? = null
     override fun getViewTypeCount(): Int = 1

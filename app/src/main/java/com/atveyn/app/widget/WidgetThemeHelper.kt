@@ -207,4 +207,141 @@ object WidgetThemeHelper {
         canvas.drawText(symbol, sizePx / 2f, textY, textPaint)
         return bmp
     }
+
+    /**
+     * Connected span position for Google Calendar / Tasks style multi-hour timetable blocks.
+     */
+    enum class CalendarSpan {
+        EMPTY,
+        SINGLE,
+        TOP,
+        MIDDLE,
+        BOTTOM
+    }
+
+    /**
+     * Renders a theme-aware connected Google Calendar / Tasks style cell bitmap.
+     * TOP connects seamlessly downward, MIDDLE connects both ways, BOTTOM connects upward.
+     */
+    fun renderCalendarCell(
+        label: String,
+        span: CalendarSpan,
+        accentColor: Int,
+        fillColor: Int,
+        textColor: Int,
+        gridLineColor: Int,
+        isDark: Boolean,
+        widthPx: Int = 112,
+        heightPx: Int = 84
+    ): Bitmap {
+        val bmp = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val w = widthPx.toFloat()
+        val h = heightPx.toFloat()
+
+        // Subtle horizontal hour guide line (Google Calendar feel)
+        val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = gridLineColor
+            strokeWidth = 1.5f
+        }
+        if (span == CalendarSpan.EMPTY || span == CalendarSpan.SINGLE || span == CalendarSpan.TOP) {
+            canvas.drawLine(0f, 1f, w, 1f, gridPaint)
+        }
+
+        if (span == CalendarSpan.EMPTY) {
+            // Very subtle center dot in empty grid slots
+            val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = gridLineColor
+                alpha = if (isDark) 130 else 150
+            }
+            canvas.drawCircle(w / 2f, h / 2f, 2.2f, dotPaint)
+            return bmp
+        }
+
+        val padX = 2f
+        val topGap = if (span == CalendarSpan.SINGLE || span == CalendarSpan.TOP) 4f else 0f
+        val botGap = if (span == CalendarSpan.SINGLE || span == CalendarSpan.BOTTOM) 4f else 0f
+        val top = topGap
+        val bottom = h - botGap
+        val left = padX
+        val right = w - padX
+        val corner = 14f
+
+        val topLeftR = if (span == CalendarSpan.SINGLE || span == CalendarSpan.TOP) corner else 0f
+        val topRightR = topLeftR
+        val botLeftR = if (span == CalendarSpan.SINGLE || span == CalendarSpan.BOTTOM) corner else 0f
+        val botRightR = botLeftR
+
+        val radii = floatArrayOf(
+            topLeftR, topLeftR,
+            topRightR, topRightR,
+            botRightR, botRightR,
+            botLeftR, botLeftR
+        )
+
+        val rect = android.graphics.RectF(left, top, right, bottom)
+        val path = android.graphics.Path().apply {
+            addRoundRect(rect, radii, android.graphics.Path.Direction.CW)
+        }
+
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = fillColor
+            style = Paint.Style.FILL
+        }
+        canvas.drawPath(path, bgPaint)
+
+        // Clip inside event pill to draw Google Calendar-style left accent stripe cleanly
+        canvas.save()
+        canvas.clipPath(path)
+        val stripeWidth = 8.5f
+        val stripePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = accentColor
+            style = Paint.Style.FILL
+        }
+        canvas.drawRect(left, top, left + stripeWidth, bottom, stripePaint)
+
+        // Subtle outer hairlines matching theme
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(
+                if (isDark) 70 else 65,
+                Color.red(accentColor),
+                Color.green(accentColor),
+                Color.blue(accentColor)
+            )
+            style = Paint.Style.STROKE
+            strokeWidth = 2f
+        }
+        if (span == CalendarSpan.SINGLE) {
+            canvas.drawPath(path, borderPaint)
+        } else {
+            // Left/right border continues seamlessly, top/bottom drawn only at ends
+            canvas.drawLine(right, top, right, bottom, borderPaint)
+            if (span == CalendarSpan.TOP) {
+                canvas.drawLine(left, top + 0.5f, right, top + 0.5f, borderPaint)
+            } else if (span == CalendarSpan.BOTTOM) {
+                canvas.drawLine(left, bottom - 0.5f, right, bottom - 0.5f, borderPaint)
+            }
+        }
+        canvas.restore()
+
+        // Draw subject code label on SINGLE and TOP rows only (clean connected look)
+        if (label.isNotBlank() && (span == CalendarSpan.SINGLE || span == CalendarSpan.TOP)) {
+            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = textColor
+                textSize = 22f
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                textAlign = Paint.Align.CENTER
+            }
+            val textX = left + stripeWidth + (right - (left + stripeWidth)) / 2f
+            val textY = if (span == CalendarSpan.TOP) {
+                // Slightly lower toward the seam so 2hr/3hr pill feels centered
+                h * 0.58f - (textPaint.descent() + textPaint.ascent()) / 2f
+            } else {
+                (top + bottom) / 2f - (textPaint.descent() + textPaint.ascent()) / 2f
+            }
+            canvas.drawText(label, textX, textY, textPaint)
+        }
+
+        return bmp
+    }
 }
