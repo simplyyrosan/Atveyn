@@ -327,7 +327,7 @@ fun DashboardScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                 Text(
-                                    text = "01 ATTENDANCE OVERVIEW",
+                                    text = "ATTENDANCE OVERVIEW",
                                     fontFamily = JetBrainsMonoFamily,
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.Bold,
@@ -537,7 +537,7 @@ fun DashboardScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            text = "02 TODAY'S SCHEDULE",
+                            text = "TODAY'S SCHEDULE",
                             fontFamily = JetBrainsMonoFamily,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,

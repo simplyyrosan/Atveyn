@@ -30,17 +30,19 @@ class WeeklyWidgetService : RemoteViewsService() {
     }
 }
 
-private data class WeeklyCellData(
-    val entryId: Long,
+private data class WeeklySegmentData(
     val label: String,
-    val span: WidgetThemeHelper.CalendarSpan,
+    val startFrac: Float,
+    val endFrac: Float,
+    val connectTop: Boolean,
+    val connectBottom: Boolean,
     val status: SessionStatus?
 )
 
 private data class WeeklySlotRow(
-    val startMinutes: Int,
+    val hourStartMinutes: Int,
     val displayTime: String,
-    val dayCells: Map<Int, WeeklyCellData>
+    val daySegments: Map<Int, List<WeeklySegmentData>>
 )
 
 private class WeeklyRemoteViewsFactory(
@@ -105,85 +107,85 @@ private class WeeklyRemoteViewsFactory(
                 val dayOfWeek: Int,
                 val startMin: Int,
                 val endMin: Int,
-                val label: String
+                val label: String,
+                val status: SessionStatus?,
+                val labelHour: Int
             )
+
+            val sessionsByDay = parsedWeekSessions.groupBy { it.dow }
 
             val parsed = entries.mapNotNull { e ->
                 val sMin = toMinutes(e.startTime) ?: return@mapNotNull null
                 val eMin = toMinutes(e.endTime) ?: return@mapNotNull null
                 if (eMin <= sMin) return@mapNotNull null
                 val subj = subjectsMap[e.subjectId]
-                val label = (subj?.name ?: subj?.code ?: "CLS").trim().take(6)
-                ParsedEntry(e.id, e.subjectId, e.dayOfWeek, sMin, eMin, label)
-            }
+                val rawLabel = (subj?.code?.ifBlank { null } ?: subj?.name ?: "CLS").trim().uppercase()
+                val label = rawLabel.take(5)
+                val sessionMatch = sessionsByDay[e.dayOfWeek].orEmpty().firstOrNull { s ->
+                    s.timetableEntryId == e.id ||
+                        (s.subjectId == e.subjectId && abs(s.startMin - sMin) <= 15)
+                }
 
-            val slotSet = parsed.map { it.startMin }.toMutableSet()
-            parsed.forEach { entry ->
-                val duration = entry.endMin - entry.startMin
-                if (duration >= 85) {
-                    var tick = entry.startMin + 60
-                    while (tick + 25 <= entry.endMin) {
-                        val hasNearby = slotSet.any { abs(it - tick) <= 20 }
-                        if (!hasNearby) {
-                            slotSet.add(tick)
-                        }
-                        tick += 60
+                // Choose the hour row where the event has the most room (preferring its first hour)
+                val firstHour = sMin / 60
+                val lastHour = (eMin - 1) / 60
+                var bestHour = firstHour
+                var bestOverlap = -1
+                for (h in firstHour..lastHour) {
+                    val overlap = minOf(eMin, (h + 1) * 60) - maxOf(sMin, h * 60)
+                    if (overlap > bestOverlap) {
+                        bestOverlap = overlap
+                        bestHour = h
+                    }
+                    if (h == firstHour && overlap >= 28) {
+                        bestHour = firstHour
+                        break
                     }
                 }
+
+                ParsedEntry(e.id, e.subjectId, e.dayOfWeek, sMin, eMin, label, sessionMatch?.status, bestHour)
             }
 
-            val sortedSlots = slotSet.sorted()
+            if (parsed.isEmpty()) {
+                rows = emptyList()
+                return@runBlocking
+            }
+
+            // Build a uniform clean hourly grid spanning from earliest class hour to latest class hour
+            val minHour = parsed.minOf { it.startMin / 60 }.coerceIn(0, 23)
+            val maxHour = parsed.maxOf { (it.endMin - 1) / 60 }.coerceIn(minHour, 23)
             val byDay = parsed.groupBy { it.dayOfWeek }
-            val sessionsByDay = parsedWeekSessions.groupBy { it.dow }
 
-            // First pass: resolve which entry occupies each (slotIndex, dayOfWeek)
-            val rawGrid = sortedSlots.map { slotMin ->
-                val dayMap = mutableMapOf<Int, Pair<ParsedEntry, SessionStatus?>>()
+            rows = (minHour..maxHour).map { hour ->
+                val hourStart = hour * 60
+                val hourEnd = hourStart + 60
+                val daySegments = mutableMapOf<Int, List<WeeklySegmentData>>()
+
                 for (dow in 1..7) {
-                    val match = byDay[dow].orEmpty().firstOrNull { entry ->
-                        entry.startMin <= slotMin + 10 && entry.endMin >= slotMin + 20
-                    }
-                    if (match != null) {
-                        val sessionMatch = sessionsByDay[dow].orEmpty().firstOrNull { s ->
-                            s.timetableEntryId == match.id ||
-                                (s.subjectId == match.subjectId && abs(s.startMin - match.startMin) <= 15)
+                    val overlapping = byDay[dow].orEmpty()
+                        .filter { it.startMin < hourEnd && it.endMin > hourStart }
+                        .sortedBy { it.startMin }
+
+                    if (overlapping.isNotEmpty()) {
+                        daySegments[dow] = overlapping.map { entry ->
+                            val segStart = maxOf(entry.startMin, hourStart)
+                            val segEnd = minOf(entry.endMin, hourEnd)
+                            WeeklySegmentData(
+                                label = if (hour == entry.labelHour) entry.label else "",
+                                startFrac = (segStart - hourStart) / 60f,
+                                endFrac = (segEnd - hourStart) / 60f,
+                                connectTop = entry.startMin < hourStart,
+                                connectBottom = entry.endMin > hourEnd,
+                                status = entry.status
+                            )
                         }
-                        dayMap[dow] = match to sessionMatch?.status
                     }
-                }
-                dayMap
-            }
-
-            // Second pass: assign connected Google Calendar / Tasks span positions
-            rows = sortedSlots.mapIndexed { idx, slotMin ->
-                val curDayMap = rawGrid[idx]
-                val prevDayMap = if (idx > 0) rawGrid[idx - 1] else emptyMap()
-                val nextDayMap = if (idx < rawGrid.lastIndex) rawGrid[idx + 1] else emptyMap()
-
-                val dayCells = mutableMapOf<Int, WeeklyCellData>()
-                for (dow in 1..7) {
-                    val pair = curDayMap[dow] ?: continue
-                    val (entry, status) = pair
-                    val samePrev = prevDayMap[dow]?.first?.id == entry.id
-                    val sameNext = nextDayMap[dow]?.first?.id == entry.id
-                    val span = when {
-                        samePrev && sameNext -> WidgetThemeHelper.CalendarSpan.MIDDLE
-                        samePrev -> WidgetThemeHelper.CalendarSpan.BOTTOM
-                        sameNext -> WidgetThemeHelper.CalendarSpan.TOP
-                        else -> WidgetThemeHelper.CalendarSpan.SINGLE
-                    }
-                    dayCells[dow] = WeeklyCellData(
-                        entryId = entry.id,
-                        label = entry.label.take(5).uppercase(),
-                        span = span,
-                        status = status
-                    )
                 }
 
                 WeeklySlotRow(
-                    startMinutes = slotMin,
-                    displayTime = formatCompactMinutes(slotMin),
-                    dayCells = dayCells
+                    hourStartMinutes = hourStart,
+                    displayTime = formatCompactHour(hour),
+                    daySegments = daySegments
                 )
             }
         }
@@ -196,15 +198,15 @@ private class WeeklyRemoteViewsFactory(
         null
     }
 
-    private fun formatCompactMinutes(totalMinutes: Int): String {
-        val t = LocalTime.of((totalMinutes / 60).coerceIn(0, 23), (totalMinutes % 60).coerceIn(0, 59))
+    private fun formatCompactHour(hour24: Int): String {
+        val h = hour24.coerceIn(0, 23)
         val hour12 = when {
-            t.hour == 0 -> 12
-            t.hour > 12 -> t.hour - 12
-            else -> t.hour
+            h == 0 -> 12
+            h > 12 -> h - 12
+            else -> h
         }
-        val ampm = if (t.hour >= 12) "P" else "A"
-        return if (t.minute == 0) "${hour12}${ampm}" else String.format("%d:%02d", hour12, t.minute)
+        val ampm = if (h >= 12) "P" else "A"
+        return "${hour12}${ampm}"
     }
 
     override fun onDestroy() {
@@ -225,10 +227,11 @@ private class WeeklyRemoteViewsFactory(
 
         for (dow in 1..7) {
             val cellId = cellIds[dow - 1]
-            val cell = row.dayCells[dow]
-            if (cell != null) {
-                val isToday = dow == todayDow
-                val (stripeColor, fillColor, textColor) = when (cell.status) {
+            val segList = row.daySegments[dow].orEmpty()
+            val isToday = dow == todayDow
+
+            val renderSegs = segList.map { seg ->
+                val (stripeColor, fillColor, textColor) = when (seg.status) {
                     SessionStatus.PRESENT -> Triple(
                         palette.presentColor,
                         tintFill(palette.presentColor, if (palette.isDark) 44 else 32),
@@ -244,40 +247,34 @@ private class WeeklyRemoteViewsFactory(
                         tintFill(palette.pendingColor, if (palette.isDark) 34 else 26),
                         palette.pendingColor
                     )
-                    else -> {
-                        Triple(
-                            if (isToday) palette.accentColor else tintFill(palette.accentColor, if (palette.isDark) 165 else 155),
-                            if (isToday) {
-                                tintFill(palette.accentColor, if (palette.isDark) 36 else 28)
-                            } else {
-                                if (palette.isDark) Color.parseColor("#181C26") else Color.parseColor("#EEF2F6")
-                            },
-                            if (isToday) palette.accentColor else palette.textPrimary
-                        )
-                    }
+                    else -> Triple(
+                        if (isToday) palette.accentColor else tintFill(palette.accentColor, if (palette.isDark) 165 else 155),
+                        if (isToday) {
+                            tintFill(palette.accentColor, if (palette.isDark) 36 else 28)
+                        } else {
+                            if (palette.isDark) Color.parseColor("#181C26") else Color.parseColor("#EEF2F6")
+                        },
+                        if (isToday) palette.accentColor else palette.textPrimary
+                    )
                 }
-                val bmp = WidgetThemeHelper.renderCalendarCell(
-                    label = cell.label,
-                    span = cell.span,
+                WidgetThemeHelper.CalendarSegment(
+                    label = seg.label,
+                    startFrac = seg.startFrac,
+                    endFrac = seg.endFrac,
+                    connectTop = seg.connectTop,
+                    connectBottom = seg.connectBottom,
                     accentColor = stripeColor,
                     fillColor = fillColor,
-                    textColor = textColor,
-                    gridLineColor = gridLineColor,
-                    isDark = palette.isDark
+                    textColor = textColor
                 )
-                rv.setImageViewBitmap(cellId, bmp)
-            } else {
-                val bmp = WidgetThemeHelper.renderCalendarCell(
-                    label = "",
-                    span = WidgetThemeHelper.CalendarSpan.EMPTY,
-                    accentColor = Color.TRANSPARENT,
-                    fillColor = Color.TRANSPARENT,
-                    textColor = palette.pendingColor,
-                    gridLineColor = gridLineColor,
-                    isDark = palette.isDark
-                )
-                rv.setImageViewBitmap(cellId, bmp)
             }
+
+            val bmp = WidgetThemeHelper.renderCalendarHourCell(
+                segments = renderSegs,
+                gridLineColor = gridLineColor,
+                isDark = palette.isDark
+            )
+            rv.setImageViewBitmap(cellId, bmp)
         }
 
         return rv

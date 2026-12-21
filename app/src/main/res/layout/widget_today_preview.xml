@@ -32,7 +32,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.08"
-                android:text="01 TODAY'S CLASSES"
+                android:text="TODAY'S CLASSES"
                 android:textColor="#B5F36D"
                 android:textSize="10sp"
                 android:textStyle="bold" />

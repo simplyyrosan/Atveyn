@@ -22,7 +22,7 @@
             android:layout_weight="1"
             android:fontFamily="monospace"
             android:letterSpacing="0.08"
-            android:text="02 WEEKLY TIMETABLE"
+            android:text="WEEKLY TIMETABLE"
             android:textColor="#B5F36D"
             android:textSize="11sp"
             android:textStyle="bold" />

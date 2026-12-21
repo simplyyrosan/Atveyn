@@ -209,137 +209,118 @@ object WidgetThemeHelper {
     }
 
     /**
-     * Connected span position for Google Calendar / Tasks style multi-hour timetable blocks.
+     * Exact proportional segment of an event inside a single 60-minute calendar hour row.
      */
-    enum class CalendarSpan {
-        EMPTY,
-        SINGLE,
-        TOP,
-        MIDDLE,
-        BOTTOM
-    }
+    data class CalendarSegment(
+        val label: String,
+        val startFrac: Float,
+        val endFrac: Float,
+        val connectTop: Boolean,
+        val connectBottom: Boolean,
+        val accentColor: Int,
+        val fillColor: Int,
+        val textColor: Int
+    )
 
     /**
-     * Renders a theme-aware connected Google Calendar / Tasks style cell bitmap.
-     * TOP connects seamlessly downward, MIDDLE connects both ways, BOTTOM connects upward.
+     * Renders one 60-minute hour cell containing zero, one, or multiple proportional event segments.
+     * Supports arbitrary non-uniform times (e.g. 9:10, 1:50-2:50, 11:45-12:45) seamlessly.
      */
-    fun renderCalendarCell(
-        label: String,
-        span: CalendarSpan,
-        accentColor: Int,
-        fillColor: Int,
-        textColor: Int,
+    fun renderCalendarHourCell(
+        segments: List<CalendarSegment>,
         gridLineColor: Int,
         isDark: Boolean,
         widthPx: Int = 112,
-        heightPx: Int = 84
+        heightPx: Int = 88
     ): Bitmap {
         val bmp = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val w = widthPx.toFloat()
         val h = heightPx.toFloat()
 
-        // Subtle horizontal hour guide line (Google Calendar feel)
+        // Horizontal hour guide line at top of every hour row (Google Calendar style)
         val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = gridLineColor
             strokeWidth = 1.5f
         }
-        if (span == CalendarSpan.EMPTY || span == CalendarSpan.SINGLE || span == CalendarSpan.TOP) {
-            canvas.drawLine(0f, 1f, w, 1f, gridPaint)
-        }
+        canvas.drawLine(0f, 0.75f, w, 0.75f, gridPaint)
 
-        if (span == CalendarSpan.EMPTY) {
-            // Very subtle center dot in empty grid slots
+        if (segments.isEmpty()) {
             val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = gridLineColor
-                alpha = if (isDark) 130 else 150
+                alpha = if (isDark) 110 else 135
             }
-            canvas.drawCircle(w / 2f, h / 2f, 2.2f, dotPaint)
+            canvas.drawCircle(w / 2f, h / 2f, 2f, dotPaint)
             return bmp
         }
 
         val padX = 2f
-        val topGap = if (span == CalendarSpan.SINGLE || span == CalendarSpan.TOP) 4f else 0f
-        val botGap = if (span == CalendarSpan.SINGLE || span == CalendarSpan.BOTTOM) 4f else 0f
-        val top = topGap
-        val bottom = h - botGap
         val left = padX
         val right = w - padX
-        val corner = 14f
-
-        val topLeftR = if (span == CalendarSpan.SINGLE || span == CalendarSpan.TOP) corner else 0f
-        val topRightR = topLeftR
-        val botLeftR = if (span == CalendarSpan.SINGLE || span == CalendarSpan.BOTTOM) corner else 0f
-        val botRightR = botLeftR
-
-        val radii = floatArrayOf(
-            topLeftR, topLeftR,
-            topRightR, topRightR,
-            botRightR, botRightR,
-            botLeftR, botLeftR
-        )
-
-        val rect = android.graphics.RectF(left, top, right, bottom)
-        val path = android.graphics.Path().apply {
-            addRoundRect(rect, radii, android.graphics.Path.Direction.CW)
-        }
-
-        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = fillColor
-            style = Paint.Style.FILL
-        }
-        canvas.drawPath(path, bgPaint)
-
-        // Clip inside event pill to draw Google Calendar-style left accent stripe cleanly
-        canvas.save()
-        canvas.clipPath(path)
+        val corner = 13f
         val stripeWidth = 8.5f
-        val stripePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = accentColor
-            style = Paint.Style.FILL
-        }
-        canvas.drawRect(left, top, left + stripeWidth, bottom, stripePaint)
 
-        // Subtle outer hairlines matching theme
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(
-                if (isDark) 70 else 65,
-                Color.red(accentColor),
-                Color.green(accentColor),
-                Color.blue(accentColor)
-            )
-            style = Paint.Style.STROKE
-            strokeWidth = 2f
-        }
-        if (span == CalendarSpan.SINGLE) {
-            canvas.drawPath(path, borderPaint)
-        } else {
-            // Left/right border continues seamlessly, top/bottom drawn only at ends
-            canvas.drawLine(right, top, right, bottom, borderPaint)
-            if (span == CalendarSpan.TOP) {
-                canvas.drawLine(left, top + 0.5f, right, top + 0.5f, borderPaint)
-            } else if (span == CalendarSpan.BOTTOM) {
-                canvas.drawLine(left, bottom - 0.5f, right, bottom - 0.5f, borderPaint)
-            }
-        }
-        canvas.restore()
+        for (seg in segments) {
+            val topGap = if (seg.connectTop) 0f else 2.5f
+            val botGap = if (seg.connectBottom) 0f else 2.5f
+            val top = (seg.startFrac.coerceIn(0f, 1f) * h + topGap).coerceAtLeast(0f)
+            val bottom = (seg.endFrac.coerceIn(0f, 1f) * h - botGap).coerceAtMost(h)
+            if (bottom - top < 2f) continue
 
-        // Draw subject code label on SINGLE and TOP rows only (clean connected look)
-        if (label.isNotBlank() && (span == CalendarSpan.SINGLE || span == CalendarSpan.TOP)) {
-            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = textColor
-                textSize = 22f
-                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-                textAlign = Paint.Align.CENTER
+            val topR = if (seg.connectTop) 0f else corner
+            val botR = if (seg.connectBottom) 0f else corner
+            val radii = floatArrayOf(topR, topR, topR, topR, botR, botR, botR, botR)
+
+            val rect = android.graphics.RectF(left, top, right, bottom)
+            val path = android.graphics.Path().apply {
+                addRoundRect(rect, radii, android.graphics.Path.Direction.CW)
             }
-            val textX = left + stripeWidth + (right - (left + stripeWidth)) / 2f
-            val textY = if (span == CalendarSpan.TOP) {
-                // Slightly lower toward the seam so 2hr/3hr pill feels centered
-                h * 0.58f - (textPaint.descent() + textPaint.ascent()) / 2f
+
+            val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = seg.fillColor
+                style = Paint.Style.FILL
+            }
+            canvas.drawPath(path, bgPaint)
+
+            canvas.save()
+            canvas.clipPath(path)
+
+            val stripePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = seg.accentColor
+                style = Paint.Style.FILL
+            }
+            canvas.drawRect(left, top, left + stripeWidth, bottom, stripePaint)
+
+            val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(
+                    if (isDark) 72 else 65,
+                    Color.red(seg.accentColor),
+                    Color.green(seg.accentColor),
+                    Color.blue(seg.accentColor)
+                )
+                style = Paint.Style.STROKE
+                strokeWidth = 2f
+            }
+            if (!seg.connectTop && !seg.connectBottom) {
+                canvas.drawPath(path, borderPaint)
             } else {
-                (top + bottom) / 2f - (textPaint.descent() + textPaint.ascent()) / 2f
+                canvas.drawLine(right, top, right, bottom, borderPaint)
+                if (!seg.connectTop) canvas.drawLine(left, top + 0.5f, right, top + 0.5f, borderPaint)
+                if (!seg.connectBottom) canvas.drawLine(left, bottom - 0.5f, right, bottom - 0.5f, borderPaint)
             }
-            canvas.drawText(label, textX, textY, textPaint)
+            canvas.restore()
+
+            if (seg.label.isNotBlank() && (bottom - top) >= 24f) {
+                val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = seg.textColor
+                    textSize = 21f
+                    typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                    textAlign = Paint.Align.CENTER
+                }
+                val textX = left + stripeWidth + (right - (left + stripeWidth)) / 2f
+                val textY = (top + bottom) / 2f - (textPaint.descent() + textPaint.ascent()) / 2f
+                canvas.drawText(seg.label, textX, textY, textPaint)
+            }
         }
 
         return bmp
