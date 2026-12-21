@@ -673,7 +673,7 @@ fun DashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "03 SUBJECT PERFORMANCE",
+                        text = "SUBJECT PERFORMANCE",
                         fontFamily = JetBrainsMonoFamily,
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,

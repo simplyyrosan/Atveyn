@@ -554,7 +554,10 @@ val defaultChangelogList = listOf(
         releaseDate = "Current Release",
         isLatest = true,
         items = listOf(
-            "Open Source Licenses & Legal: Added MIT LICENSE, THIRD_PARTY_LICENSES.md, and an in-app Open Source Licenses viewer in Settings."
+            "Connected Weekly Timetable Widget: Redesigned with Google Calendar / Tasks-style connected multi-hour event pills, left accent stripes, and full Dark/Light + custom theme support.",
+            "Proportional Hourly Timeline: Supports arbitrary non-uniform class timings (e.g., 9:10, 1:50–2:50, 11:45–12:45) and multiple classes inside the same hour without odd rows.",
+            "Widget Picker Previews: Added realistic previews for both Today's Classes and Weekly Timetable widgets in the phone widget drawer.",
+            "Clean UI & Legal: Removed numbered (01/02/03) section prefixes across the app and widgets, cleaned unused legacy assets, and added MIT License & Open Source Licenses viewer in Settings."
         )
     ),
     ChangelogEntry(

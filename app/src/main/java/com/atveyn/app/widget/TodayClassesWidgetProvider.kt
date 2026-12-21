@@ -167,7 +167,7 @@ class TodayClassesWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewText(
                 R.id.widget_today_kicker,
-                if (isPaused) "01 PAUSED MODE" else "01 TODAY'S CLASSES"
+                if (isPaused) "PAUSED MODE" else "TODAY'S CLASSES"
             )
             views.setTextViewText(R.id.widget_today_date, dateLabel)
             views.setTextViewText(R.id.widget_today_summary, "$todayPresent/$todayTotal")
