@@ -422,7 +422,11 @@ fun SubjectCard(
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "⚠️ Must attend next ${summary.classesNeeded} class${if (summary.classesNeeded > 1) "es" else ""} to reach ${String.format(Locale.US, "%.0f%%", summary.targetThreshold)}",
+                        text = if (summary.classesNeeded == Int.MAX_VALUE) {
+                            "⚠️ Cannot reach 100% target with existing absences"
+                        } else {
+                            "⚠️ Must attend next ${summary.classesNeeded} class${if (summary.classesNeeded > 1) "es" else ""} to reach ${String.format(Locale.US, "%.0f%%", summary.targetThreshold)}"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = StatusRed,
                         fontWeight = FontWeight.SemiBold
@@ -439,7 +443,11 @@ fun SubjectCard(
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "✓ Can safely miss up to ${summary.marginClasses} class${if (summary.marginClasses > 1) "es" else ""}",
+                        text = if (summary.marginClasses == Int.MAX_VALUE) {
+                            "✓ No minimum attendance required (0% target)"
+                        } else {
+                            "✓ Can safely miss up to ${summary.marginClasses} class${if (summary.marginClasses > 1) "es" else ""}"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = StatusGreen,
                         fontWeight = FontWeight.SemiBold

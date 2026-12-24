@@ -58,6 +58,37 @@ fun AtveynNavHost(
 
     val hazeState = remember { HazeState() }
 
+    val navigateToTab: (String) -> Unit = { route ->
+        if (currentRoute != route) {
+            if (route == NavRoutes.HOME) {
+                val popped = navController.popBackStack(NavRoutes.HOME, inclusive = false)
+                if (!popped) {
+                    navController.navigate(NavRoutes.HOME) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            } else {
+                navController.navigate(route) {
+                    popUpTo(NavRoutes.HOME) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+        }
+    }
+
+    val safeNavigateBack: () -> Unit = {
+        if (!navController.popBackStack()) {
+            navController.navigate(NavRoutes.HOME) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
@@ -105,10 +136,16 @@ fun AtveynNavHost(
                 val viewModel: DashboardViewModel = hiltViewModel()
                 DashboardScreen(
                     viewModel = viewModel,
-                    onNavigateToScanner = { navController.navigate(NavRoutes.SCANNER) },
-                    onNavigateToSubjectDetail = { subId -> navController.navigate(NavRoutes.subjectDetail(subId)) },
-                    onNavigateToHolidays = { navController.navigate(NavRoutes.HOLIDAYS) },
-                    onNavigateToTimetable = { navController.navigate(NavRoutes.TIMETABLE) }
+                    onNavigateToScanner = {
+                        navController.navigate(NavRoutes.SCANNER) { launchSingleTop = true }
+                    },
+                    onNavigateToSubjectDetail = { subId ->
+                        navController.navigate(NavRoutes.subjectDetail(subId)) { launchSingleTop = true }
+                    },
+                    onNavigateToHolidays = {
+                        navController.navigate(NavRoutes.HOLIDAYS) { launchSingleTop = true }
+                    },
+                    onNavigateToTimetable = { navigateToTab(NavRoutes.TIMETABLE) }
                 )
             }
 
@@ -116,7 +153,9 @@ fun AtveynNavHost(
                 val viewModel: TimetableViewModel = hiltViewModel()
                 TimetableScreen(
                     viewModel = viewModel,
-                    onNavigateToScanner = { navController.navigate(NavRoutes.SCANNER) }
+                    onNavigateToScanner = {
+                        navController.navigate(NavRoutes.SCANNER) { launchSingleTop = true }
+                    }
                 )
             }
 
@@ -124,7 +163,9 @@ fun AtveynNavHost(
                 val viewModel: StatsViewModel = hiltViewModel()
                 StatsScreen(
                     viewModel = viewModel,
-                    onNavigateToSubjectDetail = { subId -> navController.navigate(NavRoutes.subjectDetail(subId)) }
+                    onNavigateToSubjectDetail = { subId ->
+                        navController.navigate(NavRoutes.subjectDetail(subId)) { launchSingleTop = true }
+                    }
                 )
             }
 
@@ -132,7 +173,9 @@ fun AtveynNavHost(
                 val viewModel: SubjectsViewModel = hiltViewModel()
                 SubjectsScreen(
                     viewModel = viewModel,
-                    onNavigateToSubjectDetail = { subId -> navController.navigate(NavRoutes.subjectDetail(subId)) }
+                    onNavigateToSubjectDetail = { subId ->
+                        navController.navigate(NavRoutes.subjectDetail(subId)) { launchSingleTop = true }
+                    }
                 )
             }
 
@@ -147,7 +190,7 @@ fun AtveynNavHost(
                     viewModel = viewModel,
                     subjectRepository = subjectRepository,
                     attendanceRepository = attendanceRepository,
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = safeNavigateBack
                 )
             }
 
@@ -155,19 +198,14 @@ fun AtveynNavHost(
                 val viewModel: ScannerViewModel = hiltViewModel()
                 ScannerScreen(
                     viewModel = viewModel,
-                    onNavigateBack = {
-                        if (!navController.popBackStack()) {
+                    onNavigateBack = safeNavigateBack,
+                    onTimetableSaved = {
+                        val popped = navController.popBackStack(NavRoutes.HOME, inclusive = false)
+                        if (!popped) {
                             navController.navigate(NavRoutes.HOME) {
+                                popUpTo(0) { inclusive = true }
                                 launchSingleTop = true
                             }
-                        }
-                    },
-                    onTimetableSaved = {
-                        navController.navigate(NavRoutes.HOME) {
-                            popUpTo(NavRoutes.HOME) {
-                                inclusive = false
-                            }
-                            launchSingleTop = true
                         }
                     }
                 )
@@ -177,7 +215,7 @@ fun AtveynNavHost(
                 val viewModel: HolidayViewModel = hiltViewModel()
                 HolidayScreen(
                     viewModel = viewModel,
-                    onNavigateBack = { navController.popBackStack() }
+                    onNavigateBack = safeNavigateBack
                 )
             }
 
@@ -185,7 +223,9 @@ fun AtveynNavHost(
                 val viewModel: SettingsViewModel = hiltViewModel()
                 SettingsScreen(
                     viewModel = viewModel,
-                    onNavigateToHolidays = { navController.navigate(NavRoutes.HOLIDAYS) }
+                    onNavigateToHolidays = {
+                        navController.navigate(NavRoutes.HOLIDAYS) { launchSingleTop = true }
+                    }
                 )
             }
         }
@@ -194,17 +234,7 @@ fun AtveynNavHost(
             AtveynBottomBar(
                 currentRoute = currentRoute,
                 hazeState = hazeState,
-                onNavigateToRoute = { route ->
-                    if (currentRoute != route) {
-                        navController.navigate(route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
-                },
+                onNavigateToRoute = navigateToTab,
                 modifier = Modifier.align(Alignment.BottomCenter)
             )
         }

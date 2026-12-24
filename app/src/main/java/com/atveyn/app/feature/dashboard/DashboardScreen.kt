@@ -480,7 +480,7 @@ fun DashboardScreen(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "${s.subjectName}: ${s.attendancePercentage?.let { String.format(Locale.US, "%.1f%%", it) } ?: "0%"} (Need ${s.classesNeeded} more)",
+                                        text = "${s.subjectName}: ${s.attendancePercentage?.let { String.format(Locale.US, "%.1f%%", it) } ?: "0%"} (${if (s.classesNeeded == Int.MAX_VALUE) "Cannot reach 100%" else "Need ${s.classesNeeded} more"})",
                                         color = palette.textPrimary,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,

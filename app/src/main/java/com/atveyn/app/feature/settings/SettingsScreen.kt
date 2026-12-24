@@ -73,6 +73,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -356,6 +357,9 @@ fun SettingsScreen(
             }
             item {
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
+                    var sliderThreshold by remember(settings.defaultThreshold) {
+                        mutableFloatStateOf(settings.defaultThreshold.toFloat().coerceIn(0f, 100f))
+                    }
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -370,14 +374,16 @@ fun SettingsScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
                                     onClick = {
-                                        viewModel.setDefaultThreshold((settings.defaultThreshold - 1.0).coerceIn(0.0, 100.0))
+                                        val next = (sliderThreshold.roundToInt() - 1).coerceIn(0, 100)
+                                        sliderThreshold = next.toFloat()
+                                        viewModel.setDefaultThreshold(next.toDouble())
                                     },
                                     modifier = Modifier.size(28.dp)
                                 ) {
                                     Icon(Icons.Default.Remove, contentDescription = "-1%", tint = palette.textSecondary, modifier = Modifier.size(16.dp))
                                 }
                                 Text(
-                                    text = String.format(Locale.US, "%.0f%%", settings.defaultThreshold),
+                                    text = "${sliderThreshold.roundToInt()}%",
                                     fontFamily = JetBrainsMonoFamily,
                                     fontWeight = FontWeight.Bold,
                                     color = palette.accent,
@@ -385,7 +391,9 @@ fun SettingsScreen(
                                 )
                                 IconButton(
                                     onClick = {
-                                        viewModel.setDefaultThreshold((settings.defaultThreshold + 1.0).coerceIn(0.0, 100.0))
+                                        val next = (sliderThreshold.roundToInt() + 1).coerceIn(0, 100)
+                                        sliderThreshold = next.toFloat()
+                                        viewModel.setDefaultThreshold(next.toDouble())
                                     },
                                     modifier = Modifier.size(28.dp)
                                 ) {
@@ -395,8 +403,11 @@ fun SettingsScreen(
                         }
 
                         Slider(
-                            value = settings.defaultThreshold.toFloat().coerceIn(0f, 100f),
-                            onValueChange = { viewModel.setDefaultThreshold(it.roundToInt().toDouble()) },
+                            value = sliderThreshold.coerceIn(0f, 100f),
+                            onValueChange = { sliderThreshold = it.coerceIn(0f, 100f) },
+                            onValueChangeFinished = {
+                                viewModel.setDefaultThreshold(sliderThreshold.roundToInt().toDouble().coerceIn(0.0, 100.0))
+                            },
                             valueRange = 0f..100f,
                             colors = SliderDefaults.colors(
                                 thumbColor = palette.accentFill,

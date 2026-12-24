@@ -129,8 +129,9 @@ class SettingsViewModel @Inject constructor(
     fun canScheduleExactAlarms(): Boolean = alarmScheduler.canScheduleExact()
 
     fun setDefaultThreshold(threshold: Double) {
+        val safe = if (threshold.isFinite()) threshold.coerceIn(0.0, 100.0) else 75.0
         viewModelScope.launch {
-            settingsRepository.setDefaultThreshold(threshold)
+            settingsRepository.setDefaultThreshold(safe)
         }
     }
 

@@ -186,12 +186,13 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun updateSettings(settings: AppSettingsEntity) {
         appSettingsDao.insertOrUpdate(settings)
-        WidgetUpdateHelper.refreshAllWidgets(context)
+        runCatching { WidgetUpdateHelper.refreshAllWidgets(context) }
     }
 
     override suspend fun setDefaultThreshold(threshold: Double) {
+        val safe = if (threshold.isFinite()) threshold.coerceIn(0.0, 100.0) else 75.0
         val current = getSettingsSync()
-        updateSettings(current.copy(defaultThreshold = threshold))
+        updateSettings(current.copy(defaultThreshold = safe))
     }
 
     override suspend fun setNotificationsEnabled(enabled: Boolean) {

@@ -306,7 +306,9 @@ class MainActivity : ComponentActivity() {
                                                     Toast.LENGTH_LONG
                                                 ).show()
                                                 navController.navigate(NavRoutes.TIMETABLE) {
+                                                    popUpTo(NavRoutes.HOME) { saveState = true }
                                                     launchSingleTop = true
+                                                    restoreState = true
                                                 }
                                             } else {
                                                 Toast.makeText(

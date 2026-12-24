@@ -548,7 +548,11 @@ fun SubjectDetailScreen(
                         if (status == AttendanceStatusType.SHORTAGE && classesNeeded > 0) {
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "⚠️ Attend next $classesNeeded class${if (classesNeeded > 1) "es" else ""} consecutively to reach ${String.format(Locale.US, "%.0f%%", currentSubject.targetAttendancePercentage)} target.",
+                                text = if (classesNeeded == Int.MAX_VALUE) {
+                                    "⚠️ Cannot reach 100% target with existing absences."
+                                } else {
+                                    "⚠️ Attend next $classesNeeded class${if (classesNeeded > 1) "es" else ""} consecutively to reach ${String.format(Locale.US, "%.0f%%", currentSubject.targetAttendancePercentage)} target."
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = StatusRed,
                                 fontWeight = FontWeight.Medium
@@ -556,7 +560,11 @@ fun SubjectDetailScreen(
                         } else if (status == AttendanceStatusType.ON_TRACK && marginClasses > 0) {
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = "✓ You can miss $marginClasses class${if (marginClasses > 1) "es" else ""} and still remain at or above target.",
+                                text = if (marginClasses == Int.MAX_VALUE) {
+                                    "✓ No minimum attendance required (0% target)."
+                                } else {
+                                    "✓ You can miss $marginClasses class${if (marginClasses > 1) "es" else ""} and still remain at or above target."
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = StatusGreen,
                                 fontWeight = FontWeight.Medium

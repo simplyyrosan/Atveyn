@@ -518,9 +518,9 @@ fun SubjectStatTableCard(
                 val progress = summary.attendancePercentage?.let { (it / 100.0).toFloat().coerceIn(0f, 1f) } ?: 0f
                 val marginLabel = when {
                     summary.statusType == AttendanceStatusType.SHORTAGE && summary.classesNeeded > 0 ->
-                        "-${summary.classesNeeded} cls"
+                        if (summary.classesNeeded == Int.MAX_VALUE) "100% unreachable" else "-${summary.classesNeeded} cls"
                     summary.statusType == AttendanceStatusType.ON_TRACK && summary.marginClasses > 0 ->
-                        "+${summary.marginClasses} skip"
+                        if (summary.marginClasses == Int.MAX_VALUE) "∞ skip" else "+${summary.marginClasses} skip"
                     summary.conductedCount == 0 -> "—"
                     else -> "0"
                 }
