@@ -550,9 +550,19 @@ data class ChangelogEntry(
 
 val defaultChangelogList = listOf(
     ChangelogEntry(
-        version = "1.84",
+        version = "1.84.2",
         releaseDate = "Current Release",
         isLatest = true,
+        items = listOf(
+            "Fixed Default Target Threshold Crash: Debounced slider saves to release (onValueChangeFinished) with finite clamping so adjusting the threshold never freezes or closes the app.",
+            "Fixed Navigation & Back-Stack Flow: Anchored bottom-bar and Home quick-action navigation directly to Home with safe back-stack fallbacks and launchSingleTop.",
+            "Fixed 0% & 100% Target Text: Replaced raw Int.MAX_VALUE text with clear 'Cannot reach 100%' and 'Unlimited / 0% target' labels across Home, Stats, Subjects, and Subject Detail."
+        )
+    ),
+    ChangelogEntry(
+        version = "1.84",
+        releaseDate = "Previous Release",
+        isLatest = false,
         items = listOf(
             "Connected Weekly Timetable Widget: Redesigned with Google Calendar / Tasks-style connected multi-hour event pills, left accent stripes, and full Dark/Light + custom theme support.",
             "Proportional Hourly Timeline: Supports arbitrary non-uniform class timings (e.g., 9:10, 1:50–2:50, 11:45–12:45) and multiple classes inside the same hour without odd rows.",
